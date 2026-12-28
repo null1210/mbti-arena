@@ -5,28 +5,28 @@
   const GROUPS = [
     {
       name: '分析家', code: 'NT', full: '分析家 · NT',
-      color: '#7a35d6', soft: '#e4cbff', ink: '#fbf3df',
+      color: '#67508f', soft: '#e2d8ef', ink: '#fbf3df',
       skill: '16 型独立技能', short: '谋略与破防', rep: 0,
       blurb: 'INTJ 棱镜封盘、INTP 烧瓶爆炸、ENTJ 令行禁止、ENTP 偷换概念。',
       desc: '',
     },
     {
       name: '外交家', code: 'NF', full: '外交家 · NF',
-      color: '#12a35a', soft: '#c4f6d2', ink: '#fbf3df',
+      color: '#4f7d62', soft: '#d6e6d4', ink: '#fbf3df',
       skill: '16 型独立技能', short: '共鸣与守护', rep: 5,
       blurb: 'INFJ 提灯护盾、INFP 花瓣结界、ENFJ 鼓舞声浪、ENFP 双旋风巡游。',
       desc: '',
     },
     {
       name: '守护者', code: 'SJ', full: '守护者 · SJ',
-      color: '#1289de', soft: '#c0e8ff', ink: '#fbf3df',
+      color: '#3f6f96', soft: '#d5e3ef', ink: '#fbf3df',
       skill: '16 型独立技能', short: '秩序与铁拳', rep: 8,
       blurb: 'ISTJ 刻度高速钉、ISFJ 药箱急救、ESTJ 纪律铁拳、ESFJ 礼盒扇形弹。',
       desc: '',
     },
     {
       name: '探索家', code: 'SP', full: '探索家 · SP',
-      color: '#f2a007', soft: '#ffe584', ink: '#2a1706',
+      color: '#c0913a', soft: '#f0dfb8', ink: '#2a1c0a',
       skill: '16 型独立技能', short: '即兴与工具', rep: 15,
       blurb: 'ISTP 回旋扳手、ISFP 三色笔触、ESTP 滑板破防、ESFP 音符安可。',
       desc: '',
@@ -1403,18 +1403,19 @@
     g.imageSmoothingEnabled = false;
     const GY = 150;
 
-    // 墙面
-    g.fillStyle = '#28767f';
+    // 墙面：深青大色面（无满墙点阵，一屏一个视觉焦点：中央展板）
+    g.fillStyle = '#2f5d62';
     g.fillRect(0, 0, w, GY);
-    g.fillStyle = '#3a9ea4';
-    for (let y = 44; y < GY - 20; y += 22) {
-      for (let x = 16 + ((Math.floor(y / 22) % 2) * 12); x < w; x += 44) g.fillRect(x, y, 2, 2);
-    }
-    // 中央米白展板
+    g.fillStyle = '#284f54';
+    g.fillRect(0, 0, w, 14);
+    g.fillStyle = '#bf9a44';
+    g.fillRect(0, 12, w, 2);
+    // 中央羊皮纸展板：极细双线框（外深描边 + 黄铜条 + 内细线）
     g.fillStyle = COLORS.outline; g.fillRect(56, 30, 208, 74);
-    g.fillStyle = COLORS.cream; g.fillRect(59, 33, 202, 68);
-    g.fillStyle = '#ffd764'; g.fillRect(59, 33, 202, 3); g.fillRect(59, 33, 3, 68);
-    g.fillStyle = '#c98a1c'; g.fillRect(59, 98, 202, 3); g.fillRect(258, 33, 3, 68);
+    g.fillStyle = '#bf9a44'; g.fillRect(58, 32, 204, 70);
+    g.fillStyle = COLORS.outline; g.fillRect(62, 36, 196, 62);
+    g.fillStyle = '#f6ead4'; g.fillRect(64, 38, 192, 58);
+    g.fillStyle = '#cdb28b'; g.fillRect(64, 38, 192, 1); g.fillRect(64, 95, 192, 1);
     // 四组菱形徽记
     const ex = 160, ey = 67, R = 18;
     for (let yy = -R; yy < R; yy += 2) {
@@ -1439,30 +1440,31 @@
       g.fillStyle = GROUPS[k].color; g.fillRect(x, 0, 24, 14);
       g.fillStyle = COLORS.cream; g.fillRect(x + 10, 3, 4, 4);
     }
-    // 下半墙与腰线
-    g.fillStyle = '#1a5266'; g.fillRect(0, 118, w, GY - 118);
+    // 下半墙：紫铜护墙板 + 黄铜腰线
+    g.fillStyle = '#875a4d'; g.fillRect(0, 118, w, GY - 118);
     g.fillStyle = COLORS.outline; g.fillRect(0, 118, w, 2);
-    g.fillStyle = COLORS.brass; g.fillRect(0, 120, w, 2);
+    g.fillStyle = '#bf9a44'; g.fillRect(0, 120, w, 2);
+    g.fillStyle = '#714a40'; g.fillRect(18, 124, w - 36, 20);
     // 侧柱
     g.fillStyle = COLORS.outline; g.fillRect(0, 0, 9, GY); g.fillRect(w - 9, 0, 9, GY);
-    g.fillStyle = COLORS.copper; g.fillRect(2, 0, 5, GY); g.fillRect(w - 7, 0, 5, GY);
-    g.fillStyle = COLORS.brass; g.fillRect(0, 118, 9, 10); g.fillRect(w - 9, 118, 9, 10);
+    g.fillStyle = '#875a4d'; g.fillRect(2, 0, 5, GY); g.fillRect(w - 7, 0, 5, GY);
+    g.fillStyle = '#bf9a44'; g.fillRect(0, 118, 9, 10); g.fillRect(w - 9, 118, 9, 10);
     // 地面
     g.fillStyle = COLORS.outline; g.fillRect(0, GY, w, h - GY);
-    g.fillStyle = COLORS.brassHi; g.fillRect(0, GY + 1, w, 2);
-    g.fillStyle = COLORS.brass; g.fillRect(0, GY + 3, w, 4);
+    g.fillStyle = '#d9bc6a'; g.fillRect(0, GY + 1, w, 2);
+    g.fillStyle = '#bf9a44'; g.fillRect(0, GY + 3, w, 4);
     g.fillStyle = COLORS.outline; g.fillRect(0, GY + 7, w, 2);
-    g.fillStyle = COLORS.copper; g.fillRect(0, GY + 9, w, 12);
-    g.fillStyle = '#5a3a32';
+    g.fillStyle = '#875a4d'; g.fillRect(0, GY + 9, w, 12);
+    g.fillStyle = '#714a40';
     for (let x = 26; x < w; x += 46) g.fillRect(x, GY + 9, 2, 12);
-    g.fillStyle = COLORS.slate; g.fillRect(0, GY + 21, w, h - (GY + 21));
-    g.fillStyle = COLORS.slateDk; g.fillRect(0, h - 3, w, 3);
+    g.fillStyle = '#303030'; g.fillRect(0, GY + 21, w, h - (GY + 21));
+    g.fillStyle = '#1c1c1c'; g.fillRect(0, h - 3, w, 3);
     g.fillStyle = COLORS.outline; g.fillRect(158, GY + 2, 4, 6);
-    g.fillStyle = COLORS.red; g.fillRect(16, GY + 2, 4, 5);
-    g.fillStyle = COLORS.red; g.fillRect(w - 20, GY + 2, 4, 5);
+    g.fillStyle = '#b23a2f'; g.fillRect(16, GY + 2, 4, 5);
+    g.fillStyle = '#b23a2f'; g.fillRect(w - 20, GY + 2, 4, 5);
     // 双方影子
-    pixelEllipse(g, 104, GY + 3, 26, 5, '#12505c');
-    pixelEllipse(g, 216, GY + 3, 26, 5, '#12505c');
+    pixelEllipse(g, 104, GY + 3, 26, 5, '#3a2a24');
+    pixelEllipse(g, 216, GY + 3, 26, 5, '#3a2a24');
     // 双方小人：INTJ 在左朝右，ENFP 在右朝左
     const size = 84;
     const top = GY - Math.round(size * 0.923) + 1;
@@ -3822,8 +3824,9 @@
     if (!g) return;
     g.imageSmoothingEnabled = false;
 
-    const topFills = ['#e4cca9', '#34383a', '#a7cbd3', '#1f2340', '#3a1f21'];
-    const botFills = ['#1e1c1b', '#191614', '#223135', '#0c0e1c', '#1b1012'];
+    // Create 色盘统一：每舞台两块大色面（顶墙主色 + 地面基座暗色）
+    const topFills = ['#2f5d62', '#2c343a', '#7fa6b5', '#1f2433', '#352327'];
+    const botFills = ['#303030', '#1e1e1e', '#1c3a40', '#14161d', '#150c0e'];
     g.fillStyle = topFills[stageId]; g.fillRect(0, 0, BG_W, BG_H);
     g.fillStyle = botFills[stageId]; g.fillRect(0, BG_TOP + 540, BG_W, BG_H - (BG_TOP + 540));
 
@@ -3834,20 +3837,20 @@
       g.fillStyle = topFills[stageId];
       g.fillRect(dx, 0, STAGE_W, BG_TOP);
     }
-    // 顶梁线脚（平涂硬边，不开槽、无装饰方格阵列）
+    // 顶梁线脚（平涂硬边，Create 纯色条带：深描边 + 舞台强调条 + 1px 内亮边）
     g.fillStyle = COLORS.outline; g.fillRect(0, BG_TOP - 14, BG_W, 14);
-    g.fillStyle = stageId === 2 ? '#f0e5cf' : stageId === 3 ? '#5a4a7a' : stageId === 4 ? '#d8873c' : COLORS.brass;
+    g.fillStyle = ['#bf9a44', '#bf9a44', '#f6ead4', '#575757', '#bf9a44'][stageId];
     g.fillRect(0, BG_TOP - 8, BG_W, 5);
-    g.fillStyle = stageId === 2 ? '#c9bda0' : stageId === 3 ? '#3a3f70' : stageId === 4 ? '#8f3f32' : COLORS.brassHi;
+    g.fillStyle = ['#d9bc6a', '#d9bc6a', '#cdb28b', '#8d8f8d', '#d9bc6a'][stageId];
     g.fillRect(0, BG_TOP - 11, BG_W, 2);
 
     // 在 ±480 开间接缝与 ±1320 世界边界各画一根落地立柱，把拼缝变成大厅建筑柱并标出场地尽头。
     const colPal = [
-      { body: '#9c6234', hi: '#d8a86b', band: COLORS.copper, cap: COLORS.brass },
-      { body: '#6b4034', hi: '#8a5848', band: COLORS.brass, cap: COLORS.brassHi },
-      { body: '#f0e5cf', hi: '#fbf3df', band: '#c9bda0', cap: '#8db5ae' },
-      { body: '#2c3158', hi: '#3a3f70', band: '#5a4a7a', cap: '#e8c84a' },
-      { body: '#7a342e', hi: '#a04b3b', band: '#d8873c', cap: '#e0a04a' },
+      { body: '#875a4d', hi: '#aa786a', band: '#bf9a44', cap: '#d9bc6a' },
+      { body: '#714a40', hi: '#aa786a', band: '#bf9a44', cap: '#d9bc6a' },
+      { body: '#f6ead4', hi: '#fbf3df', band: '#cdb28b', cap: '#2f5d62' },
+      { body: '#404040', hi: '#575757', band: '#34496b', cap: '#bf9a44' },
+      { body: '#714a40', hi: '#aa786a', band: '#bf9a44', cap: '#d9bc6a' },
     ][stageId];
     const colForWorldX = (wx) => Math.round(STAGE_HALF + wx);
     for (const wx of [-480, 480]) {
@@ -3862,158 +3865,201 @@
   }
   function drawStageWorkshop(g) {
     const W = STAGE_W, H = STAGE_H, GY = GROUND_Y;
-    g.fillStyle = '#223f5e'; g.fillRect(0, 0, W, GY);
-    g.fillStyle = '#2d5278'; g.fillRect(0, 30, W, 102);
-    // 顶部天窗：奶油色光带 + 黄铜窗棂
-    g.fillStyle = COLORS.outline; g.fillRect(84, 34, 792, 70);
-    g.fillStyle = '#fff0b0'; g.fillRect(90, 40, 780, 58);
-    g.fillStyle = COLORS.brass; for (let x = 170; x < 870; x += 86) g.fillRect(x, 40, 6, 58);
-    g.fillStyle = COLORS.cream; g.fillRect(90, 40, 780, 5);
-    // 铜梁横梁
-    g.fillStyle = COLORS.outline; g.fillRect(0, 128, W, 22);
-    g.fillStyle = COLORS.brass; g.fillRect(0, 132, W, 12);
-    g.fillStyle = COLORS.brassHi; g.fillRect(0, 132, W, 4);
-    // 铜板背墙
-    g.fillStyle = COLORS.outline; g.fillRect(78, 164, 804, 196);
-    g.fillStyle = '#a34a32'; g.fillRect(84, 170, 792, 184);
-    g.fillStyle = '#7d3424'; for (let x = 214; x < 876; x += 132) g.fillRect(x, 170, 5, 184);
-    g.fillStyle = '#c96a45'; for (let x = 214; x < 876; x += 132) g.fillRect(x + 5, 170, 3, 184);
-    g.fillStyle = '#e08a5c'; g.fillRect(84, 170, 792, 6);
-    g.fillStyle = COLORS.brass; for (let x = 112; x < 860; x += 132) { g.fillRect(x, 188, 6, 6); g.fillRect(x, 326, 6, 6); }
+    // —— 铜梁工坊：深板岩暗墙大面 + 奶油天窗 + 紫铜背墙 + 黄铜横梁 ——
+    g.fillStyle = '#2c343a'; g.fillRect(0, 0, W, GY);
+    g.fillStyle = '#37434a'; g.fillRect(0, 0, W, 122);
+    // 顶部天窗：一整条奶油光带 + 黄铜窗棂（等距纯色竖条）
+    g.fillStyle = '#100c0a'; g.fillRect(120, 28, 720, 72);
+    g.fillStyle = '#fbf3df'; g.fillRect(126, 34, 708, 60);
+    g.fillStyle = '#e4cca9'; g.fillRect(126, 84, 708, 10);
+    g.fillStyle = '#bf9a44'; for (let x = 126; x < 834; x += 118) g.fillRect(x, 34, 8, 60);
+    // 铜梁横梁：深描边 + 黄铜主条 + 亮边 + 暗底
+    g.fillStyle = '#100c0a'; g.fillRect(0, 126, W, 22);
+    g.fillStyle = '#bf9a44'; g.fillRect(0, 130, W, 12);
+    g.fillStyle = '#d9bc6a'; g.fillRect(0, 130, W, 3);
+    g.fillStyle = '#6f5220'; g.fillRect(0, 138, W, 4);
+    // 紫铜板背墙：大色面 + 竖缝两档色 + 极细双线内框（去掉铆点）
+    g.fillStyle = '#100c0a'; g.fillRect(78, 164, 804, 196);
+    g.fillStyle = '#875a4d'; g.fillRect(84, 170, 792, 184);
+    g.fillStyle = '#aa786a'; g.fillRect(84, 170, 792, 5);
+    g.fillStyle = '#714a40'; g.fillRect(84, 348, 792, 6);
+    for (let x = 214; x < 876; x += 132) {
+      g.fillStyle = '#100c0a'; g.fillRect(x, 170, 4, 184);
+      g.fillStyle = '#714a40'; g.fillRect(x + 4, 170, 10, 184);
+      g.fillStyle = '#aa786a'; g.fillRect(x + 14, 170, 3, 184);
+    }
+    g.fillStyle = '#bf9a44';
+    g.fillRect(106, 192, 748, 2); g.fillRect(106, 192, 2, 140);
+    g.fillRect(852, 192, 2, 140); g.fillRect(106, 330, 748, 2);
     // 两侧铜柱
-    g.fillStyle = COLORS.outline; g.fillRect(0, 0, 30, GY); g.fillRect(930, 0, 30, GY);
-    g.fillStyle = '#8f3f2a'; g.fillRect(4, 0, 22, GY); g.fillRect(934, 0, 22, GY);
-    g.fillStyle = '#cf7046'; g.fillRect(8, 0, 5, GY); g.fillRect(938, 0, 5, GY);
-    g.fillStyle = COLORS.brass; g.fillRect(0, 128, 30, 22); g.fillRect(930, 128, 30, 22);
-    g.fillStyle = COLORS.outline; g.fillRect(0, 150, 30, 3); g.fillRect(930, 150, 30, 3);
-    // 地面：黄铜台沿 + 深色木地板
-    g.fillStyle = COLORS.outline; g.fillRect(0, GY, W, H - GY);
-    g.fillStyle = COLORS.brassHi; g.fillRect(0, GY + 3, W, 4);
-    g.fillStyle = COLORS.brass; g.fillRect(0, GY + 7, W, 10);
-    g.fillStyle = COLORS.outline; g.fillRect(0, GY + 17, W, 3);
-    g.fillStyle = '#5d3a2c'; g.fillRect(0, GY + 20, W, 46);
-    g.fillStyle = '#452a20'; g.fillRect(0, GY + 24, W, 3);
-    for (let x = 40; x < W; x += 96) g.fillRect(x, GY + 20, 4, 46);
-    g.fillStyle = COLORS.outline; g.fillRect(0, GY + 66, W, 3);
-    g.fillStyle = '#1d2a3c'; g.fillRect(0, GY + 69, W, H - GY - 75);
-    g.fillStyle = '#121c2c'; g.fillRect(0, H - 6, W, 6);
+    g.fillStyle = '#100c0a'; g.fillRect(0, 0, 30, GY); g.fillRect(930, 0, 30, GY);
+    g.fillStyle = '#714a40'; g.fillRect(4, 0, 22, GY); g.fillRect(934, 0, 22, GY);
+    g.fillStyle = '#aa786a'; g.fillRect(8, 0, 5, GY); g.fillRect(938, 0, 5, GY);
+    g.fillStyle = '#bf9a44'; g.fillRect(0, 126, 30, 22); g.fillRect(930, 126, 30, 22);
+    g.fillStyle = '#100c0a'; g.fillRect(0, 148, 30, 3); g.fillRect(930, 148, 30, 3);
+    // 后印象派补色 dab：深青小色块落在铜板下角与梁端（黄铜↔深青）
+    g.fillStyle = '#2f5d62';
+    g.fillRect(98, 336, 8, 4); g.fillRect(864, 318, 4, 8); g.fillRect(232, 136, 24, 4);
+    // 地面：黄铜台沿 + 紫铜板 + 深板岩底座
+    g.fillStyle = '#100c0a'; g.fillRect(0, GY, W, H - GY);
+    g.fillStyle = '#d9bc6a'; g.fillRect(0, GY + 3, W, 4);
+    g.fillStyle = '#bf9a44'; g.fillRect(0, GY + 7, W, 10);
+    g.fillStyle = '#100c0a'; g.fillRect(0, GY + 17, W, 3);
+    g.fillStyle = '#875a4d'; g.fillRect(0, GY + 20, W, 46);
+    g.fillStyle = '#aa786a'; g.fillRect(0, GY + 20, W, 3);
+    g.fillStyle = '#714a40'; for (let x = 40; x < W; x += 96) g.fillRect(x, GY + 23, 4, 43);
+    g.fillStyle = '#100c0a'; g.fillRect(0, GY + 66, W, 3);
+    g.fillStyle = '#303030'; g.fillRect(0, GY + 69, W, H - GY - 75);
+    g.fillStyle = '#404040'; g.fillRect(0, GY + 69, W, 4);
+    g.fillStyle = '#1c1c1c'; g.fillRect(0, H - 6, W, 6);
   }
 
   function drawStageSky(g) {
     const W = STAGE_W, H = STAGE_H, GY = GROUND_Y;
-    g.fillStyle = '#48b6ec'; g.fillRect(0, 0, W, GY);
-    g.fillStyle = '#63c8f2'; g.fillRect(0, 150, W, 120);
-    // 平涂云团：阶梯状矩形块
-    g.fillStyle = '#c4ebff';
-    g.fillRect(40, 112, 210, 26); g.fillRect(70, 92, 140, 24); g.fillRect(690, 96, 230, 28); g.fillRect(732, 74, 140, 26);
-    g.fillStyle = '#ffffff';
-    g.fillRect(52, 128, 180, 18); g.fillRect(86, 110, 100, 18); g.fillRect(704, 112, 196, 18); g.fillRect(746, 90, 108, 20);
+    // —— 云上回廊：天青大色面 + 奶油阶梯云 + 深青拱廊 + 奶油柱列 ——
+    g.fillStyle = '#7fa6b5'; g.fillRect(0, 0, W, GY);
+    g.fillStyle = '#93b7c2'; g.fillRect(0, 150, W, 104);
+    // 阶梯云团：冷灰蓝暗面 + 奶油亮面（两块结构色）
+    g.fillStyle = '#c3d3d6';
+    g.fillRect(52, 116, 210, 30); g.fillRect(84, 96, 140, 24); g.fillRect(702, 100, 220, 30); g.fillRect(742, 78, 140, 26);
+    g.fillStyle = '#fbf3df';
+    g.fillRect(56, 112, 196, 22); g.fillRect(88, 94, 104, 18); g.fillRect(706, 96, 204, 22); g.fillRect(746, 76, 112, 20);
     g.fillRect(330, 58, 120, 18); g.fillRect(360, 44, 62, 16);
-    // 太阳方块
-    g.fillStyle = '#ffd23a'; g.fillRect(824, 32, 34, 34); g.fillStyle = '#fff8cc'; g.fillRect(832, 40, 18, 18);
-    // 远处拱廊
-    g.fillStyle = '#1f9c72'; g.fillRect(0, 250, W, 60);
-    g.fillStyle = '#178a64'; g.fillRect(0, 268, W, 12);
-    g.fillStyle = '#ffd978'; g.fillRect(60, 210, 840, 18);
-    g.fillStyle = '#fff6da'; g.fillRect(66, 216, 828, 8);
-    for (let x = 84; x < 880; x += 112) {
-      g.fillStyle = '#fff6da'; g.fillRect(x, 228, 18, 88);
-      g.fillStyle = '#e3b264'; g.fillRect(x, 228, 5, 88);
-      g.fillStyle = '#fff6da'; g.fillRect(x - 10, 228, 38, 10);
-      g.fillStyle = '#e3b264'; g.fillRect(x - 10, 234, 38, 4);
+    // 后印象派补色 dab：云暗面掺赭黄短块（暖冷相击）
+    g.fillStyle = '#c99a3e';
+    g.fillRect(228, 132, 10, 4); g.fillRect(252, 128, 6, 6); g.fillRect(876, 118, 10, 4);
+    // 暖阳：黄铜方日 + 奶油内芯
+    g.fillStyle = '#100c0a'; g.fillRect(814, 26, 46, 46);
+    g.fillStyle = '#bf9a44'; g.fillRect(818, 30, 38, 38);
+    g.fillStyle = '#fbf3df'; g.fillRect(828, 40, 18, 18);
+    // 远处拱廊：深青大色面
+    g.fillStyle = '#2f5d62'; g.fillRect(0, 254, W, 66);
+    g.fillStyle = '#3d7378'; g.fillRect(0, 254, W, 7);
+    // 柱列：奶油柱身 + 单侧暗面，落在同一水平面
+    for (let x = 96; x < 880; x += 112) {
+      g.fillStyle = '#100c0a'; g.fillRect(x - 4, 206, 30, 110);
+      g.fillStyle = '#f6ead4'; g.fillRect(x, 210, 22, 104);
+      g.fillStyle = '#cdb28b'; g.fillRect(x + 14, 210, 8, 104);
+      g.fillStyle = '#bf9a44'; g.fillRect(x - 4, 204, 30, 8);
+      g.fillStyle = '#100c0a'; g.fillRect(x - 4, 212, 30, 2);
     }
+    // 檐口横梁：深描边 + 奶油主条 + 黄铜细线
+    g.fillStyle = '#100c0a'; g.fillRect(60, 188, 840, 20);
+    g.fillStyle = '#f6ead4'; g.fillRect(64, 192, 832, 10);
+    g.fillStyle = '#bf9a44'; g.fillRect(64, 202, 832, 3);
     // 栏杆
-    g.fillStyle = '#fff3cf'; g.fillRect(0, 316, W, 14);
-    g.fillStyle = '#e3b264'; g.fillRect(0, 326, W, 4);
-    g.fillStyle = '#fff6da'; for (let x = 24; x < W; x += 60) g.fillRect(x, 330, 14, 24);
-    // 地面：青绿台面 + 奶油边
-    g.fillStyle = COLORS.outline; g.fillRect(0, GY, W, H - GY);
-    g.fillStyle = '#ffffff'; g.fillRect(0, GY + 3, W, 4);
-    g.fillStyle = '#35c2ac'; g.fillRect(0, GY + 7, W, 10);
-    g.fillStyle = COLORS.outline; g.fillRect(0, GY + 17, W, 3);
-    g.fillStyle = '#1e8c9a'; g.fillRect(0, GY + 20, W, 46);
-    g.fillStyle = '#167686'; for (let x = 48; x < W; x += 94) g.fillRect(x, GY + 20, 4, 46);
-    g.fillStyle = '#5fe0d0'; g.fillRect(0, GY + 20, W, 4);
-    g.fillStyle = COLORS.outline; g.fillRect(0, GY + 66, W, 3);
-    g.fillStyle = '#173f56'; g.fillRect(0, GY + 69, W, H - GY - 75);
-    g.fillStyle = '#102c40'; g.fillRect(0, H - 6, W, 6);
+    g.fillStyle = '#fbf3df'; g.fillRect(0, 316, W, 12);
+    g.fillStyle = '#100c0a'; g.fillRect(0, 314, W, 2); g.fillRect(0, 328, W, 2);
+    g.fillStyle = '#bf9a44'; g.fillRect(0, 324, W, 4);
+    g.fillStyle = '#f6ead4'; for (let x = 24; x < W; x += 64) g.fillRect(x, 330, 14, 22);
+    // 地面：奶油压顶 + 深青台面 + 暗青基座
+    g.fillStyle = '#100c0a'; g.fillRect(0, GY, W, H - GY);
+    g.fillStyle = '#fbf3df'; g.fillRect(0, GY + 3, W, 4);
+    g.fillStyle = '#2f5d62'; g.fillRect(0, GY + 7, W, 10);
+    g.fillStyle = '#100c0a'; g.fillRect(0, GY + 17, W, 3);
+    g.fillStyle = '#3d7378'; g.fillRect(0, GY + 20, W, 46);
+    g.fillStyle = '#2f5d62'; for (let x = 48; x < W; x += 94) g.fillRect(x, GY + 20, 4, 46);
+    g.fillStyle = '#100c0a'; g.fillRect(0, GY + 66, W, 3);
+    g.fillStyle = '#1c3a40'; g.fillRect(0, GY + 69, W, H - GY - 75);
+    g.fillStyle = '#142b30'; g.fillRect(0, H - 6, W, 6);
   }
 
   function drawStageStorm(g) {
     const W = STAGE_W, H = STAGE_H, GY = GROUND_Y;
-    g.fillStyle = '#1a1d48'; g.fillRect(0, 0, W, GY);
-    // 风暴云层
-    g.fillStyle = '#272c66'; g.fillRect(0, 40, W, 70); g.fillRect(120, 22, 320, 42); g.fillRect(560, 16, 280, 48);
-    g.fillStyle = '#3c458c'; g.fillRect(60, 78, 260, 22); g.fillRect(610, 60, 240, 24); g.fillRect(330, 92, 220, 18);
-    // 高塔块面与亮窗
-    g.fillStyle = '#2a3168'; g.fillRect(0, 120, W, 150);
-    g.fillStyle = '#404990'; g.fillRect(0, 120, W, 16);
-    for (let x = 70; x < 900; x += 124) {
-      g.fillStyle = '#1e2454'; g.fillRect(x, 150, 64, 120);
-      g.fillStyle = '#6a76d0'; g.fillRect(x + 4, 154, 6, 112);
-      g.fillStyle = '#ffd84a'; g.fillRect(x + 22, 178, 18, 34);
-      g.fillStyle = '#fbf3df'; g.fillRect(x + 22, 178, 18, 6);
-      g.fillStyle = '#14172c'; g.fillRect(x + 30, 184, 2, 22);
+    // —— 雷暴高塔：板岩蓝黑夜空 + 两档风暴云 + 深板岩塔楼 + 暖阳窗与黄铜细线 ——
+    g.fillStyle = '#1f2433'; g.fillRect(0, 0, W, GY);
+    // 风暴云层：两档蓝灰大块
+    g.fillStyle = '#2a3245'; g.fillRect(0, 36, W, 64); g.fillRect(100, 18, 330, 44); g.fillRect(540, 14, 310, 48);
+    g.fillStyle = '#3b465c'; g.fillRect(58, 72, 270, 20); g.fillRect(596, 58, 252, 22); g.fillRect(330, 86, 224, 16);
+    // 高塔块面：深板岩墙体 + 群青亮棱 + 暖阳亮窗（等距 6 扇）
+    g.fillStyle = '#333b4d'; g.fillRect(0, 118, W, 152);
+    g.fillStyle = '#414c62'; g.fillRect(0, 118, W, 12);
+    for (let x = 62; x < 900; x += 148) {
+      g.fillStyle = '#262c3c'; g.fillRect(x, 146, 72, 124);
+      g.fillStyle = '#4c5973'; g.fillRect(x + 4, 150, 6, 116);
+      g.fillStyle = '#100c0a'; g.fillRect(x + 24, 176, 26, 40);
+      g.fillStyle = '#d7b46a'; g.fillRect(x + 27, 179, 20, 34);
+      g.fillStyle = '#fbf3df'; g.fillRect(x + 27, 179, 20, 6);
+      g.fillStyle = '#262c3c'; g.fillRect(x + 36, 185, 2, 24);
     }
-    // 中层塔沿
-    g.fillStyle = COLORS.outline; g.fillRect(0, 270, W, 14);
-    g.fillStyle = '#6c5aa0'; g.fillRect(0, 274, W, 6);
-    g.fillStyle = '#3a4084'; g.fillRect(0, 284, W, 70);
-    g.fillStyle = '#5a62ac'; g.fillRect(40, 300, 150, 12); g.fillRect(770, 300, 150, 12);
-    // 雨线（细竖条）
-    g.fillStyle = '#8fa0ec';
-    for (let x = 24; x < W; x += 48) g.fillRect(x, 96 + ((x / 48) % 3) * 22, 2, 38);
-    // 地面：冷板岩 + 黄铜边 + 亮黄警戒块
-    g.fillStyle = COLORS.outline; g.fillRect(0, GY, W, H - GY);
+    // 中层塔沿：冷钢压条 + 黄铜细线
+    g.fillStyle = '#100c0a'; g.fillRect(0, 270, W, 14);
+    g.fillStyle = '#575757'; g.fillRect(0, 274, W, 6);
+    g.fillStyle = '#bf9a44'; g.fillRect(0, 280, W, 2);
+    g.fillStyle = '#34496b'; g.fillRect(0, 284, W, 68);
+    g.fillStyle = '#2c3d5a'; g.fillRect(40, 300, 150, 10); g.fillRect(770, 300, 150, 10);
+    // 雨线：冷钢细竖条等距排开，不铺满
+    g.fillStyle = '#67758c';
+    for (let x = 24; x < W; x += 64) g.fillRect(x, 96 + ((x / 64) % 3) * 20, 2, 30);
+    // 后印象派补色 dab：赭黄 3 处落在塔沿与云脚
+    g.fillStyle = '#c99a3e';
+    g.fillRect(140, 262, 14, 4); g.fillRect(806, 266, 8, 4); g.fillRect(470, 108, 4, 8);
+    // 地面：冷钢台沿 + 深板岩台面 + 群青基座
+    g.fillStyle = '#100c0a'; g.fillRect(0, GY, W, H - GY);
     g.fillStyle = '#8d8f8d'; g.fillRect(0, GY + 3, W, 4);
-    g.fillStyle = '#4b4f78'; g.fillRect(0, GY + 7, W, 10);
-    g.fillStyle = COLORS.outline; g.fillRect(0, GY + 17, W, 3);
-    g.fillStyle = '#2b2e4d'; g.fillRect(0, GY + 20, W, 46);
-    g.fillStyle = '#3b3f66'; for (let x = 32; x < W; x += 80) g.fillRect(x, GY + 20, 34, 6);
-    g.fillStyle = COLORS.outline; g.fillRect(0, GY + 66, W, 3);
-    g.fillStyle = '#14162a'; g.fillRect(0, GY + 69, W, H - GY - 75);
-    g.fillStyle = '#0c0e1c'; g.fillRect(0, H - 6, W, 6);
+    g.fillStyle = '#575757'; g.fillRect(0, GY + 7, W, 10);
+    g.fillStyle = '#100c0a'; g.fillRect(0, GY + 17, W, 3);
+    g.fillStyle = '#303a4a'; g.fillRect(0, GY + 20, W, 46);
+    g.fillStyle = '#3c485c'; for (let x = 32; x < W; x += 80) g.fillRect(x, GY + 26, 34, 6);
+    g.fillStyle = '#bf9a44'; g.fillRect(0, GY + 50, W, 3);
+    g.fillStyle = '#100c0a'; g.fillRect(0, GY + 66, W, 3);
+    g.fillStyle = '#14161d'; g.fillRect(0, GY + 69, W, H - GY - 75);
+    g.fillStyle = '#0d0e14'; g.fillRect(0, H - 6, W, 6);
   }
 
   function drawStageEmber(g) {
     const W = STAGE_W, H = STAGE_H, GY = GROUND_Y;
-    g.fillStyle = '#3d1a22'; g.fillRect(0, 0, W, GY);
-    g.fillStyle = '#59252a'; g.fillRect(0, 60, W, 280);
-    // 舞台拱形背板（硬边台阶）
-    g.fillStyle = COLORS.outline; g.fillRect(180, 96, 600, 240);
-    g.fillStyle = '#7a2e2a'; g.fillRect(186, 102, 588, 228);
-    g.fillStyle = '#ff9a3c'; g.fillRect(186, 102, 588, 10);
-    g.fillStyle = '#b8402e'; g.fillRect(220, 128, 520, 176);
-    g.fillStyle = '#ffe08a'; g.fillRect(300, 156, 360, 10);
-    g.fillStyle = '#6b2f2b'; g.fillRect(300, 176, 360, 96);
-    g.fillStyle = '#ffb03c'; g.fillRect(462, 176, 36, 96);
-    // 两侧幕布（垂直硬边折条）
+    // —— 余烬剧场：暗紫铜墙大面 + 黄铜舞台框 + 紫铜幕布 + 砖红帷幔小面积强调 ——
+    g.fillStyle = '#352327'; g.fillRect(0, 0, W, GY);
+    g.fillStyle = '#3f2a2d'; g.fillRect(0, 56, W, 288);
+    // 舞台框：黄铜框条 + 深描边 + 内幕
+    g.fillStyle = '#100c0a'; g.fillRect(176, 92, 608, 248);
+    g.fillStyle = '#bf9a44'; g.fillRect(182, 98, 596, 236);
+    g.fillStyle = '#d9bc6a'; g.fillRect(182, 98, 596, 5); g.fillRect(182, 98, 5, 236);
+    g.fillStyle = '#6f5220'; g.fillRect(773, 103, 5, 231); g.fillRect(187, 329, 591, 5);
+    g.fillStyle = '#100c0a'; g.fillRect(196, 112, 568, 208);
+    g.fillStyle = '#714a40'; g.fillRect(200, 116, 560, 200);
+    // 幕布竖折：两档铜色纯色条带
+    g.fillStyle = '#875a4d'; for (let x = 200; x < 760; x += 74) g.fillRect(x, 116, 40, 200);
+    g.fillStyle = '#603d39'; for (let x = 240; x < 760; x += 74) g.fillRect(x, 116, 18, 200);
+    // 拱顶帷幔：砖红强调带（占画面很小）+ 黄铜横饰
+    g.fillStyle = '#a24b3f'; g.fillRect(196, 112, 568, 20);
+    g.fillStyle = '#7e2b24'; g.fillRect(196, 132, 568, 6);
+    g.fillStyle = '#bf9a44'; g.fillRect(296, 118, 360, 4);
+    // 两侧幕布：紫铜主色 + 深折 + 上沿压条
     for (const bx of [0, 760]) {
-      g.fillStyle = '#2a1416'; g.fillRect(bx, 0, 200, 70);
-      g.fillStyle = '#a03a2c'; g.fillRect(bx, 70, 200, GY - 70);
-      g.fillStyle = '#7d2a24'; for (let x = bx + 24; x < bx + 200; x += 44) g.fillRect(x, 70, 12, GY - 70);
-      g.fillStyle = '#d0593a'; for (let x = bx + 40; x < bx + 200; x += 44) g.fillRect(x, 70, 6, GY - 70);
+      g.fillStyle = '#100c0a'; g.fillRect(bx, 0, 200, 72);
+      g.fillStyle = '#4a2d31'; g.fillRect(bx, 0, 200, 68);
+      g.fillStyle = '#bf9a44'; g.fillRect(bx, 68, 200, 4);
+      g.fillStyle = '#875a4d'; g.fillRect(bx, 72, 200, GY - 72);
+      g.fillStyle = '#714a40'; for (let x = bx + 28; x < bx + 200; x += 52) g.fillRect(x, 72, 14, GY - 72);
+      g.fillStyle = '#aa786a'; for (let x = bx + 44; x < bx + 200; x += 52) g.fillRect(x, 72, 4, GY - 72);
     }
-    g.fillStyle = '#2a1416'; g.fillRect(0, 0, W, 22);
-    g.fillStyle = '#ffb03c'; g.fillRect(0, 22, W, 6);
-    // 脚灯：深框里的奶油灯泡块
-    for (let x = 96; x < 880; x += 96) {
-      g.fillStyle = COLORS.outline; g.fillRect(x - 4, 366, 28, 26);
-      g.fillStyle = '#ff9a3c'; g.fillRect(x, 370, 20, 18);
-      g.fillStyle = '#fbf3df'; g.fillRect(x + 4, 372, 12, 8);
+    g.fillStyle = '#100c0a'; g.fillRect(0, 0, W, 22);
+    g.fillStyle = '#4a2d31'; g.fillRect(0, 22, W, 16);
+    g.fillStyle = '#bf9a44'; g.fillRect(0, 36, W, 4);
+    // 脚灯：6 盏黄铜灯罩 + 奶油灯泡
+    for (let x = 132; x < 840; x += 120) {
+      g.fillStyle = '#100c0a'; g.fillRect(x - 4, 362, 32, 28);
+      g.fillStyle = '#bf9a44'; g.fillRect(x, 366, 24, 20);
+      g.fillStyle = '#fbf3df'; g.fillRect(x + 5, 370, 14, 10);
+      g.fillStyle = '#c99a3e'; g.fillRect(x + 8, 382, 8, 3);
     }
-    g.fillStyle = '#5a2c2a'; g.fillRect(0, 396, W, GY - 396);
-    g.fillStyle = COLORS.outline; g.fillRect(0, GY - 6, W, 6);
-    // 地面：深木 + 余烬铜边
-    g.fillStyle = COLORS.outline; g.fillRect(0, GY, W, H - GY);
-    g.fillStyle = '#ffb03c'; g.fillRect(0, GY + 3, W, 4);
-    g.fillStyle = '#b5623a'; g.fillRect(0, GY + 7, W, 10);
-    g.fillStyle = COLORS.outline; g.fillRect(0, GY + 17, W, 3);
-    g.fillStyle = '#432622'; g.fillRect(0, GY + 20, W, 46);
-    g.fillStyle = '#331b19'; for (let x = 52; x < W; x += 100) g.fillRect(x, GY + 20, 4, 46);
-    g.fillStyle = COLORS.outline; g.fillRect(0, GY + 66, W, 3);
-    g.fillStyle = '#211011'; g.fillRect(0, GY + 69, W, H - GY - 75);
-    g.fillStyle = '#150a0b'; g.fillRect(0, H - 6, W, 6);
+    g.fillStyle = '#4a2d31'; g.fillRect(0, 392, W, GY - 392);
+    g.fillStyle = '#100c0a'; g.fillRect(0, GY - 6, W, 6);
+    // 后印象派补色 dab：灰绿 3 处点在幕脚（红铜↔灰绿）
+    g.fillStyle = '#6f8065';
+    g.fillRect(192, 350, 10, 4); g.fillRect(760, 344, 4, 8); g.fillRect(112, 406, 10, 4);
+    // 地面：黄铜台沿 + 砖红踢脚 + 暗紫铜台面
+    g.fillStyle = '#100c0a'; g.fillRect(0, GY, W, H - GY);
+    g.fillStyle = '#d9bc6a'; g.fillRect(0, GY + 3, W, 4);
+    g.fillStyle = '#a24b3f'; g.fillRect(0, GY + 7, W, 10);
+    g.fillStyle = '#100c0a'; g.fillRect(0, GY + 17, W, 3);
+    g.fillStyle = '#4a2d31'; g.fillRect(0, GY + 20, W, 46);
+    g.fillStyle = '#3a2226'; for (let x = 52; x < W; x += 100) g.fillRect(x, GY + 20, 4, 46);
+    g.fillStyle = '#100c0a'; g.fillRect(0, GY + 66, W, 3);
+    g.fillStyle = '#1e1214'; g.fillRect(0, GY + 69, W, H - GY - 75);
+    g.fillStyle = '#140b0d'; g.fillRect(0, H - 6, W, 6);
   }
 
   function drawStageBase(g, stageId) {
@@ -4022,59 +4068,69 @@
     if (stageId === 3) return drawStageStorm(g);
     if (stageId === 4) return drawStageEmber(g);
     const W = STAGE_W, H = STAGE_H, GY = GROUND_Y;
-    // —— 人格大厅：彩绘玻璃展馆（青蓝主墙 + 金框奶油展板 + 四色徽记）——
-    g.fillStyle = '#28767f'; g.fillRect(0, 0, W, GY);
-    g.fillStyle = '#31909a'; g.fillRect(0, 0, W, 74);
-    g.fillStyle = '#3aa6a8'; g.fillRect(0, 20, W, 8);
-    g.fillStyle = '#1e606c'; g.fillRect(0, 74, W, 10);
-    // 墙面菱形点阵暗纹
-    g.fillStyle = '#3a9ea4';
-    for (let y = 104; y < 344; y += 34) {
-      for (let x = 18 + ((Math.floor(y / 34) % 2) * 26); x < W; x += 52) g.fillRect(x, y, 4, 4);
-    }
-    // 两侧彩色玻璃窗带（四组呼应四色）
-    for (let q = 0; q < 4; q++) {
-      g.fillStyle = GROUPS[q].color;
-      g.fillRect(44 + q * 14, 108, 10, 210);
-      g.fillStyle = GROUPS[q].soft;
-      g.fillRect(44 + q * 14, 108 + 30 + q * 26, 10, 16);
-      g.fillStyle = GROUPS[q].color;
-      g.fillRect(904 - q * 14, 108, 10, 210);
-      g.fillStyle = GROUPS[q].soft;
-      g.fillRect(904 - q * 14, 138 + (3 - q) * 26, 10, 16);
-    }
-    // 下半护墙板：靛蓝 + 金色压条
-    g.fillStyle = '#1a5266'; g.fillRect(0, 352, W, GY - 352);
-    g.fillStyle = COLORS.outline; g.fillRect(0, 352, W, 3);
-    g.fillStyle = COLORS.brass; g.fillRect(0, 355, W, 4);
-    g.fillStyle = '#22697a'; for (let x = 30; x < W; x += 64) g.fillRect(x, 364, 30, 6);
+    // —— 人格大厅：深青大墙面 + 羊皮纸展板（黄铜框 + 极细双线）+ 紫铜护墙板；一屏一个视觉焦点 ——
+    g.fillStyle = '#2f5d62'; g.fillRect(0, 0, W, GY);
+    g.fillStyle = '#284f54'; g.fillRect(0, 0, W, 50);
+    g.fillStyle = '#bf9a44'; g.fillRect(0, 50, W, 4);
+    g.fillStyle = '#100c0a'; g.fillRect(0, 54, W, 2);
+    // 后印象派补色 dab：赭黄/赭红短块点在墙面空处（不铺纹样）
+    g.fillStyle = '#c99a3e';
+    g.fillRect(118, 90, 10, 4); g.fillRect(126, 86, 4, 4);
+    g.fillRect(848, 90, 10, 4); g.fillRect(840, 86, 4, 4);
+    g.fillStyle = '#7e2b24';
+    g.fillRect(128, 356, 12, 4); g.fillRect(878, 356, 10, 4);
 
-    // 中央展板：金框奶油板
-    g.fillStyle = COLORS.outline; g.fillRect(138, 78, 684, 228);
-    g.fillStyle = COLORS.brass; g.fillRect(142, 82, 676, 220);
-    g.fillStyle = COLORS.brassHi; g.fillRect(142, 82, 676, 5); g.fillRect(142, 82, 5, 220);
-    g.fillStyle = '#b97a18'; g.fillRect(813, 82, 5, 220); g.fillRect(142, 297, 676, 5);
-    g.fillStyle = COLORS.outline; g.fillRect(150, 90, 660, 204);
-    g.fillStyle = '#fff8dd'; g.fillRect(153, 93, 654, 198);
-    g.fillStyle = '#ffe9ad'; g.fillRect(153, 93, 654, 9); g.fillRect(153, 93, 9, 198);
-    g.fillStyle = '#efcf8c'; g.fillRect(153, 276, 654, 8); g.fillRect(795, 93, 8, 198);
-    // 展板四色横带（左右各一组）
+    // 两侧四组彩窗竖条：深描边 + 组色 + 羊皮纸高光块
     for (let q = 0; q < 4; q++) {
-      g.fillStyle = GROUPS[q].color; g.fillRect(178 + q * 26, 112, 20, 160);
-      g.fillStyle = GROUPS[q].soft; g.fillRect(178 + q * 26, 112, 20, 14);
-      g.fillStyle = GROUPS[q].color; g.fillRect(782 - q * 26, 112, 20, 160);
-      g.fillStyle = GROUPS[q].soft; g.fillRect(782 - q * 26, 112, 20, 14);
+      g.fillStyle = '#100c0a'; g.fillRect(40 + q * 15, 104, 12, 196);
+      g.fillStyle = GROUPS[q].color; g.fillRect(42 + q * 15, 106, 8, 192);
+      g.fillStyle = GROUPS[q].soft; g.fillRect(42 + q * 15, 122 + q * 26, 8, 18);
+      g.fillStyle = '#100c0a'; g.fillRect(908 - q * 15, 104, 12, 196);
+      g.fillStyle = GROUPS[q].color; g.fillRect(910 - q * 15, 106, 8, 192);
+      g.fillStyle = GROUPS[q].soft; g.fillRect(910 - q * 15, 122 + (3 - q) * 26, 8, 18);
     }
 
-    // 四组菱形徽记（四象限色块）
+    // 下半护墙板：紫铜大色面 + 黄铜腰线 + 两档竖缝
+    g.fillStyle = '#875a4d'; g.fillRect(0, 352, W, GY - 352);
+    g.fillStyle = '#100c0a'; g.fillRect(0, 352, W, 3);
+    g.fillStyle = '#bf9a44'; g.fillRect(0, 355, W, 4);
+    g.fillStyle = '#aa786a'; g.fillRect(0, 359, W, 2);
+    for (let x = 24; x < W; x += 84) {
+      g.fillStyle = '#714a40'; g.fillRect(x, 366, 5, 84);
+      g.fillStyle = '#aa786a'; g.fillRect(x + 5, 366, 2, 84);
+    }
+
+    // 中央展板：黄铜外框（深描边 + 左上亮边 + 右下暗边）+ 羊皮纸内板 + 极细双线框
+    g.fillStyle = '#100c0a'; g.fillRect(138, 78, 684, 228);
+    g.fillStyle = '#bf9a44'; g.fillRect(142, 82, 676, 220);
+    g.fillStyle = '#d9bc6a'; g.fillRect(142, 82, 676, 4); g.fillRect(142, 82, 4, 220);
+    g.fillStyle = '#6f5220'; g.fillRect(814, 86, 4, 216); g.fillRect(146, 298, 672, 4);
+    g.fillStyle = '#100c0a'; g.fillRect(150, 90, 660, 204);
+    g.fillStyle = '#f6ead4'; g.fillRect(153, 93, 654, 198);
+    // 极细双线框：黄铜外线 + 暗褐内线（间隔 4px，线宽 1–2px）
+    g.fillStyle = '#bf9a44';
+    g.fillRect(161, 101, 638, 2); g.fillRect(161, 101, 2, 182); g.fillRect(797, 101, 2, 182); g.fillRect(161, 281, 638, 2);
+    g.fillStyle = '#8a6a48';
+    g.fillRect(168, 108, 624, 1); g.fillRect(168, 108, 1, 168); g.fillRect(791, 108, 1, 168); g.fillRect(168, 275, 624, 1);
+
+    // 展板四色横带（左右各一组，组色纯色条 + 羊皮纸端头）
+    for (let q = 0; q < 4; q++) {
+      g.fillStyle = '#100c0a'; g.fillRect(178 + q * 26, 112, 24, 166);
+      g.fillStyle = GROUPS[q].color; g.fillRect(180 + q * 26, 114, 20, 162);
+      g.fillStyle = GROUPS[q].soft; g.fillRect(180 + q * 26, 114, 20, 14); g.fillRect(180 + q * 26, 262, 20, 14);
+      g.fillStyle = '#100c0a'; g.fillRect(778 - q * 26, 112, 24, 166);
+      g.fillStyle = GROUPS[q].color; g.fillRect(780 - q * 26, 114, 20, 162);
+      g.fillStyle = GROUPS[q].soft; g.fillRect(780 - q * 26, 114, 20, 14); g.fillRect(780 - q * 26, 262, 20, 14);
+    }
+
+    // 四组菱形徽记（四象限组色 + 深描边 + 左上 1 处羊皮纸亮块）
     const ex = 480, ey = 192, R = 50;
-    g.fillStyle = COLORS.outline; g.fillRect(ex - 42, ey - 10, 84, 20);
     for (let yy = -R; yy < R; yy += 6) {
       for (let xx = -R; xx < R; xx += 6) {
         const cx = xx + 3, cy = yy + 3, d = Math.abs(cx) + Math.abs(cy);
         if (d > R) continue;
         let col;
-        if (d > R - 7) col = COLORS.outline;
+        if (d > R - 7) col = '#100c0a';
         else if (cx < 0 && cy < 0) col = GROUPS[0].color;
         else if (cx >= 0 && cy < 0) col = GROUPS[1].color;
         else if (cx >= 0 && cy >= 0) col = GROUPS[2].color;
@@ -4083,92 +4139,59 @@
         g.fillRect(ex + xx, ey + yy, 6, 6);
       }
     }
-    // 徽记高光切角
-    g.fillStyle = 'rgba(255,255,255,0.55)';
-    g.fillRect(ex - 21, ey - 21, 6, 6); g.fillRect(ex + 3, ey - 27, 6, 6); g.fillRect(ex + 21, ey + 15, 6, 6);
+    g.fillStyle = '#fbf3df'; g.fillRect(ex - 21, ey - 21, 6, 6);
 
-    // 顶部四面组旗（带金色旗杆与飘带）
+    // 顶部四面组旗：纯色旗面 + 羊皮纸下摆 + 黄铜旗杆（承载四组标识，不加小方格）
     const flagXs = [225, 324, 549, 648];
     for (let k = 0; k < 4; k++) {
       const x = flagXs[k];
-      g.fillStyle = COLORS.outline; g.fillRect(x - 3, 0, 93, 57);
-      g.fillStyle = GROUPS[k].color; g.fillRect(x, 0, 87, 48);
-      g.fillStyle = GROUPS[k].soft || COLORS.cream;
-      g.fillRect(x + 6, 6, 6, 6);
-      g.fillRect(x + 75, 6, 6, 6);
-      g.fillStyle = COLORS.cream;
-      g.fillRect(x + 38, 15, 12, 12);
-      g.fillStyle = COLORS.brassHi; g.fillRect(x + 41, 18, 6, 6);
-      g.fillStyle = COLORS.brass; g.fillRect(x + 30, 48, 28, 6);
+      g.fillStyle = '#100c0a'; g.fillRect(x - 3, 0, 93, 56);
+      g.fillStyle = GROUPS[k].color; g.fillRect(x, 0, 87, 44);
+      g.fillStyle = GROUPS[k].soft; g.fillRect(x, 36, 87, 8);
+      g.fillStyle = '#bf9a44'; g.fillRect(x + 27, 46, 33, 7);
+      g.fillStyle = '#100c0a'; g.fillRect(x + 36, 53, 15, 3);
     }
 
     // 两侧立柱：紫铜柱身 + 黄铜柱头
-    g.fillStyle = COLORS.outline;
-    g.fillRect(0, 0, 24, GY);
-    g.fillRect(936, 0, 24, GY);
-    g.fillStyle = COLORS.copper;
-    g.fillRect(3, 0, 18, GY - 3);
-    g.fillRect(939, 0, 18, GY - 3);
-    g.fillStyle = COLORS.copperLight;
-    g.fillRect(3, 0, 5, GY - 3);
-    g.fillRect(939, 0, 5, GY - 3);
-    g.fillStyle = COLORS.brass;
-    g.fillRect(0, 354, 24, 24);
-    g.fillRect(936, 354, 24, 24);
-    g.fillStyle = COLORS.brassHi;
-    g.fillRect(3, 357, 6, 6);
-    g.fillRect(939, 357, 6, 6);
-    g.fillStyle = COLORS.outline;
-    g.fillRect(0, 378, 24, 3);
-    g.fillRect(936, 378, 24, 3);
+    g.fillStyle = '#100c0a'; g.fillRect(0, 0, 24, GY); g.fillRect(936, 0, 24, GY);
+    g.fillStyle = '#875a4d'; g.fillRect(3, 0, 18, GY - 3); g.fillRect(939, 0, 18, GY - 3);
+    g.fillStyle = '#aa786a'; g.fillRect(3, 0, 5, GY - 3); g.fillRect(939, 0, 5, GY - 3);
+    g.fillStyle = '#bf9a44'; g.fillRect(0, 355, 24, 20); g.fillRect(936, 355, 24, 20);
+    g.fillStyle = '#d9bc6a'; g.fillRect(3, 357, 6, 5); g.fillRect(939, 357, 6, 5);
+    g.fillStyle = '#100c0a'; g.fillRect(0, 375, 24, 3); g.fillRect(936, 375, 24, 3);
 
-    // 地面：黄铜台沿 + 紫铜立面 + 深靛蓝底座
-    g.fillStyle = COLORS.outline;
-    g.fillRect(0, GY, W, H - GY);
-    g.fillStyle = COLORS.brassHi;
-    g.fillRect(0, GY + 3, W, 4);
-    g.fillStyle = COLORS.brass;
-    g.fillRect(0, GY + 7, W, 11);
-    g.fillStyle = COLORS.outline;
-    g.fillRect(0, GY + 18, W, 3);
-    g.fillStyle = COLORS.copper;
-    g.fillRect(0, GY + 21, W, 39);
-    g.fillStyle = COLORS.copperLight;
-    g.fillRect(0, GY + 21, W, 3);
-    g.fillStyle = '#7d2f1c';
-    for (let x = 57; x < W; x += 114) g.fillRect(x, GY + 24, 3, 36);
-    for (let x = 81; x < W; x += 114) {
-      g.fillStyle = COLORS.outline;
-      g.fillRect(x - 4, GY + 38, 12, 12);
-      g.fillStyle = COLORS.brass;
-      g.fillRect(x - 1, GY + 41, 6, 6);
-    }
-    g.fillStyle = COLORS.outline;
-    g.fillRect(0, GY + 60, W, 3);
-    g.fillStyle = COLORS.slate;
-    g.fillRect(0, GY + 63, W, H - (GY + 63) - 6);
-    g.fillStyle = COLORS.slateDk;
-    g.fillRect(0, H - 6, W, 6);
+    // 地面：黄铜台沿 + 紫铜立面 + 深板岩底座
+    g.fillStyle = '#100c0a'; g.fillRect(0, GY, W, H - GY);
+    g.fillStyle = '#d9bc6a'; g.fillRect(0, GY + 3, W, 4);
+    g.fillStyle = '#bf9a44'; g.fillRect(0, GY + 7, W, 11);
+    g.fillStyle = '#100c0a'; g.fillRect(0, GY + 18, W, 3);
+    g.fillStyle = '#875a4d'; g.fillRect(0, GY + 21, W, 39);
+    g.fillStyle = '#aa786a'; g.fillRect(0, GY + 21, W, 3);
+    g.fillStyle = '#714a40'; for (let x = 57; x < W; x += 114) g.fillRect(x, GY + 24, 3, 36);
+    g.fillStyle = '#100c0a'; g.fillRect(0, GY + 60, W, 3);
+    g.fillStyle = '#303030'; g.fillRect(0, GY + 63, W, H - (GY + 63) - 6);
+    g.fillStyle = '#404040'; g.fillRect(0, GY + 63, W, 4);
+    g.fillStyle = '#1c1c1c'; g.fillRect(0, H - 6, W, 6);
 
     // 场地边界标记（x = ±420，对应画面 60 / 900）与中线
-    g.fillStyle = COLORS.outline;
+    g.fillStyle = '#100c0a';
     g.fillRect(54, GY + 3, 12, 16);
     g.fillRect(894, GY + 3, 12, 16);
-    g.fillStyle = COLORS.red;
+    g.fillStyle = '#b23a2f';
     g.fillRect(57, GY + 6, 6, 10);
     g.fillRect(897, GY + 6, 6, 10);
-    g.fillStyle = COLORS.outline;
+    g.fillStyle = '#100c0a';
     g.fillRect(471, GY + 4, 18, 14);
-    g.fillStyle = COLORS.cream;
+    g.fillStyle = '#fbf3df';
     g.fillRect(475, GY + 7, 10, 8);
   }
 
   const STAGE_SHADOW = [
-    ['#6f5a40', '#8a6f4a'],
-    ['#1b1613', '#2c241e'],
-    ['#4c6470', '#6a8690'],
-    ['#101226', '#1d2140'],
-    ['#1f1011', '#33201f'],
+    ['#234a4f', '#2f5d62'],
+    ['#3a2326', '#4a2d31'],
+    ['#1c3a40', '#234a4f'],
+    ['#24262b', '#303030'],
+    ['#241416', '#352327'],
   ];
 
   // 舞台动态机关（背景层）：移动传送带、弹簧板、可破坏掩体、落雷预警标记与舞台浮尘。
@@ -4179,9 +4202,9 @@
       const cx = STAGE_CX + conv.x;
       const x0 = Math.round(cx - conv.half), bw = Math.round(conv.half * 2);
       g.fillStyle = COLORS.outline; g.fillRect(x0 - 6, GROUND_Y - 10, bw + 12, 16);
-      g.fillStyle = stage === 4 ? '#4a231f' : '#3b2c25';
+      g.fillStyle = stage === 4 ? '#4a2d31' : '#303030';
       g.fillRect(x0 - 3, GROUND_Y - 7, bw + 6, 11);
-      g.fillStyle = stage === 4 ? '#e0a04a' : COLORS.brassHi;
+      g.fillStyle = stage === 4 ? '#e0b060' : '#d9bc6a';
       const scroll = (((now / 1000) * 78 * conv.dir) % 36 + 36) % 36;
       for (let k = -1; k < bw / 36 + 1; k++) {
         const bx = Math.round(x0 + k * 36 + scroll);
@@ -4192,7 +4215,7 @@
       }
       g.fillStyle = COLORS.outline;
       g.fillRect(x0 - 6, GROUND_Y - 12, 8, 18); g.fillRect(x0 + bw - 2, GROUND_Y - 12, 8, 18);
-      g.fillStyle = stage === 4 ? '#d8873c' : COLORS.brass;
+      g.fillStyle = stage === 4 ? '#875a4d' : '#bf9a44';
       g.fillRect(x0 - 4, GROUND_Y - 10, 4, 14); g.fillRect(x0 + bw, GROUND_Y - 10, 4, 14);
     }
     const springs = HAZARDS.springs[stage];
@@ -4203,13 +4226,13 @@
         if (Math.abs(pv(i, P.X) - sx) < 58) bounce = Math.max(bounce, pv(i, P.BOUNCE_FLASH));
       }
       const hot = bounce > 0.03;
-      const padCol = stage === 2 ? '#fbf3df' : COLORS.brassHi;
-      const padCol2 = stage === 2 ? '#8db5ae' : COLORS.red;
+      const padCol = stage === 2 ? '#fbf3df' : '#bf9a44';
+      const padCol2 = stage === 2 ? '#2f5d62' : '#b23a2f';
       g.fillStyle = COLORS.outline; g.fillRect(px - 38, GROUND_Y - 10, 76, 12);
       g.fillStyle = padCol2; g.fillRect(px - 35, GROUND_Y - 8, 70, 4);
       // 弹簧折线块
       g.fillStyle = COLORS.outline; g.fillRect(px - 24, GROUND_Y - 18, 48, 8);
-      g.fillStyle = hot ? COLORS.cream : COLORS.steel;
+      g.fillStyle = hot ? COLORS.cream : '#8d8f8d';
       for (let k = 0; k < 4; k++) g.fillRect(px - 20 + k * 11, GROUND_Y - (hot ? 20 : 17), 7, 4);
       g.fillStyle = COLORS.outline; g.fillRect(px - 32, GROUND_Y - (hot ? 25 : 22), 64, 8);
       g.fillStyle = padCol; g.fillRect(px - 29, GROUND_Y - (hot ? 23 : 20), 58, 4);
@@ -4229,8 +4252,8 @@
         const px = Math.round(STAGE_CX + wx);
         const x0 = px - 28, y0 = GROUND_Y - 96, w = 56, h = 96;
         const pal = stage === 2
-          ? { body: '#e6dcc2', shade: '#c9bda0', trim: '#4f6b55', hi: '#f6eedb' }
-          : { body: '#4b4f78', shade: '#383c63', trim: '#e4c670', hi: '#6a6fa0' };
+          ? { body: '#f6ead4', shade: '#cdb28b', trim: '#2f5d62', hi: '#fbf3df' }
+          : { body: '#875a4d', shade: '#714a40', trim: '#bf9a44', hi: '#aa786a' };
         g.fillStyle = COLORS.outline; g.fillRect(x0 - 3, y0 - 3, w + 6, h + 3);
         g.fillStyle = pal.body; g.fillRect(x0, y0, w, h);
         g.fillStyle = pal.hi; g.fillRect(x0 + 4, y0 + 4, w - 8, 6);
@@ -4262,7 +4285,7 @@
       const pulse = Math.floor(now / 90) % 2;
       g.save();
       g.globalAlpha = 0.55 + 0.35 * Math.sin(now / 45);
-      g.fillStyle = '#e8c84a';
+      g.fillStyle = '#d7b46a';
       g.fillRect(bx - 44, GROUND_Y - 5, 88, 6);
       g.fillStyle = COLORS.cream;
       g.fillRect(bx - 30, GROUND_Y - 8, 60, 4);
@@ -4270,12 +4293,12 @@
       // 预警光柱：只覆盖离地 0~150 的地面危险区，高台（y>=220）安全一目了然。
       const dangerK = 1 - clamp(left / 0.68, 0, 1);
       g.globalAlpha = 0.24 + 0.18 * dangerK;
-      g.fillStyle = '#e8c84a';
+      g.fillStyle = '#d7b46a';
       for (let yy = GROUND_Y - 60; yy > GROUND_Y - 152; yy -= 24) g.fillRect(bx - 5, yy, 10, 14);
       g.globalAlpha = 0.7 + 0.3 * dangerK;
       g.fillStyle = COLORS.cream;
       g.fillRect(bx - 22, GROUND_Y - 150, 44, 3);
-      g.fillStyle = '#e8c84a';
+      g.fillStyle = '#d7b46a';
       g.fillRect(bx - 14, GROUND_Y - 145, 28, 2);
       g.restore();
     }
@@ -4298,7 +4321,7 @@
       const h = 46 + ((seed + y) % 3) * 12;
       const wob = (((seed * 7 + y) % 5) - 2) * 5;
       g.fillStyle = COLORS.outline; g.fillRect(cx - 12 + wob, y, 24, h + 3);
-      g.fillStyle = '#e8c84a'; g.fillRect(cx - 8 + wob, y, 16, h + 3);
+      g.fillStyle = '#d7b46a'; g.fillRect(cx - 8 + wob, y, 16, h + 3);
       g.fillStyle = '#fbf3df'; g.fillRect(cx - 2 + wob, y, 6, h + 3);
       cx = bx + (((y / 60) % 2 === 0 ? 1 : -1) * (6 + (seed % 3) * 2));
       y += h;
@@ -4310,8 +4333,8 @@
     // 落点冲击环
     const r = 34 + (1 - k) * 54;
     g.fillStyle = COLORS.outline; g.fillRect(bx - r - 3, GROUND_Y - 10, (r + 3) * 2, 12);
-    g.fillStyle = '#fbf3df'; g.fillRect(bx - r, GROUND_Y - 7, r * 2, 6);
-    g.fillStyle = '#e8c84a'; g.fillRect(bx - r * 0.55, GROUND_Y - 13, r * 1.1, 5);
+    g.fillStyle = '#d7b46a'; g.fillRect(bx - r, GROUND_Y - 7, r * 2, 6);
+    g.fillStyle = '#ead28f'; g.fillRect(bx - r * 0.55, GROUND_Y - 13, r * 1.1, 5);
     g.restore();
   }
 
@@ -13076,12 +13099,12 @@
   function drawPlatforms(g) {
     if (typeof wasm.get_platform !== 'function') return;
     const pal = [
-      { slab: '#9c6234', top: '#f2e3c2', under: '#5c3820', hot: COLORS.brassHi },
-      { slab: '#7a483a', top: '#e4c670', under: '#4b2c24', hot: COLORS.brassHi },
-      { slab: '#6f8f7c', top: '#fbf3df', under: '#456355', hot: '#f6d87a' },
-      { slab: '#3b3f70', top: '#c9bda0', under: '#222648', hot: '#e8c84a' },
-      { slab: '#7a342e', top: '#e0a04a', under: '#431c1b', hot: '#f0c07a' },
-    ][state.stage] || { slab: '#9c6234', top: '#f2e3c2', under: '#5c3820', hot: COLORS.brassHi };
+      { slab: '#875a4d', top: '#f6ead4', under: '#4a2d31', hot: '#d9bc6a' },
+      { slab: '#714a40', top: '#d9bc6a', under: '#3a2326', hot: '#ead28f' },
+      { slab: '#2f5d62', top: '#fbf3df', under: '#1c3a40', hot: '#bf9a44' },
+      { slab: '#34496b', top: '#8d8f8d', under: '#1c2434', hot: '#d7b46a' },
+      { slab: '#714a40', top: '#bf9a44', under: '#3a2226', hot: '#d9bc6a' },
+    ][state.stage] || { slab: '#875a4d', top: '#f6ead4', under: '#4a2d31', hot: COLORS.brassHi };
     const viewL = state.camX - 40, viewR = state.camX + STAGE_W + 40;
     for (let idx = 0; idx < 8; idx++) {
       if (wasm.get_platform(idx, 0) < 0.5) break;
@@ -13108,10 +13131,10 @@
 
   // 长舞台左右尽头立柱（世界坐标 ±1320 处，和物理边界一致）。
   function drawArenaWalls(g) {
-    const body = ['#9c6234', '#6b4034', '#f0e5cf', '#2c3158', '#7a342e'][state.stage] || '#9c6234';
-    const hi = ['#d8a86b', '#8a5848', '#fbf3df', '#3a3f70', '#a04b3b'][state.stage] || '#d8a86b';
-    const band = ['#e4c670', '#e4c670', '#8db5ae', '#e8c84a', '#d8873c'][state.stage] || COLORS.brass;
-    const masonry = ['#2b211c', '#221a19', '#1f3b3d', '#151831', '#241414'][state.stage] || '#2b211c';
+    const body = ['#875a4d', '#714a40', '#f6ead4', '#404040', '#714a40'][state.stage] || '#875a4d';
+    const hi = ['#aa786a', '#aa786a', '#fbf3df', '#575757', '#aa786a'][state.stage] || '#aa786a';
+    const band = ['#bf9a44', '#bf9a44', '#bf9a44', '#bf9a44', '#bf9a44'][state.stage] || COLORS.brass;
+    const masonry = ['#25474b', '#20262a', '#1f454a', '#14161d', '#1e1214'][state.stage] || '#25474b';
     const topY = GROUND_Y - 560;
     for (const side of [-1, 1]) {
       // 左墙立在 wx=-1320 外侧（localX = STAGE_CX - 1320），右墙立在 wx=+1320 外侧。
@@ -13260,7 +13283,7 @@
     // 舞台浮尘/余烬（屏幕空间带一点视差，镜头卷动时自然流动）
     {
       const stage = state.stage;
-      const ambCols = stage === 0 ? ['#e9d5b4'] : stage === 1 ? ['#e4c670', '#d8664f'] : stage === 2 ? ['#fbf3df', '#8fc08a'] : stage === 3 ? ['#e8c84a', '#8b95cc'] : ['#e0a04a', '#d8664f'];
+      const ambCols = stage === 0 ? ['#e4cca9', '#bf9a44'] : stage === 1 ? ['#e4cca9', '#aa786a'] : stage === 2 ? ['#fbf3df', '#d9bc6a'] : stage === 3 ? ['#d7b46a', '#8d8f8d'] : ['#d9bc6a', '#aa786a'];
       for (let k = 0; k < 6; k++) {
         const dirK = k % 2 ? 1 : -1;
         const span = STAGE_W + 80;
