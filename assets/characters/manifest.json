@@ -1,0 +1,218 @@
+{
+  "size": 80,
+  "base_url": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/",
+  "characters": [
+    {
+      "code": "INTJ",
+      "name": "建筑师",
+      "file": "INTJ.png",
+      "upload_id": "Hl6Lba64roWvfCxDf4DcBwqVn0d"
+    },
+    {
+      "code": "INTP",
+      "name": "逻辑学家",
+      "file": "INTP.png",
+      "upload_id": "DZPjbBy3hoWvzfxXL8FcLLVgnxe"
+    },
+    {
+      "code": "ENTJ",
+      "name": "指挥官",
+      "file": "ENTJ.png",
+      "upload_id": "AjTBbT6KxoDD0Bx4fYpcjia1nYb"
+    },
+    {
+      "code": "ENTP",
+      "name": "辩论家",
+      "file": "ENTP.png",
+      "upload_id": "OLeFbZxbtoLjyExnzRockm6Vngg"
+    },
+    {
+      "code": "INFJ",
+      "name": "提倡者",
+      "file": "INFJ.png",
+      "upload_id": "UnV1bi6ebo7plFxYwsoctjPDn6d"
+    },
+    {
+      "code": "INFP",
+      "name": "调停者",
+      "file": "INFP.png",
+      "upload_id": "XXOCbeAcPoXLG1xE1JXc6J5Sn8b"
+    },
+    {
+      "code": "ENFJ",
+      "name": "主人公",
+      "file": "ENFJ.png",
+      "upload_id": "JpUkblmOeoCOxdxrbpdc8DL3nTc"
+    },
+    {
+      "code": "ENFP",
+      "name": "竞选者",
+      "file": "ENFP.png",
+      "upload_id": "CPvMb7m2xoHiFpxZ4cccIGeynfd"
+    },
+    {
+      "code": "ISTJ",
+      "name": "物流师",
+      "file": "ISTJ.png",
+      "upload_id": "ZlSTbN79SoIX67xRLBoc05fsnOe"
+    },
+    {
+      "code": "ISFJ",
+      "name": "守卫者",
+      "file": "ISFJ.png",
+      "upload_id": "Ayy7b1qh1oFuWKxXd1acYGDonYc"
+    },
+    {
+      "code": "ESTJ",
+      "name": "总经理",
+      "file": "ESTJ.png",
+      "upload_id": "DUJmbq9lkokmSkx0TYUcUY2ln0l"
+    },
+    {
+      "code": "ESFJ",
+      "name": "执政官",
+      "file": "ESFJ.png",
+      "upload_id": "TccCbo2CdoZBo3x8G1scc2Exnve"
+    },
+    {
+      "code": "ISTP",
+      "name": "鉴赏家",
+      "file": "ISTP.png",
+      "upload_id": "MYpgbGdzio2J8PxmAKncGBP0nke"
+    },
+    {
+      "code": "ISFP",
+      "name": "探险家",
+      "file": "ISFP.png",
+      "upload_id": "ANosbes0bobfQzxHlxccK438nXf"
+    },
+    {
+      "code": "ESTP",
+      "name": "企业家",
+      "file": "ESTP.png",
+      "upload_id": "K9tBbOH5xo9bFVx240jcMJ3inKd"
+    },
+    {
+      "code": "ESFP",
+      "name": "表演者",
+      "file": "ESFP.png",
+      "upload_id": "HXinb8aqEoPXTXxoB90cIpnNnxd"
+    },
+    {
+      "code": "ARIES",
+      "name": "白羊座",
+      "file": "ARIES.png",
+      "upload_id": "SX6mbuZG4oelHqxizeqcj69rnMf"
+    },
+    {
+      "code": "TAURUS",
+      "name": "金牛座",
+      "file": "TAURUS.png",
+      "upload_id": "NFhPbdzmAoPWE7xfQwrccUVknQh"
+    },
+    {
+      "code": "GEMINI",
+      "name": "双子座",
+      "file": "GEMINI.png",
+      "upload_id": "YHBKbgQnqoi5G5xxQTvcKuYKn3f"
+    },
+    {
+      "code": "CANCER",
+      "name": "巨蟹座",
+      "file": "CANCER.png",
+      "upload_id": "PhR3b1VjooduHHx0whAccTfqnhg"
+    },
+    {
+      "code": "LEO",
+      "name": "狮子座",
+      "file": "LEO.png",
+      "upload_id": "HB5ibW0mGoOVMVxeswycGiSLneb"
+    },
+    {
+      "code": "VIRGO",
+      "name": "处女座",
+      "file": "VIRGO.png",
+      "upload_id": "PCVTbYG6OoUZTDxOlwdcyXagnEd"
+    },
+    {
+      "code": "LIBRA",
+      "name": "天秤座",
+      "file": "LIBRA.png",
+      "upload_id": "XqO4bTSuRofnVtxE8sgcrm3Hnnd"
+    },
+    {
+      "code": "SCORPIO",
+      "name": "天蝎座",
+      "file": "SCORPIO.png",
+      "upload_id": "SuIcbeW0ToazkwxeYdPcTeFLnAd"
+    },
+    {
+      "code": "SAGITTARIUS",
+      "name": "射手座",
+      "file": "SAGITTARIUS.png",
+      "upload_id": "FRMhbIDfvo4HKzxXiYuc41ePn9N"
+    },
+    {
+      "code": "CAPRICORN",
+      "name": "摩羯座",
+      "file": "CAPRICORN.png",
+      "upload_id": "JlXBblB0oolqrvxVps0cKZ58nDf"
+    },
+    {
+      "code": "AQUARIUS",
+      "name": "水瓶座",
+      "file": "AQUARIUS.png",
+      "upload_id": "C01BbehC2okPKmx3jqLcjgeTnhh"
+    },
+    {
+      "code": "PISCES",
+      "name": "双鱼座",
+      "file": "PISCES.png",
+      "upload_id": "VJvLbsltUoxZMTxG7qJc5f0FnMg"
+    }
+  ],
+  "sins": [
+    {
+      "code": "PRIDE",
+      "name": "傲慢",
+      "file": "PRIDE.png",
+      "upload_id": "V8cNbYkPCoUEPoxOS5wcCrXgnBd"
+    },
+    {
+      "code": "ENVY",
+      "name": "嫉妒",
+      "file": "ENVY.png",
+      "upload_id": "JLtDb829PoivfZxEnoVcmRSsnzd"
+    },
+    {
+      "code": "WRATH",
+      "name": "暴怒",
+      "file": "WRATH.png",
+      "upload_id": "WE6sbZsX8oZuMBxqTOMc1ZbxnxA"
+    },
+    {
+      "code": "SLOTH",
+      "name": "懒惰",
+      "file": "SLOTH.png",
+      "upload_id": "V5eWbLHpjovRCsxepnBcwMFHnsh"
+    },
+    {
+      "code": "GREED",
+      "name": "贪婪",
+      "file": "GREED.png",
+      "upload_id": "Gvqhbgkk4orOoRxuKZ0cJG0PnOf"
+    },
+    {
+      "code": "GLUTTONY",
+      "name": "暴食",
+      "file": "GLUTTONY.png",
+      "upload_id": "MzH8bQ626on8oJxSLBwcFb1CnQC"
+    },
+    {
+      "code": "LUST",
+      "name": "色欲",
+      "file": "LUST.png",
+      "upload_id": "Kxf3bPVrUoDag2xhswUcZZcJnRb"
+    }
+  ]
+}
