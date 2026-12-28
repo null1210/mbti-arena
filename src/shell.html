@@ -58,7 +58,7 @@
           <button class="btn" id="btnNetStart" type="button">局域网联机</button>
         </div>
         <div class="hero-facts" aria-label="游戏规则摘要">
-          <span class="fact"><b>3局2胜</b>单回合 60 秒</span>
+          <span class="fact"><b>3局2胜 / 死斗</b>单回合 60 秒 · 血上限与轮次可调</span>
           <span class="fact"><b>28位</b>16人格+12星座全可选</span>
           <span class="fact"><b>连段+奥义</b>攻防一体的横版对决</span>
         </div>
@@ -187,6 +187,30 @@
           <span class="stage-pick-hint" id="stagePickHint">2640 长卷轴大厅配六座穿身跳台，无地面机关，拼立回与抢台。</span>
         </div>
         <div class="stage-btns" id="stageBtns"></div>
+      </div>
+
+      <div class="death-bar is-off" id="deathBar" role="group" aria-label="死斗模式规则">
+        <button class="death-toggle" id="btnDeathToggle" type="button" aria-pressed="false">
+          <i class="death-check" aria-hidden="true"></i>
+          <span class="death-copy">
+            <strong>死斗模式</strong>
+            <small id="deathSub">关闭 · 标准规则：100 血 / 60 秒 / 三局两胜</small>
+          </span>
+        </button>
+        <div class="death-fields" id="deathFields">
+          <div class="death-field">
+            <span class="df-label">血上限</span>
+            <button class="df-step" id="btnHpMinus" type="button" aria-label="降低血上限">-</button>
+            <strong class="df-val" id="deathHpVal">200</strong>
+            <button class="df-step" id="btnHpPlus" type="button" aria-label="提高血上限">+</button>
+          </div>
+          <div class="death-field">
+            <span class="df-label">结束轮次</span>
+            <button class="df-step" id="btnRoundsMinus" type="button" aria-label="减少结束轮次">-</button>
+            <strong class="df-val df-val-wide" id="deathRoundsVal">五局三胜</strong>
+            <button class="df-step" id="btnRoundsPlus" type="button" aria-label="增加结束轮次">+</button>
+          </div>
+        </div>
       </div>
 
       <section class="net-panel" id="netPanel" hidden aria-label="局域网联机连接">

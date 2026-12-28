@@ -367,7 +367,7 @@
   };
 
   function defaultStore() {
-    return { muted: false, plays: 0, wins: {}, lastPicks: [0, 7], lastMode: '2p', stage: 0, assists: [0, 2] };
+    return { muted: false, plays: 0, wins: {}, lastPicks: [0, 7], lastMode: '2p', stage: 0, assists: [0, 2], death: { on: false, hp: 200, rounds: 5 } };
   }
   let store = defaultStore();
   function loadStore() {
@@ -389,6 +389,7 @@
     store.assists = (Array.isArray(store.assists) && Number.isInteger(store.assists[0]) && Number.isInteger(store.assists[1])
       && store.assists[0] >= 0 && store.assists[0] < 7 && store.assists[1] >= 0 && store.assists[1] < 7)
       ? [store.assists[0], store.assists[1]] : [0, 2];
+    store.death = normalizeDeathCfg(store.death);
   }
   function saveStore() {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (_) { /* 本地存储不可用时仅保留本局状态 */ }
@@ -399,6 +400,41 @@
     let b = Array.isArray(src) && validType(src[1]) ? src[1] : 7;
     if (a === b) b = (a + 7) % 28;
     return [a, b];
+  }
+
+  // ---------- 死斗模式规则：自定义血上限 + 结束轮次（无时限，只以 KO 分胜负） ----------
+  const DEATH_HP_STEPS = [25, 50, 75, 100, 125, 150, 175, 200, 225, 250, 275, 300, 325, 350, 375, 400, 425, 450, 475, 500];
+  const DEATH_ROUND_STEPS = [1, 3, 5, 7, 9];
+  const ROUND_NAMES = { 1: '一局定胜负', 3: '三局两胜', 5: '五局三胜', 7: '七局四胜', 9: '九局五胜' };
+
+  function normalizeDeathCfg(src) {
+    const d = src && typeof src === 'object' ? src : {};
+    const hpN = Number(d.hp);
+    const rdN = Number(d.rounds);
+    return {
+      on: !!d.on,
+      hp: DEATH_HP_STEPS.includes(hpN) ? hpN : 200,
+      rounds: DEATH_ROUND_STEPS.includes(rdN) ? rdN : 5,
+    };
+  }
+  // 把选人页配置折算成引擎规则：标准=100 血/60 秒/三局两胜；死斗=自定义血上限/无时限/先胜 (局数+1)/2 局。
+  function activeRules(cfg) {
+    const d = normalizeDeathCfg(cfg || store.death);
+    if (!d.on) return { death: false, maxHp: 100, rounds: 3, winScore: 2, seconds: 60 };
+    return { death: true, maxHp: d.hp, rounds: d.rounds, winScore: (d.rounds + 1) >> 1, seconds: 0 };
+  }
+  function normalizeMatchRules(src) {
+    const r = src && typeof src === 'object' ? src : {};
+    const death = !!r.death;
+    const roundN = Number(r.rounds);
+    const hpN = Number(r.maxHp);
+    const rounds = death ? (DEATH_ROUND_STEPS.includes(roundN) ? roundN : 5) : 3;
+    const maxHp = death ? (DEATH_HP_STEPS.includes(hpN) ? hpN : 200) : 100;
+    return { death, maxHp, rounds, winScore: (rounds + 1) >> 1, seconds: death ? 0 : 60 };
+  }
+  function roundLabel(round, stageIdx, rules) {
+    const st = STAGE_DEFS[stageIdx] ? STAGE_DEFS[stageIdx].name : '';
+    return rules && rules.death ? `第 ${round} / ${rules.rounds} 回合 · ${st}` : `第 ${round} 回合 · ${st}`;
   }
 
   let liveTimer = 0;
@@ -412,7 +448,7 @@
   const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   // ---------- 触屏 / 手机识别 ----------
-  const HOME_TIP_DESKTOP = '键位与《死神VS火影》一致：P1 用 WASD + J/K/L/U/I/O，P2 用方向键 + 1/2/3/4/5/6（数字键支持主键盘与小键盘）。每回合 100 血、60 秒，三局两胜。K/2 跳跃（可二段跳），W/↑ 与 S/↓ 为组合方向键：W+J / ↑+1 无视防御上挑，S+J / ↓+1 无视防御扫堂。地面 J/1 连按打出专属 3~5 段普攻链（近身高伤利刃重锤衔接激光/蝴蝶/试剂/长鞭，终结段远程法阵带预警可走位躲开）；空中 J/1 可两连斩，空中 S+J / ↓+1 为下劈俯冲，空中也能释放 U/I。每位角色均有多帧手绘骨骼烘焙像素动作（非整图旋转立绘）。U/4 主技能冷却统一 0.75 秒，W+U 第二技能与 S+U 第三技能拥有各自独立的冷却槽；I/5 在能量满 100 时释放奥义。必杀能量跨回合保留（新开一局或换擂台才清零），人类玩家攒气速度为电脑 2 倍。普攻命中确认后或空挥后摇中，可按 U/I 纽带取消接技能/奥义，或按 W+L 幽腾 / S+L 幽步 / ↑+3 幽步取消（W+L 幽腾需耗 32 耐力且带短暂无敌，普攻前摇不能幽步）；普攻命中后按 L 纽瞬、按 K 纽跃，奥义后段也能幽步脱身。耐力分管冲刺/幽步/格挡：格挡削耐力，耐力耗尽被破防进入 0.72 秒长硬直且暂时无法举盾；破防或倒地空中可按 L 受身脱身。防御 S/↓ 刚按 0.15 秒内挡下普攻触发「精准弹反」（电脑不会弹反）。O/6 一键两用：受击硬直（含顿帧）中耗 50 气「替身」绕背反打；平时能量 ≥40 且耐力 ≥25 时释放「灵压爆发」震开近身对手（不伤人但抢回节奏）。S/↓ 格挡、L/3 带无敌帧冲刺（耗 22 耐力）。场景为 2640 长卷轴（镜头平滑跟随），六座单向跳台可从下方穿过、S+K 下穿；L+J 冲斩突刺、空中 W+J 深弧上挑。血量低于 30% 或能量满 100 触发「人格觉醒」；掉血/挨打时记得幽步、替身或灵爆，别站着挨打！P 或 Esc 暂停。新增 12 名黄道星座可选角色（共 28 人，选人页可按「全部 / 16 人格 / 十二星座」筛选），以及七宗罪冷却制召唤援助：P1 按 E（或 H）、P2 按 7 或 9 召唤，选人页 Q 切换 P1 援助、7 切换对手援助；援助抬手 0.24s 可被打断，不耗能量。新增 84 个专属招式：L+U（P2 按住 3 再按 4）释放四技（独立冷却、不耗能量，按住冲刺跑图直接按 U 或普攻后纽带取消也能放，四技冷却后自动退回主 U）；W+I（P2 ↑+5）半气超杀耗 50 气（觉醒 40 气）且余气保留可替身，S+I（P2 ↓+5）满 100 气释放极意奥义带厚金边切入与长起手无敌；极意与超杀地面法阵有预警圈，高跳超过法阵高度或跑出圈即可规避！';
+  const HOME_TIP_DESKTOP = '键位与《死神VS火影》一致：P1 用 WASD + J/K/L/U/I/O，P2 用方向键 + 1/2/3/4/5/6（数字键支持主键盘与小键盘）。每回合 100 血、60 秒，三局两胜。K/2 跳跃（可二段跳），W/↑ 与 S/↓ 为组合方向键：W+J / ↑+1 无视防御上挑，S+J / ↓+1 无视防御扫堂。地面 J/1 连按打出专属 3~5 段普攻链（近身高伤利刃重锤衔接激光/蝴蝶/试剂/长鞭，终结段远程法阵带预警可走位躲开）；空中 J/1 可两连斩，空中 S+J / ↓+1 为下劈俯冲，空中也能释放 U/I。每位角色均有多帧手绘骨骼烘焙像素动作（非整图旋转立绘）。U/4 主技能冷却统一 0.75 秒，W+U 第二技能与 S+U 第三技能拥有各自独立的冷却槽；I/5 在能量满 100 时释放奥义。必杀能量跨回合保留（新开一局或换擂台才清零），人类玩家攒气速度为电脑 2 倍。普攻命中确认后或空挥后摇中，可按 U/I 纽带取消接技能/奥义，或按 W+L 幽腾 / S+L 幽步 / ↑+3 幽步取消（W+L 幽腾需耗 32 耐力且带短暂无敌，普攻前摇不能幽步）；普攻命中后按 L 纽瞬、按 K 纽跃，奥义后段也能幽步脱身。耐力分管冲刺/幽步/格挡：格挡削耐力，耐力耗尽被破防进入 0.72 秒长硬直且暂时无法举盾；破防或倒地空中可按 L 受身脱身。防御 S/↓ 刚按 0.15 秒内挡下普攻触发「精准弹反」（电脑不会弹反）。O/6 一键两用：受击硬直（含顿帧）中耗 50 气「替身」绕背反打；平时能量 ≥40 且耐力 ≥25 时释放「灵压爆发」震开近身对手（不伤人但抢回节奏）。S/↓ 格挡、L/3 带无敌帧冲刺（耗 22 耐力）。场景为 2640 长卷轴（镜头平滑跟随），六座单向跳台可从下方穿过、S+K 下穿；L+J 冲斩突刺、空中 W+J 深弧上挑。血量低于 30% 或能量满 100 触发「人格觉醒」；掉血/挨打时记得幽步、替身或灵爆，别站着挨打！P 或 Esc 暂停。新增 12 名黄道星座可选角色（共 28 人，选人页可按「全部 / 16 人格 / 十二星座」筛选），以及七宗罪冷却制召唤援助：P1 按 E（或 H）、P2 按 7 或 9 召唤，选人页 Q 切换 P1 援助、7 切换对手援助；援助抬手 0.24s 可被打断，不耗能量。新增 84 个专属招式：L+U（P2 按住 3 再按 4）释放四技（独立冷却、不耗能量，按住冲刺跑图直接按 U 或普攻后纽带取消也能放，四技冷却后自动退回主 U）；W+I（P2 ↑+5）半气超杀耗 50 气（觉醒 40 气）且余气保留可替身，S+I（P2 ↓+5）满 100 气释放极意奥义带厚金边切入与长起手无敌；极意与超杀地面法阵有预警圈，高跳超过法阵高度或跑出圈即可规避！选人页新增「死斗模式」：可自定义血上限（25~500）与结束轮次（一局定胜负至九局五胜），开启后取消 60 秒时限、只以 KO 分胜负。';
   const HOME_TIP_TOUCH = '手机端已启用虚拟按键：左侧方向键（◀▶ 移动、▲ 上方向、▼ 防御/下方向），右侧 6 键为 攻（3~5 段专属普攻链）、跳（二段跳）、冲（冲刺/受身；▲/▼+冲＝幽腾/幽步滑步，耗 32 耐力带无敌）、技（U 主技能冷却 0.75s；按住 ▲/▼ 点技＝二技/三技，各自独立冷却）、奥（满 100 气放奥义；普攻后也可按 技/奥 纽带取消）、灵爆/替身（平时 40 气+25 耐力释放「灵压爆发」震开近身对手；受击硬直含顿帧中自动变「替身」，50 气立即绕背脱身！）。普攻命中或收招后点 技/奥/跳/冲 都能顺滑衔接（纽带、纽跃、纽瞬、幽步），别在原地挨打算了。每位角色均为多帧像素骨骼动作而非旋转立绘，刀光精简、判定与刀锋范围严格一致。必杀能量跨回合保留，人类攒气速度为电脑 2 倍；格挡耗耐力，耐力清空会「破防」长硬直；命中对手也能回耐力。血量低于 30% 或能量满 100 触发「人格觉醒」；角色将身体变色、出招强化。对战页点「全屏」可横屏游玩；选人页可挑 5 个长卷轴跳台擂台（▲/跳上台，▼+跳 下穿跳台；冲+攻 放冲斩，空中 ▲+攻 放空中上挑）。双人同屏模式 P2 需外接键盘（方向键 + 1~6）。方向十字正中央的「援助」键用于召唤七宗罪援助（不耗能量、冷却就绪显示对应宗罪名），选好人选下方可点选七宗罪更换，也能选人筛选 12 星座角色。进阶组合技：按住「冲」点「技」＝四技（独立冷却、不耗气）；按住 ▲ 点「奥」＝半气超杀（50气，觉醒40气，余气可替身）；按住 ▼ 点「奥」＝满气极意奥义（100气全清、起手长无敌）。';
 
   function isTouchMode() {
@@ -579,6 +615,7 @@
     active: 0,
     matchMode: '2p',
     matchPicks: [0, 7],
+    matchRules: null,
     assists: [0, 2],
     pickFilter: 'all',
     paused: false,
@@ -615,6 +652,7 @@
     net: {
       role: null, connected: false, localSide: 0, remote: null, netEv: 0,
       roomCode: '', searching: false, searched: false, lobbyOnline: false, roomFull: false, found: {},
+      hostRules: null,
       snap: { f: [[], []], phase: 0, hitstop: 0, score: [0, 0], total: 0, rounds: 0, winner: -1, reason: 0, roundWinner: -1, ev: 0 },
     },
   };
@@ -1459,6 +1497,69 @@
     setText($('stagePickHint'), STAGE_DEFS[cur].hint);
   }
 
+  // 选人页「死斗模式」规则条：联机加入者只读展示房主设定，其余情况读写本地配置。
+  function currentDeathCfg() {
+    if (state.mode === 'net' && state.net.role === 'guest' && state.net.connected) {
+      const hr = state.net.hostRules;
+      return hr ? { on: !!hr.death, hp: hr.maxHp, rounds: hr.rounds } : normalizeDeathCfg(null);
+    }
+    return normalizeDeathCfg(store.death);
+  }
+
+  function renderDeathBar() {
+    const bar = $('deathBar');
+    if (!bar) return;
+    const guestLocked = state.mode === 'net' && state.net.role === 'guest' && state.net.connected;
+    const cfg = currentDeathCfg();
+    const rules = activeRules(cfg);
+    const on = cfg.on;
+    bar.classList.toggle('is-on', on);
+    bar.classList.toggle('is-off', !on);
+    bar.classList.toggle('is-locked', guestLocked);
+    const tgl = $('btnDeathToggle');
+    if (tgl) {
+      tgl.setAttribute('aria-pressed', on ? 'true' : 'false');
+      tgl.disabled = guestLocked;
+      tgl.title = guestLocked ? '死斗规则由房主设定' : '';
+    }
+    const sub = guestLocked
+      ? (on ? `房主设定 · 死斗：${cfg.hp} 血 / ${ROUND_NAMES[cfg.rounds]} / 无时限` : '房主设定 · 标准规则：100 血 / 60 秒 / 三局两胜')
+      : (on ? `开启 · 无时限 · ${ROUND_NAMES[cfg.rounds]}（先胜 ${rules.winScore} 局）` : '关闭 · 标准规则：100 血 / 60 秒 / 三局两胜');
+    setText($('deathSub'), sub);
+    // 关闭时显示固定的标准规则（100 / 三局两胜），开启后才展示并允许调节自定义值。
+    setText($('deathHpVal'), String(on ? cfg.hp : 100));
+    setText($('deathRoundsVal'), on ? (ROUND_NAMES[cfg.rounds] || `${cfg.rounds} 局`) : '三局两胜');
+    const hpIdx = DEATH_HP_STEPS.indexOf(cfg.hp);
+    const rdIdx = DEATH_ROUND_STEPS.indexOf(cfg.rounds);
+    const dis = (id, d) => { const b = $(id); if (b) b.disabled = !!d; };
+    dis('btnHpMinus', guestLocked || !on || hpIdx <= 0);
+    dis('btnHpPlus', guestLocked || !on || hpIdx >= DEATH_HP_STEPS.length - 1);
+    dis('btnRoundsMinus', guestLocked || !on || rdIdx <= 0);
+    dis('btnRoundsPlus', guestLocked || !on || rdIdx >= DEATH_ROUND_STEPS.length - 1);
+  }
+
+  function changeDeathCfg(action) {
+    if (state.mode === 'net' && state.net.role === 'guest' && state.net.connected) return;
+    const d = normalizeDeathCfg(store.death);
+    let changed = true;
+    if (action === 'toggle') d.on = !d.on;
+    else if (action === 'hp-') { const i = DEATH_HP_STEPS.indexOf(d.hp); d.hp = DEATH_HP_STEPS[Math.max(0, i - 1)]; }
+    else if (action === 'hp+') { const i = DEATH_HP_STEPS.indexOf(d.hp); d.hp = DEATH_HP_STEPS[Math.min(DEATH_HP_STEPS.length - 1, i + 1)]; }
+    else if (action === 'rounds-') { const i = DEATH_ROUND_STEPS.indexOf(d.rounds); d.rounds = DEATH_ROUND_STEPS[Math.max(0, i - 1)]; }
+    else if (action === 'rounds+') { const i = DEATH_ROUND_STEPS.indexOf(d.rounds); d.rounds = DEATH_ROUND_STEPS[Math.min(DEATH_ROUND_STEPS.length - 1, i + 1)]; }
+    else changed = false;
+    if (!changed) return;
+    if (d.on === store.death.on && d.hp === store.death.hp && d.rounds === store.death.rounds) return;
+    store.death = d;
+    saveStore();
+    if (state.mode === 'net' && state.net.connected && state.net.role === 'host') {
+      netSend({ t: 'rules', rules: activeRules(d) });
+      netHostAnnounce();
+    }
+    audio.play('tick');
+    renderDeathBar();
+  }
+
   const SKILL_AIR = [
     [["双棋封线", "一兵一后两枚棋子错位直飞，封住空中走线。"], ["王车护阵", "棋阵近身震开对手，同时掷出一枚穿透战车取前方。"], ["飞象过河", "左右斜射飞象与后棋两枚穿透棋子，交叉夹击。"], ["骑士冲阵", "掷出一枚大号骑士马棋重击对手，伤害高、击退远。"]],
     [["三连药雨", "高抛三瓶紫色试剂，抛物线接连砸向下方。"], ["烧瓶回旋", "甩出回旋试剂陀螺再补一瓶绿药水，同时自疗并获极短无敌。"], ["沸泡龙卷", "吹出两股沸泡龙卷与一瓶绿药，呈波浪线蜿蜒推进。"], ["试剂轰炸", "锁定对手前后四个落点空降四瓶试剂，两枚爆破两枚绿药。"]],
@@ -1568,6 +1669,7 @@
     }
 
     renderStagePicker();
+    renderDeathBar();
     renderDossier(0);
     renderDossier(1);
 
@@ -1804,6 +1906,7 @@
   }
 
   function setupBattleHud() {
+    const rules = state.matchRules || activeRules();
     for (let i = 0; i < 2; i++) {
       const type = state.matchPicks[i];
       const meta = CHARS[type];
@@ -1822,7 +1925,8 @@
       hpMeter.innerHTML = '<i class="blk"></i>'.repeat(25);
       hpBlocks[i] = $$('.blk', hpMeter);
       hpMeter.classList.remove('low');
-      hpMeter.setAttribute('aria-valuenow', '100');
+      hpMeter.setAttribute('aria-valuemax', String(rules.maxHp));
+      hpMeter.setAttribute('aria-valuenow', String(rules.maxHp));
 
       const enMeter = $('energyMeter' + i);
       enMeter.innerHTML = '<i class="blk"></i>'.repeat(10);
@@ -1842,10 +1946,10 @@
       const enLabel = $('energyLabel' + i);
       enLabel.classList.remove('full');
       setText(enLabel, '能量 0');
-      setText($('hpNum' + i), '100');
+      setText($('hpNum' + i), String(rules.maxHp));
 
       const pipsEl = $('pips' + i);
-      pipsEl.innerHTML = '<i></i><i></i>';
+      pipsEl.innerHTML = '<i></i>'.repeat(Math.max(1, rules.winScore));
       scorePips[i] = $$('i', pipsEl);
     }
     buildGuides();
@@ -1865,6 +1969,11 @@
     opts = opts || {};
     state.matchPicks = sanitizePicks(picks);
     state.matchMode = mode === 'ai' ? 'ai' : mode === 'net' ? 'net' : '2p';
+    const rules = normalizeMatchRules(opts.rules || activeRules());
+    state.matchRules = rules;
+    if (state.matchMode !== 'net' || state.net.role !== 'guest') {
+      if (realWasm) wasm = realWasm;
+    }
     state.picks = [state.matchPicks[0], state.matchPicks[1]];
     if (Array.isArray(opts.assists)) state.assists = [opts.assists[0] % 7, opts.assists[1] % 7];
     if (Number.isInteger(opts.stage)) state.stage = clamp(opts.stage, 0, STAGE_DEFS.length - 1);
@@ -1873,6 +1982,7 @@
     saveStore();
 
     const seed = Number.isInteger(opts.seed) ? opts.seed : (((Date.now() & 0xffffffff) ^ Math.floor(Math.random() * 0xffffffff)) >>> 0) || 1;
+    if (typeof wasm.set_rules === 'function') wasm.set_rules(rules.maxHp, rules.winScore, rules.death ? 1 : 0);
     wasm.init_match(state.matchPicks[0], state.matchPicks[1], state.matchMode === 'ai' ? 1 : 0, seed);
     const stage = clamp(Number.isInteger(state.stage) ? state.stage : 0, 0, STAGE_DEFS.length - 1);
     state.stage = stage;
@@ -1908,8 +2018,8 @@
     state.lastCalloutText = '';
     state.matchRecorded = false;
     state.result = null;
-    state.hpPrev = [100, 100];
-    state.hpLag = [100, 100];
+    state.hpPrev = [rules.maxHp, rules.maxHp];
+    state.hpLag = [rules.maxHp, rules.maxHp];
     state.awakenSeen = [false, false];
     state.bounceSeen = [0, 0];
     state.coverHpPrev = [0, 0];
@@ -1933,9 +2043,9 @@
     $('btnPause').textContent = '暂停';
     $('callout').className = 'callout';
     $('roundBanner').classList.remove('show');
-    setText($('battleTimer'), '01:00');
-    setText($('battleRound'), `第 1 回合 · ${STAGE_DEFS[state.stage].name}`);
-    setText($('fightStatus'), `${STAGE_DEFS[state.stage].name} · ${STAGE_DEFS[state.stage].tag} · 三局两胜`);
+    setText($('battleTimer'), rules.death ? '--:--' : '01:00');
+    setText($('battleRound'), roundLabel(1, state.stage, rules));
+    setText($('fightStatus'), `${STAGE_DEFS[state.stage].name} · ${STAGE_DEFS[state.stage].tag} · ${rules.death ? `死斗 ${rules.maxHp}血 · ${ROUND_NAMES[rules.rounds]}` : '三局两胜'}`);
     setScreen('battle');
 
     const rival = state.matchMode === 'ai' ? '电脑的' : '';
@@ -2217,10 +2327,12 @@
     const stg = STAGE_DEFS[state.stage] || {};
     const c0 = CHARS[state.picks[0]] || {};
     const c1 = CHARS[state.picks[1]] || {};
+    const rules = activeRules();
     NET.mq.publish(netTopic('lobby', state.net.roomCode), JSON.stringify({
       v: 2, code: state.net.roomCode, host: NET.hostId, ts: Date.now(), full: !!state.net.connected,
       stage: state.stage, stageName: stg.name || '',
       p1: c0.code || '', p1Name: c0.name || '', p2: c1.code || '', p2Name: c1.name || '',
+      death: rules.death ? 1 : 0, hp: rules.maxHp, rounds: rules.rounds,
     }), true);
   }
 
@@ -2501,12 +2613,13 @@
     }
     list.innerHTML = rooms.map((r) => {
       const age = Math.max(0, Math.round((now - (Number(r.ts) || now)) / 1000));
+      const deathNote = Number(r.death) ? `死斗 ${Number(r.hp) || 200}血 · ${ROUND_NAMES[Number(r.rounds)] || '五局三胜'} · ` : '';
       return `<li class="net-room-item" data-code="${netEsc(r.code)}">
         <div class="nri-main">
           <strong class="nri-code">${netEsc(r.code)}</strong>
           <div class="nri-info">
             <b>${netEsc(r.p1 || '?')} ${netEsc(r.p1Name || '')}<i>VS</i>${netEsc(r.p2 || '?')} ${netEsc(r.p2Name || '')}</b>
-            <span>${netEsc(r.stageName || '擂台')} · ${age <= 2 ? '刚刚更新' : age + ' 秒前更新'}</span>
+            <span>${netEsc(r.stageName || '擂台')} · ${deathNote}${age <= 2 ? '刚刚更新' : age + ' 秒前更新'}</span>
           </div>
         </div>
         <button class="btn btn-small btn-primary net-join-btn" type="button" data-join="${netEsc(r.code)}">加入</button>
@@ -2623,7 +2736,7 @@
     if (state.net.role === 'host') {
       netRoomCard(true, '已连接 · 你是房主（红框 P1）：选好人和擂台后点「进入擂台」开局。');
       netStatusMsg('已连接 · 你是房主（红框 P1）。');
-      netSend({ t: 'hello', role: 'host', picks: [state.picks[0], state.picks[1]], assists: [state.assists[0], state.assists[1]], stage: state.stage });
+      netSend({ t: 'hello', role: 'host', picks: [state.picks[0], state.picks[1]], assists: [state.assists[0], state.assists[1]], stage: state.stage, rules: activeRules() });
     } else {
       netRoomCard(true, '已连接 · 你是加入者（蓝框 P2）：等待房主选好人后点「进入擂台」。');
       netStatusMsg('已连接 · 你是加入者（蓝框 P2），等待房主开局。');
@@ -2638,9 +2751,16 @@
           state.picks = sanitizePicks(m.picks);
           state.assists = [m.assists[0] % 7, m.assists[1] % 7];
           state.stage = clamp(Number(m.stage) || 0, 0, STAGE_DEFS.length - 1);
+          state.net.hostRules = m.rules ? normalizeMatchRules(m.rules) : null;
           store.stage = state.stage;
           renderSelect();
           renderStagePicker();
+        }
+        break;
+      case 'rules':
+        if (state.net.role === 'guest' && m.rules) {
+          state.net.hostRules = normalizeMatchRules(m.rules);
+          if (state.screen === 'select') renderDeathBar();
         }
         break;
       case 'pick':
@@ -2667,7 +2787,8 @@
         applySnapshot(m);
         break;
       case 'start':
-        startMatch(m.picks, 'net', { seed: m.seed, assists: m.assists, stage: m.stage });
+        if (m.rules) state.net.hostRules = normalizeMatchRules(m.rules);
+        startMatch(m.picks, 'net', { seed: m.seed, assists: m.assists, stage: m.stage, rules: m.rules });
         break;
       case 'quit':
         netDisconnect(true);
@@ -2737,6 +2858,7 @@
     NET.offerFor = 0; NET.offerBusy = false; NET.offerQueue = 0; NET.lastOfferAt = 0;
     state.net.connected = false; state.net.role = null; state.net.remote = null;
     state.net.roomCode = ''; state.net.roomFull = false; state.net.lobbyOnline = false;
+    state.net.hostRules = null;
     const o1 = $('netOfferOut'); if (o1) o1.value = '';
     const o2 = $('netAnswerOut'); if (o2) o2.value = '';
     netRoomCard(false);
@@ -13221,21 +13343,26 @@
     const remaining = wasm.get_round_remaining();
     const elapsed = wasm.get_round_time();
     const countdown = wasm.get_countdown();
+    const rules = state.matchRules || activeRules();
+    const maxHp = rules.maxHp;
 
-    setText($('battleRound'), `第 ${round} 回合 · ${STAGE_DEFS[state.stage].name}`);
-    setText($('battleTimer'), formatTime(Math.max(0, Math.ceil(remaining))));
+    setText($('battleRound'), roundLabel(round, state.stage, rules));
+    setText($('battleTimer'), rules.death ? '--:--' : formatTime(Math.max(0, Math.ceil(remaining))));
     const statusEl = $('fightStatus');
-    let statusText = '60 秒对决 · 三局两胜';
+    const roundName = ROUND_NAMES[rules.rounds] || `${rules.rounds} 局`;
+    let statusText = rules.death ? `死斗 ${rules.maxHp}血 · 无时限 · ${roundName}` : '60 秒对决 · 三局两胜';
     let urgent = false;
     if (phase === PHASE.COUNTDOWN) {
       statusText = '准备开打';
     } else if (phase === PHASE.PLAYING) {
-      if (remaining <= 10) { statusText = '最后 10 秒！'; urgent = true; }
+      if (rules.death) {
+        statusText = `死斗 ${rules.maxHp}血 · 无时限 · 先胜 ${rules.winScore} 局`;
+      } else if (remaining <= 10) { statusText = '最后 10 秒！'; urgent = true; }
       else if (remaining <= 20) statusText = '进入读秒阶段';
     } else if (phase === PHASE.ROUND_OVER) {
       statusText = wasm.get_round_reason() === 0 ? 'K.O. 击倒' : '时间到 · 血量判定';
     } else if (phase === PHASE.MATCH_OVER) {
-      statusText = '对决结束';
+      statusText = rules.death ? '死斗结束' : '对决结束';
     }
     statusEl.classList.toggle('urgent', urgent);
     setText(statusEl, statusText);
@@ -13244,11 +13371,12 @@
       const hp = Math.max(0, pv(i, P.HP));
       const energy = clamp(pv(i, P.ENERGY), 0, 100);
       if (state.hpLag[i] < hp) state.hpLag[i] = hp;
-      else state.hpLag[i] = Math.max(hp, state.hpLag[i] - (dt || 0) * 38);
+      else state.hpLag[i] = Math.max(hp, state.hpLag[i] - (dt || 0) * 38 * (maxHp / 100));
 
       const blocks = hpBlocks[i] || [];
-      const onCount = hp <= 0.001 ? 0 : Math.min(blocks.length, Math.ceil(hp / (100 / blocks.length)));
-      const lagCount = state.hpLag[i] <= 0.001 ? 0 : Math.min(blocks.length, Math.ceil(state.hpLag[i] / (100 / blocks.length)));
+      const perBlock = maxHp / Math.max(1, blocks.length);
+      const onCount = hp <= 0.001 ? 0 : Math.min(blocks.length, Math.ceil(hp / perBlock));
+      const lagCount = state.hpLag[i] <= 0.001 ? 0 : Math.min(blocks.length, Math.ceil(state.hpLag[i] / perBlock));
       for (let b = 0; b < blocks.length; b++) {
         blocks[b].classList.toggle('on', b < onCount);
         blocks[b].classList.toggle('lag', b >= onCount && b < lagCount);
@@ -13256,7 +13384,8 @@
       const awakenTag = $('awakenTag' + i);
       if (awakenTag) awakenTag.hidden = pv(i, P.AWAKENED) <= 0.5;
       const hpMeter = $('hpMeter' + i);
-      hpMeter.classList.toggle('low', hp <= 25);
+      hpMeter.classList.toggle('low', hp <= maxHp * 0.25);
+      hpMeter.setAttribute('aria-valuemax', String(maxHp));
       hpMeter.setAttribute('aria-valuenow', String(Math.round(hp)));
       setText($('hpNum' + i), String(Math.max(0, Math.round(hp))));
 
@@ -13423,9 +13552,9 @@
       } else {
         title = rw === 0 ? 'P1 赢下本回合' : 'P2 赢下本回合';
       }
-      const clinched = s0 >= 2 || s1 >= 2;
+      const clinched = s0 >= rules.winScore || s1 >= rules.winScore;
       setText($('roundBannerTitle'), title);
-      setText($('roundBannerSub'), `${reasonText} · 比分 ${s0} : ${s1} · ${clinched ? '对决结束，正在结算' : '下一回合即将开始'}`);
+      setText($('roundBannerSub'), `${reasonText} · 比分 ${s0} : ${s1}${rules.death ? `（先胜 ${rules.winScore} 局）` : ''} · ${clinched ? '对决结束，正在结算' : '下一回合即将开始'}`);
       const widx = rw === 0 ? 0 : 1;
       banner.style.borderTopColor = GROUPS[groupOfPlayer(widx)].color;
       banner.classList.add('show');
@@ -13461,6 +13590,7 @@
     state.result = {
       winner, scores: [s0, s1], total, rounds, picks,
       mode: state.matchMode, winsForWinner: store.wins[wcode] || 1,
+      rules: state.matchRules || activeRules(),
     };
     state.paused = false;
     $('pausePanel').hidden = true;
@@ -13478,7 +13608,10 @@
     const sideLabel = (i) => i === 0 ? 'P1' : (r.mode === 'ai' ? '电脑' : 'P2');
 
     $('resultTitle').innerHTML = `<span>${wMeta.code}</span> 胜出`;
-    setText($('resultSub'), `${wMeta.name} · ${sideLabel(w)} 拿下本场`);
+    const ruleNote = r.rules && r.rules.death
+      ? ` · 死斗 ${r.rules.maxHp} 血 · ${ROUND_NAMES[r.rules.rounds] || r.rules.rounds + ' 局'}`
+      : '';
+    setText($('resultSub'), `${wMeta.name} · ${sideLabel(w)} 拿下本场${ruleNote}`);
     setText($('resultScore0'), r.scores[0]);
     setText($('resultScore1'), r.scores[1]);
     setText($('resultTime'), formatTime(r.total));
@@ -13685,17 +13818,26 @@
       });
     }
     $('btnBackHome').addEventListener('click', () => { audio.play('click'); goHome(); });
+    const deathBar = $('deathBar');
+    if (deathBar) deathBar.addEventListener('click', (e) => {
+      const btn = e.target.closest ? e.target.closest('button') : null;
+      if (!btn || btn.disabled) return;
+      const map = { btnDeathToggle: 'toggle', btnHpMinus: 'hp-', btnHpPlus: 'hp+', btnRoundsMinus: 'rounds-', btnRoundsPlus: 'rounds+' };
+      const act = map[btn.id];
+      if (act) changeDeathCfg(act);
+    });
     $('btnFight').addEventListener('click', () => {
       audio.play('click');
       if (state.mode === 'net') {
         if (!state.net.connected) { netStatusMsg('还没联机：先点「创建房间」或「搜索房间」。'); return; }
         if (state.net.role === 'guest') { netStatusMsg('等待房主开局…'); return; }
         const seed = (((Date.now() & 0xffffffff) ^ Math.floor(Math.random() * 0xffffffff)) >>> 0) || 1;
-        netSend({ t: 'start', picks: [state.picks[0], state.picks[1]], assists: [state.assists[0], state.assists[1]], stage: state.stage, seed });
-        startMatch(state.picks, 'net', { seed });
+        const rules = activeRules();
+        netSend({ t: 'start', picks: [state.picks[0], state.picks[1]], assists: [state.assists[0], state.assists[1]], stage: state.stage, seed, rules });
+        startMatch(state.picks, 'net', { seed, rules });
         return;
       }
-      startMatch(state.picks, state.mode);
+      startMatch(state.picks, state.mode, { rules: activeRules() });
     });
     const btnNetDisconnect = $('btnNetDisconnect');
     if (btnNetDisconnect) btnNetDisconnect.addEventListener('click', () => { audio.play('click'); netDisconnect(false); });
@@ -13740,11 +13882,12 @@
       if (state.result.mode === 'net') {
         if (!state.net.connected || state.net.role !== 'host') return;
         const seed = (((Date.now() & 0xffffffff) ^ Math.floor(Math.random() * 0xffffffff)) >>> 0) || 1;
-        netSend({ t: 'start', picks: state.result.picks, assists: [state.assists[0], state.assists[1]], stage: state.stage, seed });
-        startMatch(state.result.picks, 'net', { seed });
+        const rules = normalizeMatchRules(state.matchRules || state.result.rules || activeRules());
+        netSend({ t: 'start', picks: state.result.picks, assists: [state.assists[0], state.assists[1]], stage: state.stage, seed, rules });
+        startMatch(state.result.picks, 'net', { seed, rules });
         return;
       }
-      startMatch(state.result.picks, state.result.mode);
+      startMatch(state.result.picks, state.result.mode, { rules: state.matchRules || activeRules() });
     });
     $('btnReselect').addEventListener('click', () => {
       audio.play('click');
@@ -13789,11 +13932,12 @@
             if (!state.net.connected) { netStatusMsg('还没联机：先点「创建房间」或「搜索房间」。'); return; }
             if (state.net.role === 'guest') { netStatusMsg('等待房主开局…'); return; }
             const seed = (((Date.now() & 0xffffffff) ^ Math.floor(Math.random() * 0xffffffff)) >>> 0) || 1;
-            netSend({ t: 'start', picks: [state.picks[0], state.picks[1]], assists: [state.assists[0], state.assists[1]], stage: state.stage, seed });
-            startMatch(state.picks, 'net', { seed });
+            const rules = activeRules();
+            netSend({ t: 'start', picks: [state.picks[0], state.picks[1]], assists: [state.assists[0], state.assists[1]], stage: state.stage, seed, rules });
+            startMatch(state.picks, 'net', { seed, rules });
             return;
           }
-          startMatch(state.picks, state.mode);
+          startMatch(state.picks, state.mode, { rules: activeRules() });
         }
         return;
       }

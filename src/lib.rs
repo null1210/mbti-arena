@@ -11,6 +11,10 @@ const DOUBLE_JUMP_VEL: f32 = 700.0;
 const MAX_HP: f32 = 100.0;
 const ROUND_SECONDS: f32 = 60.0;
 const WIN_SCORE: u32 = 2;
+// 死斗模式自定义规则边界：血上限 25~500（步进 25），结束轮次 1/3/5/7/9 局 → 先胜 1~5 局。
+const DEATH_HP_MIN: f32 = 25.0;
+const DEATH_HP_MAX: f32 = 500.0;
+const WIN_SCORE_MAX: u32 = 5;
 const NONE: u32 = 255;
 const MAX_PROJ: usize = 40;
 // 替身消耗 50 能量（半管气即可脱身，满气仍留给奥义）；精准格挡窗口 0.15 秒。
@@ -777,6 +781,11 @@ struct Game {
     round_time: f32,
     round_end_timer: f32,
     total_time: f32,
+    // 对局规则（标准模式为默认值；死斗模式由 set_rules 覆写：自定义血上限、先胜局数、无时限）。
+    max_hp: f32,
+    win_score: u32,
+    round_seconds: f32,
+    deathmatch: bool,
     events: u32,
     hitstop: f32,
     seed: u32,
@@ -849,6 +858,10 @@ impl Game {
             round_time: 0.0,
             round_end_timer: 0.0,
             total_time: 0.0,
+            max_hp: MAX_HP,
+            win_score: WIN_SCORE,
+            round_seconds: ROUND_SECONDS,
+            deathmatch: false,
             events: 0,
             hitstop: 0.0,
             seed: 1,
@@ -916,6 +929,14 @@ impl Game {
         self.countdown = 2.4;
     }
 
+    /// 设置对局规则（死斗模式）：自定义血上限 25~500、先胜局数 1~5；deathmatch 为真时取消回合时限（只以 KO 分胜负）。
+    fn apply_rules(&mut self, max_hp: f32, win_score: u32, deathmatch: bool) {
+        self.max_hp = if max_hp.is_finite() { max_hp.clamp(DEATH_HP_MIN, DEATH_HP_MAX) } else { MAX_HP };
+        self.win_score = win_score.clamp(1, WIN_SCORE_MAX);
+        self.deathmatch = deathmatch;
+        self.round_seconds = if deathmatch { 0.0 } else { ROUND_SECONDS };
+    }
+
     fn set_stage(&mut self, stage: u32) {
         self.stage = stage % STAGE_COUNT;
         self.setup_round();
@@ -924,9 +945,11 @@ impl Game {
 
     fn setup_round(&mut self) {
         self.players = [Player::new(), Player::new()];
+        let max_hp = self.max_hp;
         for i in 0..2 {
             let cd = skill_cooldown(self.type_of(i));
             let p = &mut self.players[i];
+            p.hp = max_hp;
             p.x = if i == 0 { -210.0 } else { 210.0 };
             p.y = 0.0;
             p.drop_timer = 0.0;
@@ -1062,7 +1085,7 @@ impl Game {
                 self.round_end_timer -= dt;
                 if self.round_end_timer <= 0.0 {
                     self.round_end_timer = 0.0;
-                    if self.scores[0] >= WIN_SCORE || self.scores[1] >= WIN_SCORE {
+                    if self.scores[0] >= self.win_score || self.scores[1] >= self.win_score {
                         self.phase = PHASE_MATCH_OVER;
                         self.events |= EV_MATCH_END;
                     } else {
@@ -1292,8 +1315,8 @@ impl Game {
             } else {
                 p.guard_t = 0.0;
             }
-            // 残血（≤30%）或满能量触发人格觉醒；每回合一次，触发后保持到回合结束。
-            if !p.awakened && (p.hp <= 30.0 || p.energy >= 99.999) {
+            // 残血（≤30% 血上限，随死斗自定义血量等比缩放）或满能量触发人格觉醒；每回合一次，触发后保持到回合结束。
+            if !p.awakened && (p.hp <= self.max_hp * 0.30 || p.energy >= 99.999) {
                 p.awakened = true;
                 p.awaken_flash = 1.0;
             }
@@ -1628,7 +1651,7 @@ impl Game {
                 1
             };
             self.finish_round(winner, 0);
-        } else if self.round_time >= ROUND_SECONDS {
+        } else if self.round_seconds > 0.0 && self.round_time >= self.round_seconds {
             let winner = if h0 > h1 {
                 0
             } else if h1 > h0 {
@@ -2682,8 +2705,9 @@ impl Game {
     }
 
     fn buff_self(&mut self, i: usize, heal: f32, shield: f32, anchor: f32, invuln: f32) {
+        let cap = self.max_hp;
         let q = &mut self.players[i];
-        q.hp = (q.hp + heal).min(MAX_HP);
+        q.hp = (q.hp + heal).min(cap);
         q.shield = q.shield.max(shield);
         q.anchor = q.anchor.max(anchor);
         q.invuln = q.invuln.max(invuln);
@@ -6493,17 +6517,17 @@ impl Game {
                 // ENTP 辩论家：中距离弹幕，奥义换位后仍可打
                 3 => dist > 90.0 && dist < 480.0,
                 // INFJ 提倡者：护盾提灯，残血即开
-                4 => dist < 430.0 || p.hp < 70.0,
+                4 => dist < 430.0 || p.hp < self.max_hp * 0.70,
                 // INFP 调停者：近身花环
                 5 => dist < 170.0 || (is_ult && dist < 250.0),
                 // ENFJ 主人公：中近距离鼓舞波
-                6 => dist < 420.0 || p.hp < 65.0,
+                6 => dist < 420.0 || p.hp < self.max_hp * 0.65,
                 // ENFP 竞选者：中距离风车
                 7 => dist > 80.0 && dist < 480.0,
                 // ISTJ 物流师：中远距离高速钉
                 8 => dist > 90.0 && dist < 560.0,
                 // ISFJ 守卫者：残血急救或近身震退
-                9 => p.hp < 75.0 || dist < 160.0,
+                9 => p.hp < self.max_hp * 0.75 || dist < 160.0,
                 // ESTJ 总经理：近身重拳
                 10 => dist < 165.0 || (is_ult && dist < 225.0),
                 // ESFJ 执政官：中距离扇形礼弹
@@ -6821,6 +6845,13 @@ pub extern "C" fn init_match(p1_type: u32, p2_type: u32, vs_ai: u32, seed: u32) 
     game().init_match(p1_type, p2_type, vs_ai, seed);
 }
 
+/// 对局规则（在 init_match / set_stage 之前调用）：血上限 25~500、先胜局数 1~5、deathmatch!=0 时取消回合时限。
+/// 规则常驻 GAME 单例直到下次调用；标准模式等价于 set_rules(100, 2, 0)。
+#[no_mangle]
+pub extern "C" fn set_rules(max_hp: f32, win_score: u32, deathmatch: u32) {
+    game().apply_rules(max_hp, win_score, deathmatch != 0);
+}
+
 /// 每个玩家的输入：dx(-1..1) + jump/guard/attack/skill/dash/ult/burst/up 按键状态。
 /// attack = 连段（J/1），up = 上方向修饰（W/↑，配合 attack 为上挑；跳跃用 jump=K/2），
 /// burst = 替身（O/6，受击硬直中至少 50 能量触发并消耗 50），ult = 必杀/奥义（I/5，需满 100 能量）。
@@ -6904,7 +6935,8 @@ pub extern "C" fn get_round_time() -> f32 {
 
 #[no_mangle]
 pub extern "C" fn get_round_remaining() -> f32 {
-    (ROUND_SECONDS - game().round_time).max(0.0)
+    let g = game();
+    if g.round_seconds <= 0.0 { 0.0 } else { (g.round_seconds - g.round_time).max(0.0) }
 }
 
 #[no_mangle]
@@ -9575,5 +9607,71 @@ mod extra_move_tests {
         assert!(!g.players[0].skill_air);
         for _ in 0..40 { g.tick_impl(1.0 / 120.0); }
         assert!(g.projectiles.iter().any(|pr| pr.active && pr.style >= 500 && pr.style < 640));
+    }
+
+    #[test]
+    fn deathmatch_custom_hp_no_time_limit_heal_cap_and_awaken_ratio() {
+        let mut g = Game::new();
+        g.apply_rules(250.0, 3, true);
+        g.init_match(0, 8, 0, 7);
+        assert_eq!(g.players[0].hp, 250.0);
+        assert_eq!(g.players[1].hp, 250.0);
+        assert_eq!(g.round_seconds, 0.0, "死斗无回合时限");
+        assert_eq!(g.win_score, 3);
+        // 换舞台/重开一局仍沿用自定义血上限。
+        g.set_stage(1);
+        assert_eq!(g.players[0].hp, 250.0);
+        g.set_stage(0);
+        start_playing(&mut g, 0, 8);
+        // 死斗拖过 60 秒也不判时间到。
+        run_secs(&mut g, 65.0);
+        assert_eq!(g.phase, PHASE_PLAYING, "死斗模式不应因时间到结束回合");
+        // 回血上限跟随自定义血上限。
+        g.players[0].hp = 200.0;
+        g.buff_self(0, 120.0, 0.0, 0.0, 0.0);
+        assert_eq!(g.players[0].hp, 250.0, "回血不得超过自定义血上限");
+        // 觉醒阈值按 30% 等比缩放：250 血时阈值 75。
+        g.players[0].awakened = false;
+        g.players[0].energy = 0.0;
+        g.players[0].hp = 80.0;
+        run_secs(&mut g, 1.0 / 60.0);
+        assert!(!g.players[0].awakened, "80 > 75 尚未触发觉醒");
+        g.players[0].hp = 74.0;
+        run_secs(&mut g, 1.0 / 60.0);
+        assert!(g.players[0].awakened, "≤ 30% 血上限触发觉醒");
+        // 非法参数被夹到安全范围，标准模式恢复默认。
+        g.apply_rules(f32::NAN, 99, false);
+        assert_eq!(g.max_hp, MAX_HP);
+        assert_eq!(g.win_score, WIN_SCORE_MAX);
+        assert_eq!(g.round_seconds, ROUND_SECONDS);
+        g.apply_rules(5.0, 0, true);
+        assert_eq!(g.max_hp, DEATH_HP_MIN);
+        assert_eq!(g.win_score, 1);
+    }
+
+    #[test]
+    fn deathmatch_win_score_three_and_new_round_restores_custom_hp() {
+        let mut g = Game::new();
+        g.apply_rules(150.0, 3, true);
+        g.init_match(0, 8, 0, 1);
+        start_playing(&mut g, 0, 8);
+        for r in 0..3u32 {
+            g.players[1].hp = 0.0;
+            run_secs(&mut g, 1.0 / 60.0);
+            assert_eq!(g.phase, PHASE_ROUND_OVER, "第 {} 回合 KO", r + 1);
+            assert_eq!(g.round_reason, 0);
+            assert_eq!(g.scores, [r + 1, 0]);
+            run_secs(&mut g, 2.3);
+            if r < 2 {
+                assert_eq!(g.phase, PHASE_COUNTDOWN, "先胜 3 局，第 {} 次得分后不应提前结束", r + 1);
+                assert_eq!(g.round, r + 2);
+                assert_eq!(g.players[0].hp, 150.0, "新回合按自定义血上限回满");
+                assert_eq!(g.players[1].hp, 150.0);
+                run_secs(&mut g, 2.4);
+                assert_eq!(g.phase, PHASE_PLAYING);
+            }
+        }
+        assert_eq!(g.phase, PHASE_MATCH_OVER, "先胜 3 局后对决结束");
+        assert_eq!(g.scores, [3, 0]);
     }
 }
