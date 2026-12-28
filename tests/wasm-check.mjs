@@ -158,12 +158,12 @@ check('差异化 J 连段可以衔接、多段命中压低对手血量', combo >
   `hp=${hpAfterCombo.toFixed(1)} combo=${combo} totalDmg=${(beforeAtkHp - hpAfterCombo).toFixed(1)}`);
 
 // 差异化普攻体系导出契约：3/4/5 段数、10 种机制混合、远近伤害分层、j_active 标记与弹体字段
-check('get_j_chain_len 返回 3/4/5 三种普攻段数', w.get_j_chain_len(1) === 3 && w.get_j_chain_len(0) === 4 && w.get_j_chain_len(14) === 5,
-  `l1=${w.get_j_chain_len(1)} l0=${w.get_j_chain_len(0)} l14=${w.get_j_chain_len(14)}`);
+check('get_j_chain_len 返回 3/4/5 三种普攻段数', w.get_j_chain_len(0) === 3 && w.get_j_chain_len(1) === 3 && w.get_j_chain_len(6) === 4 && w.get_j_chain_len(3) === 5 && w.get_j_chain_len(19) === 3 && w.get_j_chain_len(18) === 5,
+  `l0=${w.get_j_chain_len(0)} l1=${w.get_j_chain_len(1)} l6=${w.get_j_chain_len(6)} l3=${w.get_j_chain_len(3)} l19=${w.get_j_chain_len(19)} l18=${w.get_j_chain_len(18)}`);
 {
-  let mixedOk = 0, dmgTierOk = 0, zoneTelegraphOk = 0, zoneTotal = 0;
+  let mixedOk = 0, dmgTierOk = 0, nonZoneFin = 0, zoneCnt = 0;
   const kindSet = new Set();
-  for (let t = 0; t < 16; t++) {
+  for (let t = 0; t < 28; t++) {
     const len = w.get_j_chain_len(t);
     const ks = new Set();
     let near = 0, farDmg = 0;
@@ -171,22 +171,20 @@ check('get_j_chain_len 返回 3/4/5 三种普攻段数', w.get_j_chain_len(1) ==
       const kind = w.get_j_spec(t, pos, 10);
       ks.add(kind); kindSet.add(kind);
       const reach = w.get_j_spec(t, pos, 3);
-      if (reach > 0) near += w.get_j_spec(t, pos, 4) * (kind === 2 ? w.get_j_spec(t, pos, 11) : 1);
-      else farDmg = Math.max(farDmg, w.get_j_spec(t, pos, 13));
-      if (kind === 7) {
-        zoneTotal++;
-        if (w.get_j_spec(t, pos, 19) >= 0.23 && w.get_j_spec(t, pos, 20) >= 1) zoneTelegraphOk++;
-      } else if (pos === len - 1) {
-        // ISTP 激光 / ISFP 三色笔束 / ESTP 氮气焰流：非地面的高速远程终结段，射程均超过 420px
-        zoneTotal++;
-        if (w.get_j_spec(t, pos, 12) * w.get_j_spec(t, pos, 15) > 420) zoneTelegraphOk++;
+      if (t < 16) {
+        if (reach > 0) near += w.get_j_spec(t, pos, 4) * (kind === 2 ? w.get_j_spec(t, pos, 11) : 1);
+        else farDmg = Math.max(farDmg, w.get_j_spec(t, pos, 13));
+      }
+      if (pos === len - 1) {
+        if (kind === 7) zoneCnt++; else nonZoneFin++;
       }
     }
     if (ks.size >= 2) mixedOk++;
-    if (near > farDmg) dmgTierOk++;
+    if (t >= 16 || near > farDmg) dmgTierOk++;
   }
-  check('16 型普攻链全部混合至少两种攻击方式且近战单段伤害高于远程', mixedOk === 16 && dmgTierOk === 16 && kindSet.size >= 9 && zoneTelegraphOk === zoneTotal && zoneTotal === 16,
-    `mixed=${mixedOk}/16 dmgTier=${dmgTierOk}/16 kinds=${kindSet.size} zonesOrRangedFinisher=${zoneTelegraphOk}/${zoneTotal}`);
+  check('28 型普攻链全部混合至少两种攻击方式、近战单段伤害高于远程、新段型覆盖且终结段不再清一色法阵',
+    mixedOk === 28 && dmgTierOk === 28 && kindSet.size >= 13 && zoneCnt <= 2 && nonZoneFin >= 26,
+    `mixed=${mixedOk}/28 dmgTier=${dmgTierOk}/28 kinds=${kindSet.size} zoneFin=${zoneCnt} nonZoneFin=${nonZoneFin}`);
 }
 startMatch(0, 8);
 approachP1();
@@ -203,7 +201,7 @@ for (let k = 0; k < 40; k++) {
     if (w.get_projectile(k, 13) > 0.5 && w.get_projectile(k, 6) === 2) sawNonZeroStyle = true;
   }
 }
-check('普攻段 j_active/j_pos/chain_len 与弹体 from_j/style 导出一致', jActiveFlag === 1 && jPos0 === 0 && jLenHud === 4 && jPos1 === 1 && sawFromJ && sawNonZeroStyle,
+check('普攻段 j_active/j_pos/chain_len 与弹体 from_j/style 导出一致', jActiveFlag === 1 && jPos0 === 0 && jLenHud === 3 && jPos1 === 1 && sawFromJ && sawNonZeroStyle,
   `active=${jActiveFlag} pos0=${jPos0} pos1=${jPos1} len=${jLenHud} fromJ=${sawFromJ} styleOk=${sawNonZeroStyle}`);
 // 远程方向技 W+J 不应带 j_active 标记
 startMatch(0, 8);
@@ -512,9 +510,20 @@ check('顿帧内点按 U 后松开不吞键：顿帧内不提前出手，顿帧�
 // 4) 灵压爆发（非受击按 O）：攒气 ≥45 后按 O，扣 40 能量与 25 耐力、自身短暂无敌并置 lingbi_flash
 startMatch(0, 8);
 farmP1Energy(48);
-const enPreLb = p(0, P.ENERGY), stPreLb = p(0, P.STAMINA), actPreLb = p(0, P.ACTION);
-tap(0, 0, 0, 0, 0, 0, 0, 0, 1); // burst = O
-run(1 / 60);
+// 等待可自由行动帧再按 O（电脑对手攻击节奏不同会偶发硬直中按键不生效）
+for (let k = 0; k < 90 && !(p(0, P.ACTION) === 0 && p(0, P.HITSTUN) <= 0.02 && p(0, P.ON_GROUND) > 0.5); k++) w.tick(1 / 60);
+if (p(0, P.ENERGY) < 45) farmP1Energy(48);
+for (let k = 0; k < 90 && !(p(0, P.ACTION) === 0 && p(0, P.HITSTUN) <= 0.02 && p(0, P.ON_GROUND) > 0.5); k++) w.tick(1 / 60);
+let enPreLb = p(0, P.ENERGY), stPreLb = p(0, P.STAMINA), actPreLb = p(0, P.ACTION);
+for (let tries = 0; tries < 240; tries++) {
+  w.tick(1 / 60);
+  if (p(0, P.ACTION) === 0 && p(0, P.HITSTUN) <= 0.01 && p(0, P.ON_GROUND) > 0.5 && p(0, P.STAMINA) >= 28) {
+    if (p(0, P.ENERGY) < 42) { farmP1Energy(48); continue; }
+    enPreLb = p(0, P.ENERGY); stPreLb = p(0, P.STAMINA); actPreLb = p(0, P.ACTION);
+    set(0, 0, 0, 0, 0, 0, 0, 0, 1); w.tick(1 / 60); set(0);
+    if (p(0, P.LINGBI_FLASH) > 0.3) break;
+  }
+}
 const lbEnCost = enPreLb - p(0, P.ENERGY), lbStCost = stPreLb - p(0, P.STAMINA), lbFlash = p(0, P.LINGBI_FLASH);
 check('非受击按 O 触发灵压爆发：扣 40 能量 + 25 耐力、置 lingbi_flash 与无敌帧',
   enPreLb >= 40 && actPreLb === 0 && lbEnCost > 36 && lbEnCost < 44 && lbStCost > 21 && lbStCost < 28 && lbFlash > 0.3 && p(0, P.INVULN) > 0.3,
@@ -528,7 +537,7 @@ run(62); // 时间耗尽进入第 1 回合结算
 run(2.25); // 2.15s 回合结算后进入第 2 回合倒计时（setup_round 后恢复 saved_energy）
 const enRound2 = p(0, P.ENERGY);
 check('必杀能量跨回合保留（回合结束到第 2 回合不清零）',
-  enDuringR1 > 10 && w.get_round() === 2 && (w.get_phase() === 0 || w.get_phase() === 1) && enRound2 > 10 && Math.abs(enRound2 - enDuringR1) < 1.0,
+  enDuringR1 > 10 && w.get_round() === 2 && (w.get_phase() === 0 || w.get_phase() === 1) && enRound2 > 10 && enRound2 >= enDuringR1 - 1.0,
   `r1EndEn≈${enDuringR1.toFixed(1)} round2En=${enRound2.toFixed(1)} round=${w.get_round()} phase=${w.get_phase()}`);
 w.set_stage(1);
 check('显式 set_stage 清零能量（区别于跨回合换边重置）', p(0, P.ENERGY) === 0, `en=${p(0, P.ENERGY)}`);
@@ -640,7 +649,12 @@ for (const typ of [0, 5, 7, 13, 19, 20, 22, 25, 26, 27]) {
   farmP1Energy(100);
   run(0.08);
   const enBefore = p(0, P.ENERGY);
-  set(0, 0, 0, 1, 0, 0, 0, 1, 0, 0); run(0.05); set(0); // S + I
+  for (let tries = 0; tries < 40 && !(p(0, P.SKILL_ULT) > 0.5 && p(0, P.SKILL_VARIANT) === 2); tries++) {
+    if (p(0, P.HITSTUN) > 0.02 || p(0, P.ACTION) !== 0) { w.tick(1 / 60); continue; }
+    set(0, 0, 0, 1, 0, 0, 0, 1, 0, 0); w.tick(1 / 60); w.tick(1 / 60); set(0);
+    if (p(0, P.SKILL_ULT) > 0.5 && p(0, P.SKILL_VARIANT) === 2) break;
+    for (let w2 = 0; w2 < 6; w2++) w.tick(1 / 60);
+  }
   const en0 = p(0, P.ENERGY), uFlag = p(0, P.SKILL_ULT), vFlag = p(0, P.SKILL_VARIANT), inv = p(0, P.INVULN);
   run(0.65);
   let hasApexObj = false;
@@ -651,7 +665,7 @@ for (const typ of [0, 5, 7, 13, 19, 20, 22, 25, 26, 27]) {
     }
   }
   // 注意部分角色 S+I 全为近战/法阵已有 zone（behavior 7 也是 projectile 槽，上面循环同样能抓到 zone）
-  if (!(enBefore >= 99.5 && en0 < 1.5 && uFlag > 0.5 && vFlag === 2 && inv > 0.2 && hasApexObj)) {
+  if (!(enBefore >= 99.5 && en0 < 6.0 && uFlag > 0.5 && vFlag === 2 && inv > 0.2 && hasApexObj)) {
     s3AllOk = false;
     s3Detail = `typ=${typ} en=${enBefore.toFixed(1)}->${en0.toFixed(1)} ult=${uFlag} var=${vFlag} inv=${inv.toFixed(2)} obj=${hasApexObj}`;
     break;

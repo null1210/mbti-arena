@@ -181,93 +181,94 @@ impl JSpec {
 
 
 // 12 星座差异化普攻：近战高伤、远程低伤、段数与攻击方式各异；style 240..275（每座 3 个号：主/重/副）。
+// kind 扩充：10 突进冲撞 | 11 贴身环爆 | 12 弹射弹 | 13 抓取投掷（破防） | 14 浮游单元（悬停后齐射）
 fn zodiac_j_spec(typ: u32, p: u32) -> JSpec {
     let b = 240 + (typ - 16) * 3;
     match typ {
-        // 16 白羊 ARIES：熔锤冲顶（近战重锤 → 炎波冲槌 → 三股星火 → 熔岩火柱群）
+        // 16 白羊 ARIES：熔锤冲顶（近战重锤 → 炎波冲槌 → 三股星火 → 羊角突进冲顶）
         16 => match p {
             0 => JSpec { dur: 0.24, a0: 0.055, a1: 0.135, melee_reach: 144.0, dmg: 8.0, kb: 170.0, stun: 0.28, lunge: 120.0, ..JSpec::base(1, 7, b) },
             1 => JSpec { dur: 0.31, a0: 0.08, a1: 0.17, melee_reach: 150.0, dmg: 8.2, kb: 240.0, stun: 0.29, lunge: 135.0, count: 1, speed: 760.0, pdmg: 3.8, radius: 18.0, life: 0.44, muzzle_h: 30.0, ..JSpec::base(8, 3, b + 1) },
             2 => JSpec { dur: 0.33, a0: 0.10, a1: 0.18, lunge: 35.0, count: 3, speed: 900.0, pdmg: 3.1, radius: 11.0, life: 0.50, muzzle_h: 56.0, ..JSpec::base(4, 7, b + 2) },
-            _ => JSpec { dur: 0.45, a0: 0.14, a1: 0.22, lunge: 20.0, count: 3, pdmg: 3.6, radius: 52.0, life: 0.24, warn: 0.29, style: b + 2, ..JSpec::base(7, 8, b + 2) },
+            _ => JSpec { dur: 0.40, a0: 0.08, a1: 0.20, melee_reach: 160.0, dmg: 9.2, kb: 350.0, launch: 140.0, stun: 0.32, lunge: 250.0, speed: 880.0, pdmg: 3.0, radius: 16.0, life: 0.42, muzzle_h: 50.0, ..JSpec::base(10, 7, b) },
         },
-        // 17 金牛 TAURUS：厚土铁拳（重拳 → 双拳连撞 → 冲顶金波 → 抛掷巨岩）
+        // 17 金牛 TAURUS：厚土铁拳（重拳 → 双拳连撞 → 冲顶金波 → 震地重踏）
         17 => match p {
             0 => JSpec { dur: 0.26, a0: 0.065, a1: 0.15, melee_reach: 138.0, dmg: 8.6, kb: 190.0, stun: 0.30, lunge: 100.0, ..JSpec::base(1, 7, b) },
             1 => JSpec { dur: 0.28, a0: 0.06, a1: 0.13, melee_reach: 154.0, dmg: 4.4, kb: 95.0, stun: 0.24, lunge: 115.0, count: 2, y_top: 104.0, ..JSpec::base(2, 2, b) },
             2 => JSpec { dur: 0.33, a0: 0.09, a1: 0.18, melee_reach: 156.0, dmg: 8.4, kb: 280.0, launch: 120.0, lunge: 165.0, count: 1, speed: 680.0, pdmg: 3.6, radius: 24.0, life: 0.48, muzzle_h: 28.0, ..JSpec::base(8, 3, b + 1) },
-            _ => JSpec { dur: 0.42, a0: 0.13, a1: 0.21, lunge: 20.0, count: 2, pdmg: 4.2, radius: 17.0, ..JSpec::base(5, 7, b + 1) },
+            _ => JSpec { dur: 0.42, a0: 0.12, a1: 0.22, dmg: 6.2, kb: 400.0, launch: 210.0, stun: 0.42, radius: 132.0, ..JSpec::base(11, 3, b + 2) },
         },
-        // 18 双子 GEMINI：双星连刃 5 段（左刃 → 右刃 → 双飞回旋星刃 → 五向星芒扇 → 双子星辉阵）
+        // 18 双子 GEMINI：双星连刃 5 段（左刃 → 右刃 → 双飞回旋星刃 → 五向星芒扇 → 双星浮游齐射）
         18 => match p {
             0 => JSpec { dur: 0.20, a0: 0.045, a1: 0.11, melee_reach: 128.0, dmg: 6.4, kb: 80.0, stun: 0.25, lunge: 105.0, ..JSpec::base(0, 0, b) },
             1 => JSpec { dur: 0.21, a0: 0.05, a1: 0.12, melee_reach: 136.0, dmg: 6.8, kb: 100.0, launch: 110.0, stun: 0.26, lunge: 115.0, ..JSpec::base(0, 1, b + 1) },
             2 => JSpec { dur: 0.32, a0: 0.09, a1: 0.17, lunge: 30.0, count: 2, speed: 920.0, pdmg: 2.8, radius: 13.0, life: 1.05, muzzle_h: 54.0, ..JSpec::base(9, 5, b + 1) },
             3 => JSpec { dur: 0.32, a0: 0.10, a1: 0.18, lunge: 30.0, count: 5, speed: 1020.0, pdmg: 2.5, radius: 10.0, life: 0.48, muzzle_h: 56.0, ..JSpec::base(4, 6, b + 2) },
-            _ => JSpec { dur: 0.47, a0: 0.15, a1: 0.23, lunge: 15.0, count: 3, pdmg: 2.6, radius: 58.0, life: 0.34, warn: 0.28, hits_zone: 2, style: b, ..JSpec::base(7, 8, b) },
+            _ => JSpec { dur: 0.42, a0: 0.10, a1: 0.20, lunge: 15.0, count: 3, speed: 940.0, pdmg: 2.7, radius: 11.0, life: 0.72, muzzle_h: 68.0, ..JSpec::base(14, 6, b) },
         },
-        // 19 巨蟹 CANCER：巨螯潮泡（钳击 → 高压水柱穿透 → 潮汐漩涡法阵）
+        // 19 巨蟹 CANCER：巨螯潮泡（钳击 → 高压水柱穿透 → 巨螯合围抓投）
         19 => match p {
             0 => JSpec { dur: 0.25, a0: 0.06, a1: 0.14, melee_reach: 148.0, dmg: 8.4, kb: 180.0, stun: 0.29, lunge: 110.0, ..JSpec::base(1, 7, b) },
             1 => JSpec { dur: 0.33, a0: 0.10, a1: 0.18, lunge: 25.0, count: 3, speed: 1420.0, pdmg: 2.4, radius: 15.0, life: 0.42, muzzle_h: 52.0, ..JSpec::base(6, 5, b + 1) },
-            _ => JSpec { dur: 0.47, a0: 0.14, a1: 0.22, lunge: 15.0, count: 2, pdmg: 3.0, radius: 78.0, life: 0.46, warn: 0.30, hits_zone: 3, style: b, ..JSpec::base(7, 8, b) },
+            _ => JSpec { dur: 0.38, a0: 0.07, a1: 0.18, melee_reach: 150.0, dmg: 10.6, kb: 420.0, launch: 270.0, stun: 0.50, lunge: 135.0, ..JSpec::base(13, 7, b + 2) },
         },
-        // 20 狮子 LEO：烈阳狮爪（重爪拍 → 三连狮爪 → 耀斑火球三发 → 王座光柱+火星散射）
+        // 20 狮子 LEO：烈阳狮爪（重爪拍 → 三连狮爪 → 耀斑火球三发 → 狮吼震环）
         20 => match p {
             0 => JSpec { dur: 0.23, a0: 0.055, a1: 0.13, melee_reach: 140.0, dmg: 7.8, kb: 150.0, stun: 0.27, lunge: 120.0, ..JSpec::base(1, 3, b) },
             1 => JSpec { dur: 0.30, a0: 0.06, a1: 0.15, melee_reach: 156.0, dmg: 3.8, kb: 80.0, stun: 0.23, lunge: 130.0, count: 3, y_top: 108.0, ..JSpec::base(2, 2, b) },
             2 => JSpec { dur: 0.34, a0: 0.10, a1: 0.18, lunge: 35.0, count: 3, speed: 960.0, pdmg: 3.0, radius: 14.0, life: 0.58, muzzle_h: 58.0, ..JSpec::base(3, 5, b + 1) },
-            _ => JSpec { dur: 0.46, a0: 0.14, a1: 0.22, lunge: 20.0, count: 2, pdmg: 4.4, radius: 64.0, life: 0.26, warn: 0.30, style: b + 2, ..JSpec::base(7, 8, b + 2) },
+            _ => JSpec { dur: 0.40, a0: 0.12, a1: 0.22, dmg: 5.8, kb: 390.0, launch: 190.0, stun: 0.40, radius: 124.0, ..JSpec::base(11, 3, b + 2) },
         },
-        // 21 处女 VIRGO：金穗花叶（中距麦穗藤鞭 2 段 → 五叶扇射 → 漂浮花种 → 丰收花田阵+花瓣）
+        // 21 处女 VIRGO：金穗花叶（中距麦穗藤鞭 2 段 → 五叶扇射 → 漂浮花种 → 麦穗长鞭三连）
         21 => match p {
             0 => JSpec { dur: 0.28, a0: 0.07, a1: 0.16, melee_reach: 192.0, dmg: 4.1, kb: 110.0, stun: 0.24, lunge: 60.0, count: 2, y_top: 104.0, ..JSpec::base(2, 2, b) },
             1 => JSpec { dur: 0.32, a0: 0.10, a1: 0.18, lunge: 25.0, count: 5, speed: 980.0, pdmg: 2.3, radius: 10.0, life: 0.46, muzzle_h: 54.0, ..JSpec::base(4, 7, b + 2) },
             2 => JSpec { dur: 0.33, a0: 0.10, a1: 0.18, lunge: 25.0, count: 3, speed: 720.0, pdmg: 2.9, radius: 12.0, life: 0.66, muzzle_h: 56.0, ..JSpec::base(3, 5, b + 1) },
-            _ => JSpec { dur: 0.46, a0: 0.14, a1: 0.22, lunge: 15.0, count: 3, pdmg: 2.8, radius: 60.0, life: 0.30, warn: 0.28, style: b, ..JSpec::base(7, 8, b) },
+            _ => JSpec { dur: 0.40, a0: 0.07, a1: 0.20, melee_reach: 196.0, dmg: 4.4, kb: 240.0, launch: 120.0, stun: 0.30, lunge: 60.0, count: 3, y_top: 106.0, ..JSpec::base(2, 2, b) },
         },
         // 22 天秤 LIBRA：均衡圣剑（圣剑横斩 → 银波剑气 → 衡刃双回旋 → 审判天光穿透束）
         22 => match p {
             0 => JSpec { dur: 0.23, a0: 0.05, a1: 0.13, melee_reach: 148.0, dmg: 7.4, kb: 140.0, stun: 0.27, lunge: 120.0, ..JSpec::base(0, 0, b) },
             1 => JSpec { dur: 0.30, a0: 0.08, a1: 0.17, melee_reach: 146.0, dmg: 7.2, kb: 210.0, stun: 0.28, lunge: 125.0, count: 1, speed: 960.0, pdmg: 3.6, radius: 18.0, life: 0.48, muzzle_h: 50.0, ..JSpec::base(8, 3, b + 1) },
             2 => JSpec { dur: 0.33, a0: 0.09, a1: 0.17, lunge: 25.0, count: 2, speed: 980.0, pdmg: 2.7, radius: 14.0, life: 1.05, muzzle_h: 54.0, ..JSpec::base(9, 6, b + 1) },
-            _ => JSpec { dur: 0.42, a0: 0.12, a1: 0.20, lunge: 15.0, count: 1, speed: 1900.0, pdmg: 4.8, radius: 13.0, life: 0.48, muzzle_h: 56.0, ..JSpec::base(6, 5, b + 2) },
+            _ => JSpec { dur: 0.42, a0: 0.12, a1: 0.20, lunge: 15.0, count: 2, speed: 1900.0, pdmg: 4.8, radius: 14.0, life: 0.48, muzzle_h: 56.0, ..JSpec::base(6, 5, b + 2) },
         },
-        // 23 天蝎 SCORPIO：毒钩蝎尾 5 段（快刺 → 长距蝎尾连蛰 → 毒针扇 → 毒泡瓶抛 → 剧毒侵蚀阵）
+        // 23 天蝎 SCORPIO：毒钩蝎尾 5 段（快刺 → 长距蝎尾连蛰 → 毒针扇 → 毒泡瓶抛 → 三根蝎针浮游）
         23 => match p {
             0 => JSpec { dur: 0.20, a0: 0.045, a1: 0.11, melee_reach: 134.0, dmg: 6.8, kb: 85.0, stun: 0.25, lunge: 110.0, ..JSpec::base(0, 0, b) },
             1 => JSpec { dur: 0.27, a0: 0.06, a1: 0.14, melee_reach: 196.0, dmg: 3.9, kb: 100.0, stun: 0.24, lunge: 70.0, count: 2, y_top: 108.0, ..JSpec::base(2, 2, b + 1) },
             2 => JSpec { dur: 0.31, a0: 0.09, a1: 0.17, lunge: 25.0, count: 4, speed: 1160.0, pdmg: 2.3, radius: 9.0, life: 0.50, muzzle_h: 52.0, ..JSpec::base(4, 7, b + 2) },
             3 => JSpec { dur: 0.36, a0: 0.11, a1: 0.19, lunge: 20.0, count: 2, pdmg: 3.3, radius: 14.0, ..JSpec::base(5, 7, b + 1) },
-            _ => JSpec { dur: 0.48, a0: 0.15, a1: 0.23, lunge: 15.0, count: 3, pdmg: 1.9, radius: 64.0, life: 0.54, warn: 0.27, hits_zone: 3, style: b, ..JSpec::base(7, 8, b) },
+            _ => JSpec { dur: 0.42, a0: 0.10, a1: 0.20, lunge: 15.0, count: 3, speed: 980.0, pdmg: 2.5, radius: 9.0, life: 0.72, muzzle_h: 68.0, ..JSpec::base(14, 6, b) },
         },
-        // 24 射手 SAGITTARIUS：流星强弓 5 段（弓弦击 → 贯日双箭 → 七星散射箭 → 破空流星箭 → 天降箭雨阵）
+        // 24 射手 SAGITTARIUS：流星强弓 5 段（弓弦击 → 贯日双箭 → 七星散射箭 → 破空流星箭 → 蓄力贯日箭）
         24 => match p {
             0 => JSpec { dur: 0.20, a0: 0.045, a1: 0.11, melee_reach: 126.0, dmg: 6.2, kb: 90.0, stun: 0.24, lunge: 100.0, ..JSpec::base(1, 0, b) },
             1 => JSpec { dur: 0.28, a0: 0.08, a1: 0.16, lunge: 20.0, count: 2, speed: 1520.0, pdmg: 2.6, radius: 9.0, life: 0.50, muzzle_h: 56.0, ..JSpec::base(3, 5, b) },
             2 => JSpec { dur: 0.33, a0: 0.10, a1: 0.18, lunge: 20.0, count: 5, speed: 1240.0, pdmg: 2.2, radius: 8.0, life: 0.50, muzzle_h: 58.0, ..JSpec::base(4, 7, b + 1) },
             3 => JSpec { dur: 0.35, a0: 0.11, a1: 0.19, lunge: 15.0, count: 2, speed: 1850.0, pdmg: 3.8, radius: 11.0, life: 0.46, muzzle_h: 58.0, ..JSpec::base(6, 5, b + 2) },
-            _ => JSpec { dur: 0.48, a0: 0.15, a1: 0.23, lunge: 10.0, count: 4, pdmg: 2.8, radius: 52.0, life: 0.30, warn: 0.28, style: b, ..JSpec::base(7, 8, b) },
+            _ => JSpec { dur: 0.46, a0: 0.16, a1: 0.24, lunge: 10.0, count: 2, speed: 1950.0, pdmg: 5.2, radius: 12.0, life: 0.55, muzzle_h: 58.0, ..JSpec::base(6, 5, b + 2) },
         },
-        // 25 摩羯 CAPRICORN：深海三叉（重戟 → 踏浪冲击波 → 三把三叉飞镖 → 三座海礁巨砾抛砸）
+        // 25 摩羯 CAPRICORN：深海三叉（重戟 → 踏浪冲击波 → 三把三叉飞镖 → 巨鲸浪抛砸）
         25 => match p {
             0 => JSpec { dur: 0.26, a0: 0.065, a1: 0.15, melee_reach: 156.0, dmg: 8.2, kb: 200.0, stun: 0.29, lunge: 115.0, ..JSpec::base(0, 7, b) },
             1 => JSpec { dur: 0.32, a0: 0.09, a1: 0.18, melee_reach: 150.0, dmg: 7.8, kb: 240.0, stun: 0.29, lunge: 130.0, count: 1, speed: 780.0, pdmg: 3.8, radius: 20.0, life: 0.46, muzzle_h: 24.0, ..JSpec::base(8, 3, b + 1) },
             2 => JSpec { dur: 0.33, a0: 0.10, a1: 0.18, lunge: 30.0, count: 3, speed: 1060.0, pdmg: 2.9, radius: 13.0, life: 0.50, muzzle_h: 54.0, ..JSpec::base(3, 5, b + 2) },
-            _ => JSpec { dur: 0.44, a0: 0.13, a1: 0.21, lunge: 15.0, count: 3, pdmg: 3.5, radius: 18.0, ..JSpec::base(5, 7, b) },
+            _ => JSpec { dur: 0.44, a0: 0.13, a1: 0.21, lunge: 15.0, count: 1, speed: 640.0, pdmg: 5.2, radius: 26.0, life: 0.95, muzzle_h: 54.0, ..JSpec::base(5, 7, b) },
         },
-        // 26 水瓶 AQUARIUS：银河水袖（长距水袖 2 段 → 洪流穿透水炮 → 梯队水珠群 → 天河倾泻法阵）
+        // 26 水瓶 AQUARIUS：银河水袖（长距水袖 2 段 → 洪流穿透水炮 → 梯队水珠群 → 弹跳水泡）
         26 => match p {
             0 => JSpec { dur: 0.28, a0: 0.07, a1: 0.16, melee_reach: 198.0, dmg: 4.0, kb: 105.0, stun: 0.24, lunge: 55.0, count: 2, y_top: 106.0, ..JSpec::base(2, 2, b) },
             1 => JSpec { dur: 0.33, a0: 0.10, a1: 0.18, lunge: 20.0, count: 3, speed: 1560.0, pdmg: 2.5, radius: 17.0, life: 0.42, muzzle_h: 50.0, ..JSpec::base(6, 5, b + 1) },
             2 => JSpec { dur: 0.34, a0: 0.10, a1: 0.18, lunge: 25.0, count: 4, speed: 1040.0, pdmg: 2.6, radius: 11.0, life: 0.56, muzzle_h: 60.0, ..JSpec::base(3, 5, b + 2) },
-            _ => JSpec { dur: 0.48, a0: 0.15, a1: 0.23, lunge: 15.0, count: 3, pdmg: 2.6, radius: 64.0, life: 0.42, warn: 0.29, hits_zone: 2, style: b, ..JSpec::base(7, 8, b) },
+            _ => JSpec { dur: 0.42, a0: 0.11, a1: 0.20, lunge: 15.0, count: 2, speed: 820.0, pdmg: 2.8, radius: 14.0, life: 0.95, muzzle_h: 54.0, ..JSpec::base(12, 6, b) },
         },
-        // 27 双鱼 PISCES：灵珠潮汐（双鱼丝带 2 段 → 三尾游灵鱼正弦游出 → 双生沧海泡阵+气泡上涌）
+        // 27 双鱼 PISCES：灵珠潮汐（双鱼丝带 2 段 → 三尾游灵鱼正弦游出 → 双鱼绕游爆）
         _ => match p {
             0 => JSpec { dur: 0.27, a0: 0.065, a1: 0.15, melee_reach: 186.0, dmg: 4.1, kb: 105.0, stun: 0.24, lunge: 65.0, count: 2, y_top: 104.0, ..JSpec::base(2, 2, b) },
             1 => JSpec { dur: 0.34, a0: 0.10, a1: 0.18, lunge: 25.0, count: 3, speed: 820.0, pdmg: 3.0, radius: 13.0, life: 0.68, muzzle_h: 50.0, ..JSpec::base(3, 5, b + 1) },
-            _ => JSpec { dur: 0.47, a0: 0.14, a1: 0.22, lunge: 15.0, count: 2, pdmg: 3.0, radius: 80.0, life: 0.40, warn: 0.29, hits_zone: 2, style: b, ..JSpec::base(7, 8, b) },
+            _ => JSpec { dur: 0.44, a0: 0.11, a1: 0.22, dmg: 5.2, kb: 330.0, launch: 150.0, stun: 0.36, radius: 128.0, ..JSpec::base(11, 3, b + 2) },
         },
     }
 }
@@ -286,7 +287,7 @@ fn j_chain_len(typ: u32) -> u32 {
         };
     }
     match typ {
-        1 | 4 | 9 | 13 => 3,
+        0 | 1 | 4 | 9 | 13 => 3,
         3 | 14 | 15 => 5,
         _ => 4,
     }
@@ -328,119 +329,117 @@ fn j_spec(typ: u32, pos: u32) -> JSpec {
     }
     match typ {
         0 => match p {
-            // INTJ：棱镜战术 近刃 → 中距双棱镜矢 → 远距折光激光 → 前方/对手区域三座封盘棱镜阵
-            0 => JSpec { dur: 0.24, a0: 0.05, a1: 0.13, melee_reach: 138.0, dmg: 7.2, kb: 105.0, stun: 0.27, lunge: 110.0, y_top: 98.0, ..JSpec::base(0, 0, 1) },
+            // INTJ：棱镜战术 3 段：近刃折光直刺 → 双棱镜矢 → 浮游棋子齐射（不再铺法阵）
+            0 => JSpec { dur: 0.24, a0: 0.05, a1: 0.13, melee_reach: 140.0, dmg: 7.6, kb: 120.0, stun: 0.27, lunge: 115.0, y_top: 98.0, ..JSpec::base(0, 0, 1) },
             1 => JSpec { dur: 0.29, a0: 0.09, a1: 0.17, lunge: 40.0, count: 2, speed: 1040.0, pdmg: 3.4, radius: 11.0, life: 0.52, muzzle_h: 50.0, ..JSpec::base(3, 5, 1) },
-            2 => JSpec { dur: 0.33, a0: 0.10, a1: 0.18, lunge: 30.0, count: 1, speed: 1820.0, pdmg: 3.1, radius: 9.0, life: 0.44, muzzle_h: 56.0, ..JSpec::base(6, 5, 2) },
-            _ => JSpec { dur: 0.44, a0: 0.14, a1: 0.22, lunge: 20.0, count: 3, pdmg: 4.0, radius: 56.0, life: 0.24, warn: 0.28, style: 101, ..JSpec::base(7, 8, 101) },
+            _ => JSpec { dur: 0.42, a0: 0.10, a1: 0.20, lunge: 20.0, count: 3, speed: 980.0, pdmg: 2.8, radius: 10.0, life: 0.72, muzzle_h: 68.0, ..JSpec::base(14, 6, 2) },
         },
         1 => match p {
-            // INTP：混沌实验 烧瓶砸击 → 三瓶抛物试剂 → 远端量子泡群核（爆发并八向散射泡泡）
+            // INTP：混沌实验 3 段：烧瓶砸击 → 扇形三连试剂 → 巨型烧瓶抛砸
             0 => JSpec { dur: 0.25, a0: 0.06, a1: 0.14, melee_reach: 126.0, dmg: 7.8, kb: 190.0, stun: 0.28, lunge: 120.0, y_top: 96.0, ..JSpec::base(1, 7, 10) },
-            1 => JSpec { dur: 0.34, a0: 0.10, a1: 0.18, lunge: 35.0, count: 3, pdmg: 2.9, radius: 14.0, muzzle_h: 54.0, ..JSpec::base(5, 7, 110) },
-            _ => JSpec { dur: 0.46, a0: 0.14, a1: 0.22, lunge: 15.0, count: 1, pdmg: 3.6, radius: 84.0, life: 0.26, warn: 0.30, style: 111, ..JSpec::base(7, 8, 111) },
+            1 => JSpec { dur: 0.32, a0: 0.09, a1: 0.18, lunge: 30.0, count: 3, speed: 920.0, pdmg: 2.4, radius: 12.0, life: 0.46, muzzle_h: 56.0, ..JSpec::base(4, 7, 10) },
+            _ => JSpec { dur: 0.46, a0: 0.13, a1: 0.22, lunge: 15.0, count: 1, speed: 620.0, pdmg: 5.2, radius: 24.0, life: 0.92, muzzle_h: 58.0, ..JSpec::base(5, 7, 111) },
         },
         2 => match p {
-            // ENTJ：统帅征伐 重剑横斩 → 震地斩+王权波 → 三向光矛扇 → 军团四簇剑雨
+            // ENTJ：统帅征伐 4 段：重剑横斩 → 震地斩+王权波 → 三向光矛扇 → 军团剑雨（保留唯一统帅式剑雨）
             0 => JSpec { dur: 0.25, a0: 0.055, a1: 0.14, melee_reach: 148.0, dmg: 7.8, kb: 150.0, stun: 0.27, lunge: 130.0, y_top: 104.0, ..JSpec::base(0, 0, 3) },
             1 => JSpec { dur: 0.30, a0: 0.08, a1: 0.17, melee_reach: 156.0, dmg: 7.0, kb: 210.0, stun: 0.28, lunge: 150.0, count: 1, speed: 880.0, pdmg: 3.2, radius: 22.0, life: 0.42, muzzle_h: 26.0, ..JSpec::base(8, 3, 135) },
             2 => JSpec { dur: 0.32, a0: 0.10, a1: 0.18, lunge: 40.0, count: 3, speed: 1140.0, pdmg: 2.9, radius: 13.0, life: 0.48, muzzle_h: 60.0, ..JSpec::base(4, 7, 3) },
-            _ => JSpec { dur: 0.46, a0: 0.14, a1: 0.22, lunge: 20.0, count: 4, pdmg: 3.4, radius: 48.0, life: 0.26, warn: 0.27, style: 103, ..JSpec::base(7, 8, 103) },
+            _ => JSpec { dur: 0.46, a0: 0.14, a1: 0.22, lunge: 20.0, count: 4, pdmg: 3.4, radius: 48.0, life: 0.26, warn: 0.27, ..JSpec::base(7, 8, 103) },
         },
         3 => match p {
-            // ENTP：唇枪舌剑 5 段 折扇点穴 → 反挑浮空 → 连珠三问引号 → 诡辩双回旋镖 → 逻辑风暴大涡流（持续 4 段）
+            // ENTP：唇枪舌剑 5 段：折扇点穴 → 反挑浮空 → 连珠三问引号 → 诡辩双回旋镖 → 逻辑风暴环爆
             0 => JSpec { dur: 0.21, a0: 0.045, a1: 0.11, melee_reach: 124.0, dmg: 6.2, kb: 80.0, stun: 0.25, lunge: 95.0, y_top: 98.0, ..JSpec::base(0, 0, 15) },
             1 => JSpec { dur: 0.24, a0: 0.055, a1: 0.13, melee_reach: 136.0, dmg: 6.8, kb: 95.0, launch: 170.0, stun: 0.28, lunge: 115.0, y_off: 14.0, y_top: 142.0, ..JSpec::base(0, 1, 15) },
             2 => JSpec { dur: 0.33, a0: 0.09, a1: 0.20, lunge: 30.0, count: 3, speed: 1060.0, pdmg: 2.4, radius: 11.0, life: 0.50, muzzle_h: 58.0, ..JSpec::base(3, 6, 115) },
             3 => JSpec { dur: 0.33, a0: 0.10, a1: 0.18, lunge: 35.0, count: 2, speed: 880.0, pdmg: 2.4, radius: 14.0, life: 1.1, muzzle_h: 54.0, ..JSpec::base(9, 6, 16) },
-            _ => JSpec { dur: 0.50, a0: 0.16, a1: 0.24, lunge: 10.0, count: 1, pdmg: 2.1, radius: 106.0, life: 0.66, warn: 0.26, hits_zone: 4, style: 117, ..JSpec::base(7, 8, 117) },
+            _ => JSpec { dur: 0.44, a0: 0.10, a1: 0.22, dmg: 5.8, kb: 400.0, launch: 170.0, stun: 0.38, radius: 122.0, ..JSpec::base(11, 3, 17) },
         },
         4 => match p {
-            // INFJ：提灯心光 灯杖弧斩 → 双提灯暖光球 → 心门圣几何星芒阵（2 段光尘）
+            // INFJ：提灯心光 3 段：灯杖弧斩 → 双提灯暖光球 → 心灯暖域环爆
             0 => JSpec { dur: 0.24, a0: 0.055, a1: 0.13, melee_reach: 132.0, dmg: 7.0, kb: 120.0, stun: 0.27, lunge: 110.0, y_top: 102.0, ..JSpec::base(0, 0, 4) },
             1 => JSpec { dur: 0.30, a0: 0.10, a1: 0.18, lunge: 30.0, count: 2, speed: 900.0, pdmg: 3.3, radius: 13.0, life: 0.62, muzzle_h: 52.0, ..JSpec::base(3, 5, 4) },
-            _ => JSpec { dur: 0.46, a0: 0.14, a1: 0.22, lunge: 20.0, count: 1, pdmg: 2.5, radius: 86.0, life: 0.38, warn: 0.30, hits_zone: 2, style: 104, ..JSpec::base(7, 8, 104) },
+            _ => JSpec { dur: 0.44, a0: 0.10, a1: 0.22, dmg: 5.6, kb: 330.0, launch: 110.0, stun: 0.36, radius: 114.0, ..JSpec::base(11, 3, 104) },
         },
         5 => match p {
-            // INFP：梦境花园 花瓣轻抚 → 灵蝶双飞波浪飞 → 花藤长鞭中距 2 段 → 梦境花海绽放（花瓣散射）
+            // INFP：梦境花园 4 段：花瓣轻抚 → 灵蝶双飞 → 花藤长鞭 2 段 → 蝶群绕身爆
             0 => JSpec { dur: 0.23, a0: 0.05, a1: 0.125, melee_reach: 126.0, dmg: 6.8, kb: 95.0, stun: 0.26, lunge: 105.0, y_top: 98.0, ..JSpec::base(0, 1, 20) },
             1 => JSpec { dur: 0.29, a0: 0.09, a1: 0.17, lunge: 30.0, count: 2, speed: 740.0, pdmg: 3.3, radius: 14.0, life: 0.78, muzzle_h: 58.0, ..JSpec::base(3, 6, 21) },
             2 => JSpec { dur: 0.30, a0: 0.06, a1: 0.23, melee_reach: 206.0, dmg: 3.7, kb: 210.0, launch: 110.0, stun: 0.28, lunge: 60.0, count: 2, y_off: 4.0, y_top: 92.0, ..JSpec::base(2, 1, 120) },
-            _ => JSpec { dur: 0.46, a0: 0.14, a1: 0.22, lunge: 20.0, count: 1, pdmg: 2.6, radius: 108.0, life: 0.28, warn: 0.28, style: 120, ..JSpec::base(7, 8, 120) },
+            _ => JSpec { dur: 0.42, a0: 0.10, a1: 0.22, dmg: 5.6, kb: 320.0, launch: 180.0, stun: 0.36, radius: 126.0, ..JSpec::base(11, 3, 121) },
         },
         6 => match p {
-            // ENFJ：共鸣星旗 圣剑十字斩 → 信念盾冲+月牙剑气 → 星旗梯队三波 → 群星三柱共鸣（2 段星辉）
+            // ENFJ：共鸣星旗 4 段：圣剑十字斩 → 信念盾冲+月牙剑气 → 星旗梯队三波 → 圣旗冲锋
             0 => JSpec { dur: 0.24, a0: 0.05, a1: 0.13, melee_reach: 140.0, dmg: 7.4, kb: 115.0, stun: 0.27, lunge: 115.0, y_top: 106.0, ..JSpec::base(0, 0, 22) },
             1 => JSpec { dur: 0.29, a0: 0.075, a1: 0.16, melee_reach: 150.0, dmg: 6.8, kb: 200.0, stun: 0.28, lunge: 260.0, count: 1, speed: 920.0, pdmg: 3.3, radius: 22.0, life: 0.46, muzzle_h: 52.0, ..JSpec::base(8, 7, 22) },
             2 => JSpec { dur: 0.32, a0: 0.09, a1: 0.19, lunge: 30.0, count: 3, speed: 1000.0, pdmg: 2.7, radius: 14.0, life: 0.56, muzzle_h: 52.0, ..JSpec::base(3, 6, 22) },
-            _ => JSpec { dur: 0.46, a0: 0.14, a1: 0.22, lunge: 20.0, count: 3, pdmg: 2.2, radius: 58.0, life: 0.38, warn: 0.28, hits_zone: 2, style: 122, ..JSpec::base(7, 8, 122) },
+            _ => JSpec { dur: 0.40, a0: 0.08, a1: 0.20, melee_reach: 168.0, dmg: 9.2, kb: 370.0, launch: 150.0, stun: 0.32, lunge: 250.0, speed: 900.0, pdmg: 2.8, radius: 16.0, life: 0.42, muzzle_h: 48.0, ..JSpec::base(10, 7, 122) },
         },
         7 => match p {
-            // ENFP：派对巡游 元气彩拳 → 漂浮气球炸弹 → 风车飞刃三扇 → 双簇彩虹烟花 + 十二向彩星喷泉
+            // ENFP：派对巡游 4 段：彩拳 → 漂浮气球炸弹 → 风车飞刃三扇 → 弹跳彩球
             0 => JSpec { dur: 0.23, a0: 0.05, a1: 0.125, melee_reach: 128.0, dmg: 7.2, kb: 130.0, stun: 0.26, lunge: 115.0, y_top: 98.0, ..JSpec::base(1, 7, 23) },
             1 => JSpec { dur: 0.31, a0: 0.10, a1: 0.18, lunge: 25.0, count: 2, speed: 450.0, pdmg: 3.2, radius: 15.0, life: 0.95, muzzle_h: 66.0, ..JSpec::base(3, 6, 123) },
             2 => JSpec { dur: 0.31, a0: 0.09, a1: 0.17, lunge: 35.0, count: 3, speed: 920.0, pdmg: 2.7, radius: 15.0, life: 0.58, muzzle_h: 56.0, ..JSpec::base(4, 7, 124) },
-            _ => JSpec { dur: 0.46, a0: 0.14, a1: 0.22, lunge: 15.0, count: 2, pdmg: 3.2, radius: 72.0, life: 0.26, warn: 0.28, style: 125, ..JSpec::base(7, 8, 125) },
+            _ => JSpec { dur: 0.44, a0: 0.11, a1: 0.20, lunge: 15.0, count: 2, speed: 800.0, pdmg: 2.9, radius: 14.0, life: 0.95, muzzle_h: 56.0, ..JSpec::base(12, 6, 125) },
         },
         8 => match p {
-            // ISTJ：秩序铁尺 铁尺直刺 → 超远钢尺二连 → 规章铁锤重砸 → 蓝图标尺矩阵四柱
+            // ISTJ：秩序铁尺 4 段：铁尺直刺 → 超远钢尺二连 → 铁锤重砸 → 钢尺贯穿
             0 => JSpec { dur: 0.22, a0: 0.05, a1: 0.12, melee_reach: 146.0, dmg: 7.6, kb: 110.0, stun: 0.26, lunge: 120.0, y_off: 18.0, y_top: 88.0, ..JSpec::base(0, 7, 26) },
             1 => JSpec { dur: 0.29, a0: 0.09, a1: 0.17, lunge: 25.0, count: 2, speed: 1380.0, pdmg: 3.1, radius: 11.0, life: 0.55, muzzle_h: 52.0, ..JSpec::base(3, 6, 126) },
             2 => JSpec { dur: 0.31, a0: 0.08, a1: 0.17, melee_reach: 162.0, dmg: 8.6, kb: 260.0, stun: 0.30, lunge: 140.0, y_top: 98.0, ..JSpec::base(1, 3, 126) },
-            _ => JSpec { dur: 0.46, a0: 0.14, a1: 0.22, lunge: 20.0, count: 4, pdmg: 3.4, radius: 48.0, life: 0.26, warn: 0.28, style: 126, ..JSpec::base(7, 8, 126) },
+            _ => JSpec { dur: 0.40, a0: 0.08, a1: 0.20, melee_reach: 178.0, dmg: 9.4, kb: 310.0, launch: 120.0, stun: 0.32, lunge: 240.0, speed: 960.0, pdmg: 2.8, radius: 11.0, life: 0.50, muzzle_h: 52.0, ..JSpec::base(10, 7, 126) },
         },
         9 => match p {
-            // ISFJ：守护暖光 盾缘拍击 → 暖十字品字三连 → 自身周围守护圣域绽放（散射光羽）
+            // ISFJ：守护暖光 3 段：盾缘拍击 → 暖十字品字三连 → 守护圣域环爆
             0 => JSpec { dur: 0.24, a0: 0.055, a1: 0.13, melee_reach: 126.0, dmg: 7.4, kb: 175.0, stun: 0.27, lunge: 115.0, y_top: 98.0, ..JSpec::base(1, 0, 12) },
             1 => JSpec { dur: 0.31, a0: 0.09, a1: 0.17, lunge: 30.0, count: 3, speed: 860.0, pdmg: 2.8, radius: 13.0, life: 0.58, muzzle_h: 58.0, ..JSpec::base(4, 5, 12) },
-            _ => JSpec { dur: 0.44, a0: 0.13, a1: 0.21, lunge: 10.0, count: 1, pdmg: 3.8, radius: 134.0, life: 0.28, warn: 0.24, style: 112, ..JSpec::base(7, 6, 112) },
+            _ => JSpec { dur: 0.42, a0: 0.10, a1: 0.22, dmg: 5.2, kb: 320.0, launch: 130.0, stun: 0.36, radius: 136.0, ..JSpec::base(11, 6, 112) },
         },
         10 => match p {
-            // ESTJ：铁腕规章 铁腕重拳 → 印章重拍+方波 → 公文卷轴令箭三发 → 天罚朱红巨印砸落
+            // ESTJ：铁腕规章 4 段：铁腕重拳 → 印章重拍+方波 → 公文卷轴令箭三发 → 铁腕抓取摔投
             0 => JSpec { dur: 0.24, a0: 0.055, a1: 0.13, melee_reach: 132.0, dmg: 8.0, kb: 155.0, stun: 0.27, lunge: 120.0, y_top: 98.0, ..JSpec::base(1, 7, 27) },
             1 => JSpec { dur: 0.30, a0: 0.08, a1: 0.17, melee_reach: 148.0, dmg: 7.4, kb: 215.0, stun: 0.28, lunge: 140.0, count: 1, speed: 860.0, pdmg: 3.2, radius: 24.0, life: 0.44, muzzle_h: 46.0, ..JSpec::base(8, 3, 127) },
             2 => JSpec { dur: 0.32, a0: 0.10, a1: 0.18, lunge: 35.0, count: 3, speed: 1150.0, pdmg: 2.9, radius: 13.0, life: 0.48, muzzle_h: 58.0, ..JSpec::base(4, 6, 127) },
-            _ => JSpec { dur: 0.48, a0: 0.15, a1: 0.23, lunge: 20.0, count: 3, pdmg: 4.2, radius: 70.0, life: 0.28, warn: 0.30, style: 128, ..JSpec::base(7, 8, 128) },
+            _ => JSpec { dur: 0.38, a0: 0.07, a1: 0.18, melee_reach: 122.0, dmg: 11.4, kb: 430.0, launch: 300.0, stun: 0.54, lunge: 150.0, ..JSpec::base(13, 7, 128) },
         },
         11 => match p {
-            // ESFJ：华灯盛宴 银盘挥拍 → 描金瓷盘双飞 → 彩带旋舞 2 段 → 三盏孔明灯升空炸礼盒烟花
+            // ESFJ：华灯盛宴 4 段：银盘挥拍 → 描金瓷盘双飞 → 彩带旋舞 2 段 → 礼盒浮游炮
             0 => JSpec { dur: 0.24, a0: 0.05, a1: 0.13, melee_reach: 128.0, dmg: 7.0, kb: 145.0, stun: 0.27, lunge: 110.0, y_top: 100.0, ..JSpec::base(1, 0, 29) },
             1 => JSpec { dur: 0.30, a0: 0.09, a1: 0.17, lunge: 30.0, count: 2, speed: 1060.0, pdmg: 3.2, radius: 14.0, life: 0.58, muzzle_h: 54.0, ..JSpec::base(3, 6, 129) },
             2 => JSpec { dur: 0.29, a0: 0.06, a1: 0.22, melee_reach: 186.0, dmg: 3.6, kb: 200.0, launch: 100.0, stun: 0.28, lunge: 60.0, count: 2, y_top: 96.0, ..JSpec::base(2, 1, 130) },
-            _ => JSpec { dur: 0.46, a0: 0.14, a1: 0.22, lunge: 20.0, count: 3, pdmg: 3.4, radius: 68.0, life: 0.26, warn: 0.32, style: 131, ..JSpec::base(7, 8, 131) },
+            _ => JSpec { dur: 0.42, a0: 0.10, a1: 0.20, lunge: 18.0, count: 3, speed: 880.0, pdmg: 2.8, radius: 13.0, life: 0.72, muzzle_h: 68.0, ..JSpec::base(14, 6, 131) },
         },
         12 => match p {
-            // ISTP：拆解工具 扳手重砸 → 六角螺母三散 → 回旋齿轮双飞轮 → 高能多段切割激光
+            // ISTP：拆解工具 4 段：扳手重砸 → 六角螺母三散 → 回旋齿轮双飞轮 → 高能多段切割激光
             0 => JSpec { dur: 0.25, a0: 0.06, a1: 0.14, melee_reach: 134.0, dmg: 8.2, kb: 175.0, stun: 0.28, lunge: 125.0, y_top: 96.0, ..JSpec::base(1, 3, 32) },
             1 => JSpec { dur: 0.30, a0: 0.09, a1: 0.17, lunge: 30.0, count: 3, speed: 1250.0, pdmg: 2.5, radius: 12.0, life: 0.52, muzzle_h: 58.0, ..JSpec::base(4, 6, 32) },
             2 => JSpec { dur: 0.32, a0: 0.10, a1: 0.18, lunge: 30.0, count: 2, speed: 900.0, pdmg: 2.8, radius: 16.0, life: 1.1, muzzle_h: 54.0, ..JSpec::base(9, 6, 33) },
             _ => JSpec { dur: 0.35, a0: 0.11, a1: 0.19, lunge: 20.0, count: 1, speed: 2150.0, pdmg: 2.5, radius: 12.0, life: 0.42, muzzle_h: 56.0, ..JSpec::base(6, 5, 34) },
         },
         13 => match p {
-            // ISFP：调色笔触 调色刀斜切 → 三色颜料泼洒 → 流星三色宽幅笔刷长卷
+            // ISFP：调色笔触 3 段：调色刀斜切 → 三色颜料泼洒 → 流星三色宽幅笔刷长卷
             0 => JSpec { dur: 0.23, a0: 0.05, a1: 0.125, melee_reach: 130.0, dmg: 7.2, kb: 110.0, stun: 0.26, lunge: 110.0, y_top: 98.0, ..JSpec::base(0, 1, 13) },
             1 => JSpec { dur: 0.32, a0: 0.10, a1: 0.18, lunge: 35.0, count: 3, pdmg: 2.7, radius: 14.0, muzzle_h: 56.0, ..JSpec::base(5, 7, 13) },
             _ => JSpec { dur: 0.36, a0: 0.11, a1: 0.19, lunge: 35.0, count: 1, speed: 1620.0, pdmg: 3.0, radius: 22.0, life: 0.56, muzzle_h: 54.0, ..JSpec::base(6, 7, 14) },
         },
         14 => match p {
-            // ESTP：街头滑板 刺拳 → 摆拳 → 汽水罐双投 → 近战 3 段旋身连踢 → 氮气冲撞+三道火焰尾流
+            // ESTP：街头滑板 5 段：刺拳 → 摆拳 → 汽水罐双投 → 近战 3 段旋身连踢 → 滑板撞飞
             0 => JSpec { dur: 0.20, a0: 0.045, a1: 0.105, melee_reach: 120.0, dmg: 6.5, kb: 90.0, stun: 0.24, lunge: 105.0, y_off: 20.0, y_top: 96.0, ..JSpec::base(1, 7, 35) },
             1 => JSpec { dur: 0.23, a0: 0.05, a1: 0.12, melee_reach: 134.0, dmg: 7.2, kb: 130.0, stun: 0.26, lunge: 135.0, y_top: 98.0, ..JSpec::base(1, 2, 35) },
             2 => JSpec { dur: 0.29, a0: 0.09, a1: 0.17, lunge: 35.0, count: 2, pdmg: 2.6, radius: 13.0, muzzle_h: 54.0, ..JSpec::base(5, 7, 35) },
             3 => JSpec { dur: 0.33, a0: 0.05, a1: 0.25, melee_reach: 148.0, dmg: 2.5, kb: 290.0, launch: 150.0, stun: 0.27, lunge: 170.0, count: 3, y_off: 4.0, y_top: 108.0, ..JSpec::base(2, 2, 136) },
-            _ => JSpec { dur: 0.36, a0: 0.07, a1: 0.20, melee_reach: 162.0, dmg: 7.0, kb: 300.0, launch: 120.0, stun: 0.30, lunge: 430.0, count: 3, speed: 980.0, pdmg: 2.7, radius: 18.0, life: 0.46, muzzle_h: 40.0, ..JSpec::base(8, 7, 136) },
+            _ => JSpec { dur: 0.38, a0: 0.07, a1: 0.20, melee_reach: 168.0, dmg: 9.0, kb: 380.0, launch: 160.0, stun: 0.32, lunge: 300.0, speed: 900.0, pdmg: 2.7, radius: 18.0, life: 0.42, muzzle_h: 40.0, ..JSpec::base(10, 7, 136) },
         },
         _ => match p {
-            // ESFP：舞台音浪 5 段 麦克风挥击 → 动感回旋拍 → 正弦跳动音符三连 → 聚光星芒五散 → 安可三座舞台星柱
+            // ESFP：舞台音浪 5 段：麦克风挥击 → 动感回旋拍 → 正弦跳动音符三连 → 聚光星芒五散 → 安可声浪环爆
             0 => JSpec { dur: 0.20, a0: 0.045, a1: 0.105, melee_reach: 124.0, dmg: 6.2, kb: 85.0, stun: 0.24, lunge: 100.0, y_top: 98.0, ..JSpec::base(0, 0, 18) },
             1 => JSpec { dur: 0.23, a0: 0.05, a1: 0.12, melee_reach: 134.0, dmg: 6.8, kb: 115.0, stun: 0.26, lunge: 125.0, y_top: 102.0, ..JSpec::base(0, 2, 18) },
             2 => JSpec { dur: 0.32, a0: 0.09, a1: 0.19, lunge: 25.0, count: 3, speed: 900.0, pdmg: 2.5, radius: 12.0, life: 0.62, muzzle_h: 54.0, ..JSpec::base(3, 6, 18) },
             3 => JSpec { dur: 0.30, a0: 0.09, a1: 0.17, lunge: 30.0, count: 5, speed: 980.0, pdmg: 2.2, radius: 11.0, life: 0.52, muzzle_h: 58.0, ..JSpec::base(4, 5, 19) },
-            _ => JSpec { dur: 0.46, a0: 0.14, a1: 0.22, lunge: 20.0, count: 3, pdmg: 2.2, radius: 62.0, life: 0.38, warn: 0.28, hits_zone: 2, style: 119, ..JSpec::base(7, 8, 119) },
+            _ => JSpec { dur: 0.42, a0: 0.10, a1: 0.22, dmg: 5.4, kb: 350.0, launch: 140.0, stun: 0.38, radius: 128.0, ..JSpec::base(11, 3, 119) },
         },
     }
 }
-
 #[derive(Clone, Copy)]
 struct Projectile {
     active: bool,
@@ -472,6 +471,9 @@ struct Projectile {
     freq: f32,
     phase: f32,
     hit_cd_max: f32,
+    hit_mask: u8,
+    bounce_left: u8,
+    burst_speed: f32,
 }
 
 impl Projectile {
@@ -482,6 +484,7 @@ impl Projectile {
             damage: 0.0, knock: 0.0, launch: 0.0, stun: 0.0,
             behavior: 0, turn_age: 0.0, turned: false, hits_left: 1, hit_cd: 0.0,
             from_j: false, style: 0, base_y: 0.0, amp: 0.0, freq: 8.0, phase: 0.0, hit_cd_max: 0.22,
+            hit_mask: 0, bounce_left: 0, burst_speed: 0.0,
         }
     }
 }
@@ -1708,7 +1711,7 @@ impl Game {
                 kb: spec.kb,
                 launch: spec.launch,
                 stun: spec.stun,
-                unguardable: false,
+                unguardable: spec.kind == 13,
                 spike: false,
                 y_off: spec.y_off,
                 y_top: spec.y_top,
@@ -1740,7 +1743,12 @@ impl Game {
         q.buffered_down = false;
         q.chain_next = if pos + 1 < len { pos + 1 } else { 0 };
         q.chain_timer = 0.0;
-        q.vx = p.facing * spec.lunge;
+        q.vx = p.facing * match spec.kind {
+            10 => 640.0,
+            13 => spec.lunge.max(140.0),
+            11 => 60.0,
+            _ => spec.lunge,
+        };
         if p.grounded(self.stage) {
             q.y = p.support_below(self.stage);
             q.vy = 0.0;
@@ -2600,6 +2608,51 @@ impl Game {
                     pr.hit_cd_max = 0.20;
                 }
             }
+            // 10 突进冲撞：近战高伤判定 + 起身即发一道贴身冲击波（style 专属）。
+            10 => {
+                let slot = self.spawn_j_shot(i, mx, my, dir * spec.speed, 0.0, spec.radius, spec.pdmg, 200.0, 0.22, spec.life, 5, spec.style);
+                let pr = &mut self.projectiles[slot];
+                pr.hits_left = 1;
+                pr.hit_cd_max = 0.2;
+            }
+            // 11 贴身环爆：以自身为圆心瞬间炸开一圈范围伤害 + 专属环形视觉。
+            11 => {
+                self.skill_radial(i, spec.radius, spec.dmg, spec.kb, spec.launch, spec.stun, false);
+                self.ex_fx(i, p.x, p.y + 56.0, spec.radius * 0.72, 0.30, spec.style);
+                self.ex_fx(i, p.x, p.y + 56.0, spec.radius * 1.02, 0.26, spec.style);
+            }
+            // 12 弹射弹：带重力向前抛出，落地/撞墙反弹数次，碰人或次数耗尽才消失。
+            12 => {
+                let n = spec.count.max(1);
+                for q in 0..n {
+                    let qf = q as f32;
+                    let slot = self.spawn_j_shot(i, mx, my + qf * 6.0, dir * (spec.speed * (1.0 - qf * 0.06)), 250.0 - qf * 90.0, spec.radius, spec.pdmg, 170.0, 0.22, spec.life + 1.0, 11, spec.style);
+                    let pr = &mut self.projectiles[slot];
+                    pr.gravity = -1250.0;
+                    pr.bounce_left = 3;
+                    pr.hits_left = 1;
+                    pr.hit_cd_max = 0.2;
+                }
+            }
+            // 13 近身抓取投掷：判定由 resolve_melee 处理（破防 + 浮空摔投）；这里只追加起手专属视觉。
+            13 => {
+                self.ex_fx(i, p.x + dir * 46.0, p.y + 58.0, 58.0, 0.26, spec.style);
+            }
+            // 14 浮游单元：在身前短暂悬停蓄能后齐射（behavior 6 正弦漂浮 + turn_age 后加速到 burst_speed）。
+            14 => {
+                let n = spec.count.max(1);
+                for q in 0..n {
+                    let qf = q as f32;
+                    let oy = (qf - (n as f32 - 1.0) * 0.5) * 26.0;
+                    let slot = self.spawn_j_shot(i, p.x + dir * (38.0 + qf * 10.0), p.y + 66.0 + oy, dir * 110.0, 0.0, spec.radius, spec.pdmg, 160.0, 0.20, spec.life + 0.34, 6, spec.style);
+                    let pr = &mut self.projectiles[slot];
+                    pr.amp = 9.0;
+                    pr.freq = 10.0;
+                    pr.phase = qf * 2.1;
+                    pr.turn_age = 0.30 + qf * 0.03;
+                    pr.burst_speed = spec.speed;
+                }
+            }
             _ => {}
         }
     }
@@ -2985,6 +3038,7 @@ impl Game {
 
     /// 精确落点斜向天降弹幕（流星箭、三叉戟、圣羽、礼盒雨等）：从高空斜坠至目标区域目标点，伤害由落地 explode_lob 结算一次。
     #[allow(clippy::too_many_arguments)]
+    #[allow(dead_code)]
     fn ex_rain(&mut self, i: usize, target_x: f32, spread: f32, count: u32, r: f32, dmg: f32, kb: f32, lu: f32, st: f32, expl_r: f32, style: u32, seed_off: f32) {
         let p = self.players[i];
         let dir = p.facing;
@@ -3008,6 +3062,87 @@ impl Game {
 
     fn ex_fx(&mut self, i: usize, x: f32, y: f32, r: f32, life: f32, style: u32) {
         self.z_fx(i, x, y, r, life, style);
+    }
+
+/// 突进冲撞：施法者沿面向瞬移 dist（负值为后撤冲），扫过路径造成一次高伤判定并留下专属残影。
+    #[allow(clippy::too_many_arguments)]
+    fn ex_dash_strike(&mut self, i: usize, dist: f32, radius: f32, dmg: f32, kb: f32, lu: f32, st: f32, unguardable: bool, style: u32) {
+        let p = self.players[i];
+        let dir = p.facing;
+        let old_x = p.x;
+        let nx = (p.x + dir * dist).clamp(-STAGE_HALF + 24.0, STAGE_HALF - 24.0);
+        {
+            let q = &mut self.players[i];
+            q.x = nx;
+            q.vx = dir * dist.signum() * 160.0;
+            q.invuln = q.invuln.max(0.10);
+        }
+        // 路径残影：沿冲刺路线等距铺 4 枚专属特效，强化“突进冲撞”的动势。
+        for k in 1..=4 {
+            let f = k as f32 / 4.0;
+            let fx = old_x + (nx - old_x) * f;
+            self.ex_fx(i, fx, p.y + 54.0, radius * (0.42 + 0.12 * f), 0.20 + 0.03 * f, style);
+        }
+        let other = 1 - i;
+        let d = self.players[other];
+        let xmin = old_x.min(nx) - radius * 0.45;
+        let xmax = old_x.max(nx) + radius * 0.45;
+        if d.x >= xmin && d.x <= xmax && (d.y - p.y).abs() < 112.0 && d.invuln <= 0.0 {
+            self.apply_hit_ex(other, i, dir, dmg, kb, lu, st, true, unguardable, false);
+        }
+    }
+
+    /// 贯穿光束：behavior 8，直线穿透飞行，对每名敌人只结算一次伤害，可越过掩体。
+    #[allow(clippy::too_many_arguments)]
+    fn ex_beam(&mut self, i: usize, x: f32, y: f32, vx: f32, r: f32, dmg: f32, kb: f32, lu: f32, st: f32, life: f32, style: u32) -> usize {
+        let s = self.z_shot(i, x, y, vx, 0.0, r, dmg, kb, lu, st, life, 8, style);
+        let pr = &mut self.projectiles[s];
+        pr.hits_left = 99;
+        pr.hit_cd_max = 0.2;
+        s
+    }
+
+    /// 浮游单元/环绕体：behavior 10，围绕施法者沿椭圆轨道公转，delay 秒后启动；持续接触伤害（带内置间隔）。
+    #[allow(clippy::too_many_arguments)]
+    fn ex_orbit(&mut self, i: usize, radius: f32, r: f32, dmg: f32, kb: f32, lu: f32, st: f32, life: f32, omega: f32, phase0: f32, delay: f32, style: u32) -> usize {
+        let s = self.z_shot(i, self.players[i].x, self.players[i].y + 58.0, 0.0, 0.0, r, dmg, kb, lu, st, life, 10, style);
+        let pr = &mut self.projectiles[s];
+        pr.amp = radius;
+        pr.freq = omega;
+        pr.phase = phase0;
+        pr.turn_age = delay;
+        pr.turned = false;
+        pr.hits_left = 99;
+        pr.hit_cd_max = 0.42;
+        s
+    }
+
+    /// 近身环爆：以自身为圆心炸开一圈范围冲击（半径足以覆盖贴身与近中距），并叠加双层专属环纹。
+    #[allow(clippy::too_many_arguments)]
+    fn ex_ring_pulse(&mut self, i: usize, radius: f32, dmg: f32, kb: f32, lu: f32, st: f32, style: u32) {
+        let p = self.players[i];
+        self.ex_fx(i, p.x, p.y + 56.0, radius * 0.58, 0.34, style);
+        self.ex_fx(i, p.x, p.y + 56.0, radius * 0.92, 0.30, style);
+        self.skill_radial(i, radius, dmg, kb, lu, st, false);
+    }
+
+    /// 延迟环爆：原地蓄能 delay 秒后在半径 radius 处荡开一圈可伤敌的冲击环（orbit 静止环实现，life 仅够结算一次）。
+    #[allow(clippy::too_many_arguments)]
+    fn ex_ring_delay(&mut self, i: usize, radius: f32, dmg: f32, kb: f32, lu: f32, st: f32, delay: f32, style: u32) -> usize {
+        let s = self.ex_orbit(i, 0.0, radius, dmg, kb, lu, st, delay + 0.26, 0.0, 0.0, delay, style);
+        s
+    }
+
+    /// 弹跳弹：behavior 11，带重力落地与撞墙反弹，最多反弹 bounces 次，碰人一次即爆。
+    #[allow(clippy::too_many_arguments)]
+    fn ex_bounce(&mut self, i: usize, x: f32, y: f32, vx: f32, vy: f32, r: f32, dmg: f32, kb: f32, lu: f32, st: f32, life: f32, bounces: u8, style: u32) -> usize {
+        let s = self.z_shot(i, x, y, vx, vy, r, dmg, kb, lu, st, life, 11, style);
+        let pr = &mut self.projectiles[s];
+        pr.gravity = -1250.0;
+        pr.bounce_left = bounces;
+        pr.hits_left = 1;
+        pr.hit_cd_max = 0.2;
+        s
     }
 
     /// 四技（L+U，variant=3）本体冲撞判定：与发射的远端弹道各司其职，命中后标记本段动作不再重复碰撞。
@@ -3225,467 +3360,601 @@ impl Game {
         let s0 = base + main_tag;
         let s1 = base + sub_tag;
         let target_x = self.players[1 - i].x;
+        let mx = p.x + dir * 46.0;
+        let mid_y = py + 58.0;
         self.events |= EV_PROJ_0 << i;
         self.events |= EV_ULT_0 << i;
 
+        // ==================== uvar == 1：W+I 超杀（半气，各角色专属中规模招牌技） ====================
         if uvar == 1 {
             match typ {
                 0 => {
-                    // INTJ 几何裁决阵：前方棱镜晶簇拔地而起（2 段），加两道破防棱镜束。
-                    self.ex_zone(i, p.x + dir * 165.0, 96.0, 6.2, 300.0, 240.0, 0.36, 0.36, 0.65, 2, s0);
-                    for oy in [52.0, 88.0] {
-                        self.ex_breaker(i, p.x + dir * 58.0, py + oy, dir * 1180.0, 14.0, 4.5, 280.0, 140.0, 0.3, 1.4, 1, s0);
+                    // INTJ 执棋者·斜线将军：三枚棱镜主教晶锥斜向穿插（斜上的斜下封角度）。
+                    for (oy, vy) in [(34.0, 95.0), (60.0, 0.0), (86.0, -95.0)] {
+                        self.ex_pierce(i, mx, py + oy, dir * 1150.0, vy, 14.0, 3.4, 240.0, 110.0, 0.28, 1.25, 1, s0);
                     }
+                    self.ex_fx(i, mx, mid_y, 44.0, 0.26, s0);
                 }
                 1 => {
-                    // INTP 剧烈中和：高压试剂浪（穿透 2）+ 前方沸腾试剂池法阵（3 段）。
-                    self.ex_pierce(i, p.x + dir * 56.0, py + 48.0, dir * 860.0, 0.0, 24.0, 6.5, 280.0, 150.0, 0.32, 1.4, 2, s0);
-                    self.ex_zone(i, target_x, 88.0, 4.2, 180.0, 160.0, 0.3, 0.42, 0.95, 3, s0);
+                    // INTP 药水姐·三瓶连爆：三只大烧瓶分别砸向近、中、远落点，各自起爆。
+                    for k in 0..3 {
+                        let ox = (k as f32 - 1.0) * 68.0;
+                        self.ex_lob_at(i, target_x + ox, 640.0, 18.0, 4.1, 260.0, 170.0, 0.30, 76.0, 1.9, s0);
+                    }
+                    self.ex_fx(i, mx, mid_y, 46.0, 0.24, s0);
                 }
                 2 => {
-                    // ENTJ 军令如山：高抛巨型军令旗砸阵 + 战旗冲击法阵 2 座。
-                    self.ex_lob_at(i, target_x, 640.0, 26.0, 7.8, 340.0, 220.0, 0.36, 115.0, 1.8, s0);
-                    self.ex_zone(i, target_x + dir * 40.0, 84.0, 4.0, 200.0, 160.0, 0.32, 0.44, 0.75, 2, s0);
+                    // ENTJ 执鞭者·铁骑冲锋：两道铁骑令旗先行、本体霸体突进冲撞收尾。
+                    for oy in [52.0, 78.0] {
+                        self.ex_pierce(i, mx, py + oy, dir * 900.0, 0.0, 20.0, 3.2, 260.0, 140.0, 0.30, 1.4, 1, s1);
+                    }
+                    self.ex_dash_strike(i, 430.0, 92.0, 12.5, 440.0, 220.0, 0.46, true, s0);
                 }
                 3 => {
-                    // ENTP 灵魂拷问：三枚大引号回旋镖扇面飞旋 + 近中距扩音破防音浪。
-                    for (oy, vx, ta) in [(78.0, 720.0, 0.55), (58.0, 780.0, 0.48), (38.0, 680.0, 0.62)] {
-                        self.ex_boomerang(i, p.x + dir * 50.0, py + oy, dir * vx, 19.0, 3.8, 220.0, 120.0, 0.3, 1.5, ta, 2, s0);
+                    // ENTP 杠精/辩论家·三连反问：三枚大引号回旋镖上下错落飞旋，去回两段。
+                    for q in 0..3 {
+                        let y0 = py + 42.0 + q as f32 * 18.0;
+                        self.ex_boomerang(i, mx, y0, dir * (780.0 - q as f32 * 60.0), 15.0, 3.5, 220.0, 120.0, 0.28, 1.4, 0.52, 1, s0);
                     }
-                    self.skill_strike(i, 175.0, 30.0, 78.0, 4.5, 260.0, 120.0, 0.3, true);
-                    self.ex_fx(i, p.x + dir * 110.0, py + 58.0, 66.0, 0.3, s0);
                 }
                 4 => {
-                    // INFJ 明灯普照：环形圣光震开近身 + 四盏天灯抛物洒落。
-                    self.buff_self(i, 0.0, 0.8, 0.3, 0.0);
-                    self.skill_radial(i, 170.0, 7.0, 320.0, 260.0, 0.34, false);
-                    self.ex_fx(i, p.x, py + 50.0, 120.0, 0.38, s0);
-                    for (ox, vy) in [(-96.0, 520.0), (-30.0, 580.0), (36.0, 550.0), (102.0, 610.0)] {
-                        self.ex_lob_at(i, target_x + dir * ox, vy, 15.0, 3.6, 160.0, 150.0, 0.3, 68.0, 1.8, s0);
+                    // INFJ 提灯人·暖光反照：近身净化环爆 + 两盏提灯慢速暖光球。
+                    self.ex_ring_pulse(i, 235.0, 7.4, 300.0, 150.0, 0.34, s0);
+                    for oy in [46.0, 76.0] {
+                        self.ex_wave(i, mx, py + oy, dir * 430.0, 22.0, 2.5, 160.0, 90.0, 0.26, 1.5, 18.0, 6.0, 0.0, 1, s0);
                     }
                 }
                 5 => {
-                    // INFP 蝴蝶风暴：六只振翅灵蝶三色交错游飞（扇翅由 age 驱动），自身小护盾。
-                    self.buff_self(i, 4.0, 0.7, 0.0, 0.0);
-                    for k in 0..6 {
-                        let oy = 36.0 + (k % 3) as f32 * 24.0;
-                        let ph = k as f32 * 1.05;
-                        self.ex_wave(i, p.x + dir * (48.0 + k as f32 * 8.0), py + oy, dir * (540.0 + (k % 2) as f32 * 140.0), 14.0, 3.4, 150.0, 120.0, 0.28, 1.8, 28.0, 7.5, ph, 1, s0);
+                    // INFP 小蝴蝶·蝶群环绕：三只灵蝶正弦飞舞 + 四只灵蝶绕身护场。
+                    for q in 0..3 {
+                        let ph = q as f32 * 1.15;
+                        self.ex_wave(i, mx, py + 58.0, dir * (620.0 - q as f32 * 40.0), 15.0, 3.5, 150.0, 80.0, 0.26, 1.45, 22.0, 8.0, ph, 1, s0);
+                    }
+                    for q in 0..4 {
+                        self.ex_orbit(i, 118.0, 15.0, 2.6, 120.0, 80.0, 0.25, 1.55, 5.2, q as f32 * 1.57, q as f32 * 0.12, s0);
                     }
                 }
                 6 => {
-                    // ENFJ 共鸣圣裁：前方十字圣光法阵 + 三枚圣辉十字星 + 自疗护盾。
-                    self.buff_self(i, 8.0, 0.9, 0.3, 0.0);
-                    self.ex_zone(i, p.x + dir * 170.0, 92.0, 5.8, 260.0, 220.0, 0.34, 0.32, 0.65, 2, s0);
-                    for vy in [-110.0, 0.0, 110.0] {
-                        self.ex_pierce(i, p.x + dir * 52.0, py + 66.0, dir * 840.0, vy, 14.0, 3.6, 180.0, 100.0, 0.3, 1.3, 1, s0);
+                    // ENFJ 引路人·圣旗三军：三面梯队光旗错落穿透推进。
+                    for q in 0..3 {
+                        self.ex_pierce(i, mx + dir * (q as f32 * 26.0), py + 46.0 + q as f32 * 16.0, dir * 900.0, 0.0, 16.0, 3.5, 230.0, 120.0, 0.30, 1.35, 1, s0);
                     }
+                    self.ex_fx(i, mx, mid_y, 48.0, 0.26, s0);
                 }
                 7 => {
-                    // ENFP 缤纷气球潮：七只彩色气球正浮力上飘寻敌（behavior 2 正 gravity 上升，碰人范围爆炸）。
-                    let cols_k = [0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0];
-                    for (k, ck) in cols_k.iter().enumerate() {
-                        let vx = dir * (240.0 + (k % 3) as f32 * 120.0) * (1.0 + ck * 0.05);
-                        let vy0 = -40.0 + (k % 2) as f32 * 80.0;
-                        self.ex_lob(i, p.x + dir * (30.0 + k as f32 * 4.0), py + 60.0 + ck * 6.0, vx * 1.25, vy0, 320.0, 17.0, 1.7, 120.0, 140.0, 0.28, 50.0, 1.5, s0);
+                    // ENFP 快乐小狗·彩纸大炮：一颗大彩纸炮弹领跑，四枚彩星扇形爆散跟随。
+                    self.ex_shot(i, mx, py + 60.0, dir * 720.0, 0.0, 26.0, 4.4, 280.0, 150.0, 0.30, 1.45, s0);
+                    for q in 0..4 {
+                        let frac = q as f32 - 1.5;
+                        let ang = frac * 0.11;
+                        self.ex_shot(i, mx, py + 60.0, ang.cos() * 940.0 * dir, ang.sin() * 940.0, 12.0, 2.0, 130.0, 60.0, 0.24, 1.1, s0);
                     }
                 }
                 8 => {
-                    // ISTJ 逐项销号：一排五枚钢印方章依次纵队飞出（时间差连打）+ 短霸体。
-                    self.buff_self(i, 0.0, 0.0, 0.4, 0.0);
-                    for k in 0..5 {
-                        self.ex_shot(i, p.x + dir * (54.0 - k as f32 * 22.0), py + 60.0, dir * 1120.0, 0.0, 16.0, 3.8, 150.0, 80.0, 0.28, 1.2, s0);
+                    // ISTJ 尺子哥·三道钢尺光闸：三把水平钢尺光束自下而上同步平推。
+                    for oy in [36.0, 58.0, 80.0] {
+                        self.ex_beam(i, mx, py + oy, dir * 1550.0, 12.0, 4.1, 260.0, 120.0, 0.28, 0.65, s0);
                     }
                 }
                 9 => {
-                    // ISFJ 温茶疗盾：近中距三道热茶暖浪 + 近身震开 + 治疗补盾（防守反击型超杀）。
-                    self.buff_self(i, 12.0, 1.4, 0.4, 0.0);
-                    self.skill_radial(i, 160.0, 5.5, 360.0, 200.0, 0.34, false);
-                    for k in 0..3 {
-                        self.ex_wave(i, p.x + dir * (50.0 + k as f32 * 16.0), py + 48.0 + k as f32 * 18.0, dir * (640.0 + k as f32 * 60.0), 22.0, 3.8, 200.0, 120.0, 0.3, 1.4, 16.0, 6.0, k as f32 * 1.6, 1, s0);
+                    // ISFJ 守护者·反震守护环：近身反震环爆 + 两枚暖光守护弹。
+                    self.ex_ring_pulse(i, 240.0, 6.6, 320.0, 160.0, 0.34, s0);
+                    for oy in [46.0, 74.0] {
+                        self.ex_shot(i, mx, py + oy, dir * 780.0, 0.0, 16.0, 2.4, 180.0, 100.0, 0.26, 1.3, s0);
                     }
                 }
                 10 => {
-                    // ESTJ 一票否决：一记巨型像素铁拳直线破防轰出（速度 1250），近身震退。
-                    self.buff_self(i, 0.0, 0.0, 0.3, 0.0);
-                    self.skill_strike(i, 120.0, 25.0, 76.0, 4.0, 320.0, 160.0, 0.3, false);
-                    self.ex_breaker(i, p.x + dir * 76.0, py + 60.0, dir * 1250.0, 32.0, 10.5, 480.0, 220.0, 0.38, 1.3, 2, s0);
+                    // ESTJ 包工头·连坐问责：两道红头令箭开道 + 铁腕霸体突进冲撞。
+                    for oy in [50.0, 74.0] {
+                        self.ex_shot(i, mx, py + oy, dir * 920.0, 0.0, 14.0, 2.7, 220.0, 110.0, 0.28, 1.35, s1);
+                    }
+                    self.ex_dash_strike(i, 380.0, 88.0, 11.5, 400.0, 180.0, 0.44, true, s0);
                 }
                 11 => {
-                    // ESFJ 盛大欢迎礼：高抛三枚大礼盒与三枚平直快礼盒交错轰炸 + 自疗。
-                    self.buff_self(i, 6.0, 0.7, 0.0, 0.0);
-                    for (k, ox) in [-65.0, 0.0, 65.0].iter().enumerate() {
-                        self.ex_lob_at(i, target_x + dir * *ox, 560.0 + k as f32 * 45.0, 18.0, 4.4, 200.0, 170.0, 0.32, 84.0, 1.8, s0);
-                        self.ex_shot(i, p.x + dir * 54.0, py + 42.0 + k as f32 * 20.0, dir * (760.0 + k as f32 * 60.0), 0.0, 14.0, 3.0, 180.0, 90.0, 0.28, 1.3, s0);
+                    // ESFJ 主人/东道主·银盘飞旋：两只银盘回旋镖 + 一只高抛大蛋糕砸落。
+                    for oy in [48.0, 74.0] {
+                        self.ex_boomerang(i, mx, py + oy, dir * 820.0, 18.0, 3.6, 220.0, 110.0, 0.28, 1.4, 0.55, 1, s0);
                     }
+                    self.ex_lob_at(i, target_x, 580.0, 16.0, 3.8, 240.0, 150.0, 0.30, 66.0, 1.8, s0);
                 }
                 12 => {
-                    // ISTP 六角风暴：三枚大号六角螺母环刃扇面回旋。
-                    self.buff_self(i, 0.0, 0.0, 0.4, 0.0);
-                    for (oy, vx, ta) in [(84.0, 740.0, 0.52), (58.0, 820.0, 0.46), (32.0, 700.0, 0.58)] {
-                        self.ex_boomerang(i, p.x + dir * 52.0, py + oy, dir * vx, 22.0, 5.2, 260.0, 140.0, 0.3, 1.5, ta, 2, s0);
+                    // ISTP 电钻哥·拆解套组：高速钻头贯穿光束 + 两把回旋扳手。
+                    self.ex_beam(i, mx, py + 58.0, dir * 2050.0, 14.0, 5.4, 260.0, 120.0, 0.28, 0.55, s0);
+                    for oy in [42.0, 74.0] {
+                        self.ex_boomerang(i, mx, py + oy, dir * 780.0, 16.0, 3.0, 200.0, 100.0, 0.26, 1.35, 0.5, 1, s0);
                     }
                 }
                 13 => {
-                    // ISFP 向日葵绽放：巨型向日葵花盘飞轮慢速往返 + 自疗护盾。
-                    self.buff_self(i, 6.0, 0.8, 0.0, 0.0);
-                    self.ex_boomerang(i, p.x + dir * 56.0, py + 62.0, dir * 560.0, 34.0, 7.0, 280.0, 200.0, 0.34, 1.9, 0.78, 3, s0);
+                    // ISFP 艺术家·三原色涂鸦：红黄蓝三团大颜料扇形泼出。
+                    for q in 0..3 {
+                        let ang = (q as f32 - 1.0) * 0.15;
+                        self.ex_shot(i, mx, py + 58.0, ang.cos() * 880.0 * dir, ang.sin() * 880.0, 20.0, 3.5, 220.0, 110.0, 0.28, 1.35, s0);
+                    }
+                    self.ex_fx(i, mx, mid_y, 44.0, 0.24, s0);
                 }
                 14 => {
-                    // ESTP U池腾跃：自身跃起 + 短无敌，环形甩出 8 枚滑板轮特技弹（被包围时的反击神技）。
-                    self.buff_self(i, 0.0, 0.0, 0.0, 0.28);
-                    self.players[i].vy = 540.0;
-                    self.players[i].vx = dir * 320.0;
-                    self.players[i].y = py.max(2.0);
-                    for k in 0..8 {
-                        let ang = k as f32 * core::f32::consts::PI * 0.25;
-                        self.ex_shot(i, p.x + dir * 20.0, py + 64.0, ang.cos() * 660.0, ang.sin() * 660.0, 14.0, 4.2, 200.0, 140.0, 0.3, 1.1, s0);
+                    // ESTP 街头王·滑板突进：两罐汽水炸开 + 本体踩板高速铲撞。
+                    for ox in [-56.0, 56.0] {
+                        self.ex_lob_at(i, target_x + ox, 570.0, 14.0, 3.0, 220.0, 140.0, 0.28, 58.0, 1.7, s1);
                     }
-                    self.ex_breaker(i, p.x + dir * 50.0, py + 48.0, dir * 980.0, 18.0, 6.5, 320.0, 180.0, 0.32, 1.4, 1, s1);
+                    self.ex_dash_strike(i, 360.0, 86.0, 10.6, 390.0, 180.0, 0.44, true, s0);
                 }
                 15 => {
-                    // ESFP 高音咏叹调：三道向外扩张的金色声波圆环向前推进 + 自疗。
-                    self.buff_self(i, 8.0, 0.0, 0.2, 0.0);
-                    for k in 0..3 {
-                        self.ex_pierce(i, p.x + dir * (52.0 + k as f32 * 20.0), py + 62.0, dir * (680.0 + k as f32 * 70.0), 0.0, 28.0 + k as f32 * 4.0, 4.8, 280.0, 180.0, 0.32, 1.5, 2, s0);
+                    // ESFP 气氛组·高音三叠浪：三道金色声波环由慢到快接踵推进。
+                    for (k, vx) in [700.0f32, 840.0, 980.0].iter().enumerate() {
+                        self.ex_wave(i, mx + dir * (k as f32 * 14.0), py + 58.0, dir * *vx, 26.0, 4.2, 240.0, 140.0, 0.30, 1.35, 16.0, 4.0, k as f32 * 1.2, 1, s0);
                     }
                 }
                 16 => {
-                    // 白羊座 火星陨角：巨型羊角熔岩陨石高抛砸落 + 两支火焰矛叉。
-                    self.ex_lob_at(i, target_x, 640.0, 30.0, 8.2, 400.0, 240.0, 0.38, 122.0, 1.9, s0);
-                    for oy in [44.0, 76.0] {
-                        self.ex_breaker(i, p.x + dir * 54.0, py + oy, dir * 1100.0, 14.0, 2.8, 240.0, 100.0, 0.28, 1.3, 1, s1);
+                    // 白羊座·熔岩冲角：三股星火开路 + 霸体炎角冲撞。
+                    for q in 0..3 {
+                        let ang = (q as f32 - 1.0) * 0.15;
+                        self.ex_shot(i, mx, py + 58.0, ang.cos() * 900.0 * dir, ang.sin() * 900.0, 14.0, 2.5, 200.0, 110.0, 0.26, 1.25, s1);
                     }
+                    self.ex_dash_strike(i, 420.0, 92.0, 12.0, 420.0, 230.0, 0.46, true, s0);
                 }
                 17 => {
-                    // 金牛座 黄金开垦：五座金脉岩刺从近到远依次刺出（阶梯推进，全部破防浮空）。
-                    for k in 0..5 {
-                        self.ex_zone(i, p.x + dir * (80.0 + k as f32 * 80.0), 58.0, 5.6, 200.0, 300.0, 0.34, 0.20 + k as f32 * 0.07, 0.28, 1, s0);
+                    // 金牛座·厚土重踏：近身震地环爆 + 两枚飞石。
+                    self.ex_ring_pulse(i, 245.0, 8.4, 420.0, 240.0, 0.42, s0);
+                    for oy in [42.0, 76.0] {
+                        self.ex_shot(i, mx, py + oy, dir * 780.0, 0.0, 18.0, 3.0, 240.0, 130.0, 0.30, 1.4, s0);
                     }
-                    self.buff_self(i, 0.0, 0.0, 0.5, 0.0);
                 }
                 18 => {
-                    // 双子座 双面戏法：一金一青两枚双生星弹正弦反相缠绕飞行（DNA 星轨），各穿透 2 次。
-                    self.ex_wave(i, p.x + dir * 54.0, py + 62.0, dir * 760.0, 18.0, 6.5, 260.0, 150.0, 0.3, 1.7, 34.0, 10.5, 0.0, 2, s0);
-                    self.ex_wave(i, p.x + dir * 54.0, py + 62.0, dir * 760.0, 18.0, 6.5, 260.0, 150.0, 0.3, 1.7, 34.0, 10.5, core::f32::consts::PI, 2, s1);
+                    // 双子座·双星十字：两颗反相缠绕的双子星领飞 + 两枚星芒散射。
+                    self.ex_wave(i, mx, py + 60.0, dir * 780.0, 16.0, 3.5, 220.0, 120.0, 0.28, 1.5, 34.0, 10.5, 0.0, 1, s0);
+                    self.ex_wave(i, mx, py + 60.0, dir * 780.0, 16.0, 3.5, 220.0, 120.0, 0.28, 1.5, 34.0, 10.5, core::f32::consts::PI, 1, s0);
+                    for ang in [-0.11f32, 0.11] {
+                        self.ex_shot(i, mx, py + 60.0, ang.cos() * 980.0 * dir, ang.sin() * 980.0, 13.0, 2.4, 160.0, 80.0, 0.24, 1.15, s1);
+                    }
                 }
                 19 => {
-                    // 巨蟹座 月潮回响：银蓝弯月抱珠慢速宽幅穿透（3 次）+ 蟹壳护盾回血。
-                    self.buff_self(i, 10.0, 1.5, 0.6, 0.0);
-                    self.ex_pierce(i, p.x + dir * 58.0, py + 64.0, dir * 460.0, 0.0, 38.0, 6.0, 320.0, 200.0, 0.34, 2.2, 3, s0);
+                    // 巨蟹座·巨螯钳击：巨螯霸体夹冲 + 慢速高压潮泡。
+                    self.ex_dash_strike(i, 300.0, 98.0, 10.2, 380.0, 190.0, 0.44, true, s0);
+                    self.ex_wave(i, mx, py + 58.0, dir * 520.0, 34.0, 4.2, 240.0, 130.0, 0.30, 1.9, 14.0, 5.0, 0.0, 1, s0);
                 }
                 20 => {
-                    // 狮子座 王者日轮：12 芒燃烧太阳圆盘飞轮慢速大回旋（穿透 3 段）。
-                    self.buff_self(i, 0.0, 0.0, 0.3, 0.0);
-                    self.ex_boomerang(i, p.x + dir * 56.0, py + 64.0, dir * 620.0, 36.0, 5.5, 280.0, 220.0, 0.34, 2.0, 0.82, 3, s0);
+                    // 狮子座·狮吼王威：近身狮吼环爆 + 三爪扇形炎刃。
+                    self.ex_ring_pulse(i, 238.0, 7.6, 380.0, 200.0, 0.40, s0);
+                    for q in 0..3 {
+                        let ang = (q as f32 - 1.0) * 0.14;
+                        self.ex_shot(i, mx, py + 58.0, ang.cos() * 930.0 * dir, ang.sin() * 930.0, 15.0, 2.4, 180.0, 90.0, 0.26, 1.25, s1);
+                    }
                 }
                 21 => {
-                    // 处女座 圣洁洗礼：圣辉净化回血厚盾 + 前方黄金丰饶角法阵（3 段涌流）+ 七片金边圣羽。
-                    self.buff_self(i, 14.0, 1.4, 1.0, 0.0);
-                    self.ex_zone(i, target_x, 96.0, 4.5, 220.0, 200.0, 0.34, 0.36, 0.95, 3, s0);
-                    for vy in [-200.0, -130.0, -60.0, 0.0, 60.0, 130.0, 200.0] {
-                        self.ex_shot(i, p.x + dir * 44.0, py + 70.0, dir * 860.0, vy, 11.0, 2.8, 150.0, 70.0, 0.26, 1.3, s1);
+                    // 处女座·金穗圣镰：两把金穗镰回旋 + 两枚麦芒飞针。
+                    for oy in [46.0, 74.0] {
+                        self.ex_boomerang(i, mx, py + oy, dir * 840.0, 17.0, 3.4, 220.0, 110.0, 0.28, 1.4, 0.5, 1, s0);
+                    }
+                    for oy in [54.0, 68.0] {
+                        self.ex_shot(i, mx, py + oy, dir * 1020.0, 0.0, 12.0, 2.2, 160.0, 80.0, 0.24, 1.15, s0);
                     }
                 }
                 22 => {
-                    // 天秤座 等价交换：大天平回旋镖（横梁双盘随飞行倾斜摆动）+ 自身回复护盾。
-                    self.buff_self(i, 6.0, 0.8, 0.3, 0.0);
-                    self.ex_boomerang(i, p.x + dir * 60.0, py + 64.0, dir * 720.0, 30.0, 6.5, 280.0, 160.0, 0.32, 1.6, 0.58, 2, s0);
+                    // 天秤座·双盘对冲：上下两柄圣剑光束平推 + 一枚天平盘回旋。
+                    for oy in [40.0, 80.0] {
+                        self.ex_beam(i, mx, py + oy, dir * 1550.0, 13.0, 4.4, 240.0, 110.0, 0.28, 0.65, s0);
+                    }
+                    self.ex_boomerang(i, mx, py + 60.0, dir * 780.0, 16.0, 3.0, 200.0, 100.0, 0.26, 1.35, 0.5, 1, s0);
                 }
                 23 => {
-                    // 天蝎座 剧毒蚀骨针雨：扇面 14 枚碧毒蝎针齐射 + 脚下护位毒雾法阵。
-                    for k in 0..14 {
-                        let vy = (k as f32 - 6.5) * 52.0;
-                        self.ex_shot(i, p.x + dir * 48.0, py + 62.0, dir * (1060.0 - (k % 2) as f32 * 90.0), vy, 9.0, 2.0, 120.0, 40.0, 0.24, 1.2, s0);
+                    // 天蝎座·蝎尾三连蛰：三根毒针开路 + 霸体蝎尾突刺。
+                    for q in 0..3 {
+                        let ang = (q as f32 - 1.0) * 0.10;
+                        self.ex_shot(i, mx, py + 58.0, ang.cos() * 1060.0 * dir, ang.sin() * 1060.0, 11.0, 2.3, 180.0, 90.0, 0.26, 1.15, s1);
                     }
-                    self.ex_zone(i, p.x + dir * 40.0, 86.0, 4.0, 180.0, 100.0, 0.3, 0.15, 1.0, 2, s1);
+                    self.ex_dash_strike(i, 390.0, 86.0, 11.5, 380.0, 190.0, 0.44, true, s0);
                 }
                 24 => {
-                    // 射手座 破晓黄金弓：贯穿战场的超巨型黄金落日神箭（破防穿透 3 次，极速 1500）。
-                    self.buff_self(i, 0.0, 0.0, 0.3, 0.12);
-                    self.ex_breaker(i, p.x + dir * 84.0, py + 64.0, dir * 1500.0, 26.0, 13.5, 520.0, 240.0, 0.38, 1.3, 3, s0);
+                    // 射手座·破晓连珠：三支超高速箭矢光束阶梯平射。
+                    for oy in [44.0, 62.0, 80.0] {
+                        self.ex_beam(i, mx, py + oy, dir * 1900.0, 10.0, 4.4, 220.0, 100.0, 0.26, 0.6, s0);
+                    }
                 }
                 25 => {
-                    // 摩羯座 深海漩涡戟：大三叉戟回旋穿刺（3 段）+ 海潮护盾回血。
-                    self.buff_self(i, 10.0, 1.4, 0.4, 0.0);
-                    self.ex_wave(i, p.x + dir * 56.0, py + 62.0, dir * 680.0, 32.0, 6.2, 260.0, 150.0, 0.32, 1.7, 24.0, 5.0, 0.0, 2, s0);
-                    self.ex_zone(i, target_x, 88.0, 4.6, 200.0, 160.0, 0.32, 0.36, 0.65, 2, s1);
+                    // 摩羯座·海皇戟光：三叉戟光束平推 + 本体踏浪冲撞。
+                    self.ex_beam(i, mx, py + 58.0, dir * 1400.0, 16.0, 5.0, 260.0, 130.0, 0.30, 0.7, s0);
+                    self.ex_dash_strike(i, 330.0, 90.0, 9.2, 360.0, 190.0, 0.44, true, s0);
                 }
                 26 => {
-                    // 水瓶座 极星冰晶瓶：冰晶星瓶慢速漂移（穿透 3），外围 4 颗小冰星伴生环绕。
-                    self.ex_pierce(i, p.x + dir * 56.0, py + 64.0, dir * 440.0, 0.0, 26.0, 5.0, 240.0, 180.0, 0.32, 2.2, 3, s0);
-                    for k in 0..4 {
-                        self.ex_wave(i, p.x + dir * 56.0, py + 64.0, dir * 440.0, 10.0, 2.8, 140.0, 80.0, 0.26, 2.1, 36.0, 4.5, k as f32 * 1.57, 1, s1);
+                    // 水瓶座·银河双旋：两颗反相螺旋水球 + 两滴高速水珠。
+                    for ph in [0.0f32, core::f32::consts::PI] {
+                        self.ex_wave(i, mx, py + 58.0, dir * 640.0, 24.0, 4.0, 240.0, 130.0, 0.30, 1.8, 26.0, 6.0, ph, 1, s0);
+                    }
+                    for ang in [-0.12f32, 0.12] {
+                        self.ex_shot(i, mx, py + 58.0, ang.cos() * 1000.0 * dir, ang.sin() * 1000.0, 12.0, 2.4, 160.0, 80.0, 0.24, 1.1, s0);
                     }
                 }
                 _ => {
-                    // 双鱼座 月光泡影：七颗梦幻彩泡正弦漂浮飘向对手，触碰或超时即范围爆破。
-                    self.buff_self(i, 6.0, 0.6, 0.0, 0.0);
-                    for k in 0..7 {
-                        let oy = 32.0 + (k % 3) as f32 * 26.0;
-                        let s = self.ex_wave(i, p.x + dir * (46.0 + k as f32 * 10.0), py + oy, dir * (330.0 + (k % 3) as f32 * 55.0), 15.0 + (k % 3) as f32 * 4.0, 3.1, 170.0, 150.0, 0.3, 2.1, 24.0, 3.4 + k as f32 * 0.3, k as f32 * 0.9, 1, s0);
-                        self.projectiles[s].explode_radius = 64.0;
+                    // 双鱼座·灵鱼梦泡：两条反相游鱼 + 两颗慢飘幻泡。
+                    for ph in [0.0f32, core::f32::consts::PI] {
+                        self.ex_wave(i, mx, py + 58.0, dir * 640.0, 20.0, 3.8, 220.0, 120.0, 0.28, 1.7, 30.0, 7.5, ph, 1, s0);
+                    }
+                    for ang in [-0.10f32, 0.10] {
+                        self.ex_shot(i, mx, py + 58.0, ang.cos() * 560.0 * dir, ang.sin() * 560.0, 15.0, 2.3, 160.0, 90.0, 0.26, 1.6, s1);
                     }
                 }
             }
             return;
         }
 
-        // ==================== uvar == 2：S+I 极意奥义（满气终结级演出） ====================
+        // ==================== uvar == 2：S+I 极意奥义（满气终结级演出，逐角色三段式母题） ====================
         self.buff_self(i, 0.0, 0.0, 0.5, 0.48);
         match typ {
             0 => {
-                // INTJ 神谕蓝图·终焉矩阵：五座棱镜矩阵巨柱交错压阵 + 五根巨型破防棱镜长城横扫。
-                for k in 0..5 {
-                    self.ex_zone(i, p.x + dir * (120.0 + k as f32 * 135.0), 78.0, 5.6, 260.0, 220.0, 0.34, 0.38 + k as f32 * 0.05, 0.65, 1, s0);
+                // INTJ 神谕棋盘·几何终局：四道主教斜线光束矩阵平推 + 三枚黑曜棋子回旋 + 本体斜线将军突进。
+                for oy in [34.0, 56.0, 78.0, 100.0] {
+                    self.ex_beam(i, mx, py + oy, dir * 1280.0, 14.0, 5.0, 280.0, 130.0, 0.30, 0.75, s1);
                 }
-                for (oy, vx) in [(36.0, 880.0), (66.0, 980.0), (98.0, 880.0), (82.0, 1050.0), (52.0, 940.0)] {
-                    self.ex_breaker(i, p.x + dir * 62.0, py + oy, dir * vx, 20.0, 4.2, 300.0, 140.0, 0.32, 1.6, 2, s1);
+                for q in 0..3 {
+                    self.ex_boomerang(i, mx, py + 46.0 + q as f32 * 18.0, dir * (860.0 - q as f32 * 50.0), 18.0, 3.8, 230.0, 120.0, 0.28, 1.45, 0.55, 1, s1);
                 }
+                self.ex_dash_strike(i, 400.0, 92.0, 11.0, 460.0, 240.0, 0.48, true, s0);
+                self.ex_fx(i, mx, mid_y, 70.0, 0.34, s0);
             }
             1 => {
-                // INTP 链式反应风暴：八只巨型彩色试剂瓶倾巢抛落（双抛物层次）+ 两座链式反应大釜法阵。
-                for k in 0..8 {
-                    let ox = (k as f32 - 3.5) * 78.0;
-                    let st = if k % 2 == 0 { s0 } else { s1 };
-                    self.ex_lob_at(i, target_x + ox, 560.0 + (k % 3) as f32 * 95.0, 20.0, 4.6, 240.0, 190.0, 0.34, 96.0, 2.1, st);
+                // INTP 链式反应·三巨釜：三只巨釜沿地面炸开链式反应域 + 六只沸腾试剂瓶游走 + 三只小釜环绕。
+                for ox in [-92.0, 0.0, 92.0] {
+                    self.ex_lob_at(i, target_x + ox, 640.0, 22.0, 5.0, 280.0, 190.0, 0.34, 90.0, 2.0, s1);
                 }
-                self.ex_zone(i, target_x - dir * 90.0, 96.0, 6.5, 260.0, 200.0, 0.36, 0.62, 0.5, 1, s0);
-                self.ex_zone(i, target_x + dir * 90.0, 96.0, 6.5, 260.0, 200.0, 0.36, 0.76, 0.5, 1, s0);
+                self.ex_zone(i, target_x, 96.0, 4.4, 240.0, 150.0, 0.32, 0.50, 0.90, 3, s0);
+                for q in 0..6 {
+                    self.ex_wave(i, mx + dir * (q as f32 * 8.0), py + 36.0 + (q % 3) as f32 * 22.0, dir * (560.0 + (q % 2) as f32 * 90.0), 15.0, 3.0, 180.0, 100.0, 0.28, 1.6, 20.0, 7.0, q as f32 * 1.05, 1, s1);
+                }
+                for q in 0..3 {
+                    self.ex_orbit(i, 104.0, 16.0, 2.6, 140.0, 90.0, 0.26, 1.9, 4.6, q as f32 * 2.09, 0.15 + q as f32 * 0.06, s0);
+                }
             }
             2 => {
-                // ENTJ 万马千军·决战号令：四层铁骑军令洪流推进 + 自身霸体回血盾 + 双决战令旗法阵。
-                self.buff_self(i, 8.0, 1.2, 0.9, 0.0);
-                for k in 0..4 {
-                    self.ex_breaker(i, p.x + dir * (60.0 + k as f32 * 36.0), py + 56.0, dir * (880.0 + k as f32 * 80.0), 30.0, 6.0, 360.0, 180.0, 0.36, 1.6, 2, s0);
+                // ENTJ 万马千军·决战号令：四层铁骑枪林梯队推进 + 本体霸王突进 + 一座决战王旗法阵。
+                self.buff_self(i, 10.0, 1.2, 0.9, 0.0);
+                for (q, oy) in [40.0, 58.0, 76.0, 94.0].iter().enumerate() {
+                    self.ex_pierce(i, mx + dir * (q as f32 * 12.0), py + *oy, dir * (1040.0 + q as f32 * 40.0), 0.0, 18.0, 4.4, 260.0, 140.0, 0.30, 1.45, 1, s1);
                 }
-                self.ex_zone(i, target_x - dir * 80.0, 90.0, 6.0, 260.0, 200.0, 0.36, 0.42, 0.6, 1, s1);
-                self.ex_zone(i, target_x + dir * 90.0, 90.0, 6.0, 260.0, 200.0, 0.36, 0.62, 0.6, 1, s1);
+                self.ex_dash_strike(i, 460.0, 98.0, 13.0, 520.0, 280.0, 0.50, true, s0);
+                self.ex_zone(i, target_x, 92.0, 5.2, 260.0, 180.0, 0.34, 0.46, 0.80, 2, s0);
             }
             3 => {
-                // ENTP 终极悖论：四座言灵声波塔封锁脚下 + 左右两侧对向交错贯穿的引号巨矛交叉火力！
-                for k in 0..4 {
-                    self.ex_zone(i, target_x + dir * (k as f32 * 95.0 - 140.0), 72.0, 4.2, 220.0, 160.0, 0.32, 0.40 + k as f32 * 0.06, 0.7, 2, s0);
+                // ENTP 悖论回廊：前后双向对穿光束 + 三枚大引号回旋镖 + 四枚环绕逻辑星 + 两颗悖论快星。
+                for oy in [40.0, 60.0, 80.0] {
+                    self.ex_beam(i, target_x + dir * 720.0, py + oy, -dir * 1200.0, 14.0, 4.6, 260.0, 130.0, 0.30, 0.8, s1);
                 }
-                for k in 0..4 {
-                    let oy = 36.0 + k as f32 * 24.0;
-                    // 从对手身后方向射回的一组弹幕，与自身正射弹幕对穿，形成立体交叉火线。
-                    self.ex_pierce(i, target_x + dir * 680.0, py + oy + 10.0, -dir * (960.0 + k as f32 * 70.0), 0.0, 16.0, 4.0, 240.0, 120.0, 0.3, 1.6, 2, s1);
-                    self.ex_pierce(i, p.x + dir * 50.0, py + oy + 4.0, dir * (980.0 + k as f32 * 60.0), 0.0, 15.0, 4.0, 240.0, 120.0, 0.3, 1.6, 2, s0);
+                for q in 0..3 {
+                    self.ex_boomerang(i, mx, py + 46.0 + q as f32 * 16.0, dir * 900.0, 18.0, 4.0, 230.0, 120.0, 0.28, 1.45, 0.6, 1, s1);
                 }
+                for ang in [-0.15f32, 0.15] {
+                    self.ex_shot(i, mx, py + 58.0, ang.cos() * 1200.0 * dir, ang.sin() * 1200.0, 12.0, 3.0, 190.0, 100.0, 0.26, 1.2, s0);
+                }
+                for q in 0..4 {
+                    self.ex_orbit(i, 112.0, 16.0, 3.0, 160.0, 100.0, 0.26, 2.0, 6.0, q as f32 * 1.57, 0.15, s0);
+                }
+                self.ex_fx(i, mx, mid_y, 66.0, 0.32, s0);
             }
             4 => {
-                // INFJ 万家灯火·彼岸长明：大幅治疗护体无敌 + 前方六座心灯圣坛光柱 + 一盏巨型引路圣灯缓漂净化。
-                self.buff_self(i, 18.0, 2.2, 1.2, 0.6);
-                for k in 0..6 {
-                    self.ex_zone(i, target_x + dir * (k as f32 * 96.0 - 220.0), 74.0, 5.2, 220.0, 200.0, 0.32, 0.38 + (k % 3) as f32 * 0.08, 0.65, 1, s0);
+                // INFJ 万家灯火·彼岸长明：近身心灯环爆 + 六盏长明提灯游飞 + 三盏护体灯 + 一座心灯圣坛。
+                self.buff_self(i, 18.0, 2.0, 1.0, 0.5);
+                self.ex_ring_pulse(i, 250.0, 7.6, 320.0, 180.0, 0.38, s0);
+                for q in 0..6 {
+                    self.ex_wave(i, mx, py + 48.0 + (q % 3) as f32 * 14.0, dir * (540.0 + (q % 2) as f32 * 50.0), 16.0, 3.4, 190.0, 100.0, 0.28, 1.9, 24.0, 5.5, q as f32 * 0.9, 1, s1);
                 }
-                self.ex_pierce(i, p.x + dir * 60.0, py + 68.0, dir * 390.0, 0.0, 38.0, 6.5, 280.0, 160.0, 0.34, 2.4, 4, s1);
+                for q in 0..3 {
+                    self.ex_orbit(i, 132.0, 18.0, 3.2, 160.0, 100.0, 0.26, 2.0, 3.6, q as f32 * 2.09, 0.2 + q as f32 * 0.06, s0);
+                }
+                self.ex_zone(i, target_x, 92.0, 4.6, 220.0, 160.0, 0.32, 0.52, 0.80, 2, s1);
             }
             5 => {
-                // INFP 永恒春日·万花圣域：五座花田圣域巨花绽放（地面）+ 十八片空中花瓣雨（立体双重封锁），自疗厚盾。
-                self.buff_self(i, 15.0, 1.6, 0.8, 0.4);
-                for k in 0..5 {
-                    self.ex_zone(i, target_x + dir * (k as f32 * 115.0 - 230.0), 88.0, 7.4, 200.0, 160.0, 0.30, 0.38 + k as f32 * 0.05, 0.75, 2, s0);
+                // INFP 春日蝶梦·万花镜：八只巨型灵蝶成群游飞 + 五片护体花瓣环绕 + 一座花田梦境域 + 自疗。
+                self.buff_self(i, 14.0, 1.4, 0.7, 0.35);
+                for q in 0..8 {
+                    self.ex_wave(i, mx, py + 44.0 + (q % 3) as f32 * 12.0, dir * (560.0 + (q % 3) as f32 * 40.0), 15.0, 3.4, 180.0, 90.0, 0.26, 1.9, 28.0, 8.5, q as f32 * 0.8, 1, s1);
                 }
-                self.ex_rain(i, target_x, 260.0, 14, 13.0, 2.8, 120.0, 80.0, 0.26, 60.0, s1, 1.3);
+                for q in 0..5 {
+                    self.ex_orbit(i, 126.0, 18.0, 3.0, 160.0, 100.0, 0.26, 2.0, 4.2, q as f32 * 1.26, q as f32 * 0.08, s0);
+                }
+                self.ex_zone(i, target_x, 100.0, 4.8, 220.0, 160.0, 0.32, 0.48, 0.85, 2, s0);
             }
             6 => {
-                // ENFJ 理想国降临·万众一心：七道圣光审判柱连降 + 巨型绿金圣光洪流 + 满增益护体。
-                self.buff_self(i, 20.0, 2.0, 1.4, 0.6);
-                for k in 0..7 {
-                    self.ex_zone(i, target_x + dir * (k as f32 * 92.0 - 260.0), 70.0, 5.8, 240.0, 220.0, 0.34, 0.42 + k as f32 * 0.05, 0.6, 1, s0);
+                // ENFJ 理想国·星旗圣裁：三道圣光光束 + 本体圣旗冲撞 + 近身共鸣环爆 + 四面星旗环绕 + 满增益。
+                self.buff_self(i, 20.0, 2.0, 1.2, 0.5);
+                for oy in [38.0, 60.0, 82.0] {
+                    self.ex_beam(i, mx, py + oy, dir * 1420.0, 16.0, 5.0, 280.0, 140.0, 0.30, 0.75, s1);
                 }
-                self.ex_pierce(i, p.x + dir * 68.0, py + 60.0, dir * 900.0, 0.0, 34.0, 7.5, 360.0, 180.0, 0.36, 1.5, 3, s1);
+                self.ex_ring_pulse(i, 245.0, 6.0, 320.0, 190.0, 0.38, s0);
+                self.ex_dash_strike(i, 420.0, 100.0, 12.0, 480.0, 250.0, 0.48, true, s0);
+                for q in 0..4 {
+                    self.ex_orbit(i, 134.0, 18.0, 3.2, 170.0, 110.0, 0.26, 2.0, 3.8, q as f32 * 1.57, 0.2 + q as f32 * 0.04, s0);
+                }
             }
             7 => {
-                // ENFP 彩虹嘉年华·奇想环游：双向彩虹风车风暴 + 十四只彩条热气球雨 + 自疗无敌。
-                self.buff_self(i, 14.0, 1.5, 0.8, 0.4);
-                self.ex_boomerang(i, p.x + dir * 54.0, py + 64.0, dir * 720.0, 32.0, 6.0, 280.0, 180.0, 0.34, 2.0, 0.85, 3, s0);
-                self.ex_boomerang(i, p.x - dir * 54.0, py + 64.0, -dir * 680.0, 30.0, 5.0, 240.0, 160.0, 0.32, 1.6, 0.65, 2, s1);
-                self.ex_rain(i, target_x, 280.0, 12, 18.0, 4.2, 220.0, 170.0, 0.32, 84.0, s0, 2.7);
+                // ENFP 嘉年华巡游：两颗弹跳彩球 + 五发彩纸火箭扇射 + 四只礼盒定点空投（内侧两只覆盖目标）+ 近身彩环。
+                self.buff_self(i, 8.0, 0.8, 0.4, 0.0);
+                for (vx, vy) in [(760.0, 520.0), (820.0, 500.0)] {
+                    self.ex_bounce(i, mx, py + 56.0, dir * vx, vy, 18.0, 4.2, 240.0, 140.0, 0.30, 2.4, 3, s0);
+                }
+                for q in 0..5 {
+                    let ang = (q as f32 - 2.0) * 0.075;
+                    self.ex_shot(i, mx, py + 58.0, ang.cos() * 840.0 * dir, ang.sin() * 840.0, 14.0, 3.0, 190.0, 100.0, 0.26, 1.4, s1);
+                }
+                for ox in [-120.0, -40.0, 40.0, 120.0] {
+                    self.ex_lob_at(i, target_x + ox, 610.0, 16.0, 4.0, 240.0, 160.0, 0.30, 70.0, 1.8, s0);
+                }
             }
             8 => {
-                // ISTJ 绝对流程·全库封存：四座钢印巨玺砸阵法阵 + 上中下三道巨型标尺光闸横扫。
-                for k in 0..4 {
-                    self.ex_zone(i, target_x + dir * (k as f32 * 110.0 - 160.0), 84.0, 6.8, 280.0, 220.0, 0.36, 0.40 + k as f32 * 0.06, 0.55, 1, s0);
+                // ISTJ 总清算·三道钢尺光闸：三把巨型钢尺光束 + 三把回旋钢尺 + 一座钢印法阵 + 近身校尺环爆。
+                self.ex_ring_pulse(i, 236.0, 5.2, 300.0, 160.0, 0.36, s0);
+                for oy in [36.0, 58.0, 80.0] {
+                    self.ex_beam(i, mx, py + oy, dir * 2100.0, 18.0, 5.4, 300.0, 140.0, 0.32, 0.65, s0);
                 }
-                for oy in [34.0, 62.0, 90.0] {
-                    self.ex_breaker(i, p.x + dir * 64.0, py + oy, dir * 980.0, 14.0, 4.8, 300.0, 120.0, 0.32, 1.6, 2, s1);
+                for q in 0..3 {
+                    self.ex_boomerang(i, mx, py + 48.0 + q as f32 * 16.0, dir * 900.0, 18.0, 3.8, 230.0, 120.0, 0.28, 1.4, 0.55, 1, s1);
                 }
+                self.ex_zone(i, target_x, 90.0, 5.4, 260.0, 170.0, 0.32, 0.42, 0.78, 2, s1);
             }
             9 => {
-                // ISFJ 仁心壁垒·生命涌泉：巨额回血 + 超长护盾霸体 + 四座守护十字光塔 + 十二瓶药剂轰炸。
-                self.buff_self(i, 28.0, 2.6, 2.0, 1.0);
-                for k in 0..4 {
-                    self.ex_zone(i, target_x + dir * (k as f32 * 120.0 - 180.0), 88.0, 6.2, 260.0, 220.0, 0.34, 0.42 + k as f32 * 0.06, 0.65, 2, s0);
+                // ISFJ 生命涌泉：近身圣泉环爆 + 五滴甘泉游飞 + 一座圣泉涌流域 + 四盏护体暖灯 + 强效回复护盾。
+                self.buff_self(i, 22.0, 2.4, 1.1, 0.55);
+                self.ex_ring_pulse(i, 250.0, 8.0, 320.0, 180.0, 0.38, s0);
+                for q in 0..5 {
+                    self.ex_wave(i, mx, py + 44.0 + (q % 3) as f32 * 14.0, dir * (560.0 + (q % 2) as f32 * 40.0), 16.0, 3.4, 190.0, 100.0, 0.28, 1.9, 20.0, 6.0, q as f32 * 1.2, 1, s1);
                 }
-                self.ex_rain(i, target_x, 260.0, 10, 14.0, 3.8, 190.0, 150.0, 0.3, 78.0, s1, 4.1);
+                for q in 0..4 {
+                    self.ex_orbit(i, 120.0, 17.0, 3.0, 160.0, 100.0, 0.26, 2.0, 4.0, q as f32 * 1.57, 0.15 + q as f32 * 0.04, s0);
+                }
+                self.ex_zone(i, target_x, 94.0, 4.6, 230.0, 160.0, 0.32, 0.50, 0.82, 2, s1);
             }
             10 => {
-                // ESTJ 铁腕统治·终极裁决：五座巨锤铁砧天降法阵 + 四道赤红重拳冲击波连轰。
-                self.buff_self(i, 0.0, 1.0, 1.0, 0.6);
-                for k in 0..5 {
-                    self.ex_zone(i, target_x + dir * (k as f32 * 105.0 - 210.0), 86.0, 7.5, 340.0, 180.0, 0.38, 0.40 + k as f32 * 0.06, 0.5, 1, s0);
+                // ESTJ 终极裁决·铁律执行：四道令箭开道 + 近身问责环爆 + 霸王突进 + 一座法庭裁决阵 + 霸体护盾。
+                self.buff_self(i, 10.0, 1.0, 0.9, 0.2);
+                for oy in [38.0, 56.0, 74.0, 92.0] {
+                    self.ex_pierce(i, mx, py + oy, dir * 1100.0, 0.0, 16.0, 4.2, 250.0, 120.0, 0.30, 1.45, 1, s1);
                 }
-                for k in 0..4 {
-                    self.ex_breaker(i, p.x + dir * (64.0 + k as f32 * 28.0), py + 40.0 + (k % 2) as f32 * 36.0, dir * (1020.0 + k as f32 * 80.0), 22.0, 4.6, 360.0, 160.0, 0.34, 1.4, 2, s1);
-                }
+                self.ex_dash_strike(i, 440.0, 98.0, 13.5, 500.0, 250.0, 0.50, true, s0);
+                self.ex_ring_pulse(i, 246.0, 5.4, 300.0, 170.0, 0.36, s0);
+                self.ex_zone(i, target_x, 94.0, 5.2, 260.0, 170.0, 0.32, 0.45, 0.85, 2, s1);
             }
             11 => {
-                // ESFJ 皇家盛宴·万礼归心：五座三层豪华礼盒塔法阵 + 十四只丝带礼盒高抛盛宴雨 + 自疗。
-                self.buff_self(i, 16.0, 1.8, 1.2, 0.6);
-                for k in 0..5 {
-                    self.ex_zone(i, target_x + dir * (k as f32 * 120.0 - 230.0), 82.0, 5.8, 240.0, 200.0, 0.34, 0.38 + k as f32 * 0.05, 0.65, 1, s0);
+                // ESFJ 皇家盛宴：三只银盘大蛋糕定点空投 + 四只彩带银盘回旋 + 三座烛台环绕 + 一座盛宴圆桌法阵 + 治疗护盾。
+                self.buff_self(i, 16.0, 1.6, 0.9, 0.4);
+                for ox in [-100.0, 0.0, 100.0] {
+                    self.ex_lob_at(i, target_x + ox, 620.0, 20.0, 4.8, 260.0, 170.0, 0.32, 84.0, 1.9, s1);
                 }
-                self.ex_rain(i, target_x, 290.0, 14, 17.0, 4.0, 210.0, 160.0, 0.32, 82.0, s1, 5.3);
+                for q in 0..4 {
+                    self.ex_boomerang(i, mx, py + 44.0 + q as f32 * 12.0, dir * (900.0 - q as f32 * 30.0), 18.0, 3.6, 230.0, 120.0, 0.28, 1.45, 0.55, 1, s0);
+                }
+                for q in 0..3 {
+                    self.ex_orbit(i, 126.0, 18.0, 3.0, 160.0, 100.0, 0.26, 2.0, 4.4, q as f32 * 2.09, 0.1 + q as f32 * 0.05, s0);
+                }
+                self.ex_zone(i, target_x, 96.0, 5.0, 250.0, 170.0, 0.32, 0.46, 0.82, 2, s1);
             }
             12 => {
-                // ISTP 精密分解·万刃工坊：四座磁力机械卡钳咬合阵 + 八枚交错冷钢薄刃与扳手流。
-                self.buff_self(i, 0.0, 1.0, 0.8, 0.3);
-                for k in 0..4 {
-                    self.ex_zone(i, target_x + dir * (k as f32 * 120.0 - 175.0), 88.0, 5.4, 240.0, 160.0, 0.32, 0.40 + k as f32 * 0.05, 0.8, 2, s0);
+                // ISTP 万刃工坊：三道锯刃光束 + 四把回旋扳手 + 一记巨锤定点砸落 + 两枚护体齿轮 + 霸体。
+                self.buff_self(i, 0.0, 0.0, 0.7, 0.1);
+                for oy in [40.0, 60.0, 80.0] {
+                    self.ex_beam(i, mx, py + oy, dir * 2200.0, 12.0, 4.8, 280.0, 130.0, 0.30, 0.65, s1);
                 }
-                for k in 0..8 {
-                    let oy = 30.0 + (k % 4) as f32 * 24.0;
-                    let st = if k % 2 == 0 { s1 } else { s0 };
-                    self.ex_pierce(i, p.x + dir * (54.0 + k as f32 * 10.0), py + oy, dir * (920.0 + k as f32 * 40.0), 0.0, 14.0, 3.8, 220.0, 120.0, 0.3, 1.4, 2, st);
+                for q in 0..4 {
+                    self.ex_boomerang(i, mx, py + 44.0 + q as f32 * 12.0, dir * (880.0 - q as f32 * 20.0), 18.0, 3.8, 230.0, 120.0, 0.28, 1.4, 0.5, 1, s0);
+                }
+                self.ex_lob_at(i, target_x, 600.0, 24.0, 6.2, 320.0, 200.0, 0.34, 100.0, 1.8, s0);
+                for q in 0..2 {
+                    self.ex_orbit(i, 118.0, 17.0, 3.0, 160.0, 100.0, 0.26, 2.0, 6.5, q as f32 * 3.14, 0.1 + q as f32 * 0.08, s1);
                 }
             }
             13 => {
-                // ISFP 大师真迹·向日葵原野：五座调色盘法阵盛开巨型向日葵柱 + 三排巨幅颜料倾盆泼墨。
-                self.buff_self(i, 14.0, 1.6, 0.8, 0.5);
-                for k in 0..5 {
-                    self.ex_zone(i, target_x + dir * (k as f32 * 118.0 - 230.0), 88.0, 6.4, 240.0, 200.0, 0.34, 0.38 + k as f32 * 0.05, 0.65, 2, s0);
+                // ISFP 大师真迹·三色长卷：三道宽幅颜料光束长卷 + 四条游动彩带 + 三团定点泼彩 + 近身灵感环爆。
+                for (q, oy) in [44.0, 62.0, 80.0].iter().enumerate() {
+                    self.ex_beam(i, mx, py + *oy, dir * 1450.0, 24.0, 5.2, 280.0, 140.0, 0.30, 0.8, if q % 2 == 0 { s0 } else { s1 });
                 }
-                self.ex_rain(i, target_x, 270.0, 12, 20.0, 4.0, 220.0, 160.0, 0.32, 84.0, s1, 6.7);
+                for q in 0..4 {
+                    self.ex_wave(i, mx, py + 44.0 + (q % 2) as f32 * 24.0, dir * (640.0 + q as f32 * 30.0), 18.0, 3.6, 200.0, 110.0, 0.28, 1.8, 30.0, 5.0, q as f32 * 1.4, 1, s1);
+                }
+                for ox in [-90.0, 0.0, 90.0] {
+                    self.ex_lob_at(i, target_x + ox, 580.0, 20.0, 4.6, 250.0, 170.0, 0.30, 86.0, 1.8, s0);
+                }
+                self.ex_ring_pulse(i, 232.0, 5.4, 300.0, 160.0, 0.36, s0);
             }
             14 => {
-                // ESTP 街头传奇·终极特技秀：滑板极速狂飙前冲 200px + 六连街头涂鸦火焰滑板阵 + 十二枚滑板喷漆轰炸。
-                self.buff_self(i, 0.0, 1.0, 0.6, 0.7);
-                self.players[i].vx = dir * 980.0;
-                for k in 0..6 {
-                    self.ex_zone(i, p.x + dir * (110.0 + k as f32 * 110.0), 78.0, 7.2, 320.0, 240.0, 0.36, 0.26 + k as f32 * 0.06, 0.45, 1, s0);
+                // ESTP 街头传奇·极限三连：霸体冲撞 + 三罐汽水炸弹 + 回身再撞 + 四枚滑板火花环绕 + 近身气浪环爆。
+                self.buff_self(i, 6.0, 0.6, 0.6, 0.1);
+                self.ex_dash_strike(i, 380.0, 92.0, 12.0, 420.0, 220.0, 0.46, true, s0);
+                for ox in [-80.0, 0.0, 80.0] {
+                    self.ex_lob_at(i, target_x + ox, 580.0, 16.0, 4.3, 240.0, 160.0, 0.30, 76.0, 1.8, s1);
                 }
-                self.ex_rain(i, target_x + dir * 80.0, 280.0, 10, 16.0, 4.0, 200.0, 140.0, 0.3, 80.0, s1, 8.1);
+                self.ex_ring_pulse(i, 240.0, 5.4, 320.0, 180.0, 0.36, s0);
+                self.ex_dash_strike(i, -300.0, 92.0, 8.4, 420.0, 220.0, 0.46, true, s0);
+                for q in 0..4 {
+                    self.ex_orbit(i, 112.0, 16.0, 3.0, 160.0, 100.0, 0.26, 2.0, 7.0, q as f32 * 1.57, 0.12, s1);
+                }
             }
             15 => {
-                // ESFP 巨星演唱会·安可永不停歇：五座巨型音响塔声波舞台法阵 + 十四枚金音符雨 + 自疗厚盾。
-                self.buff_self(i, 15.0, 1.8, 1.0, 0.5);
-                for k in 0..5 {
-                    self.ex_zone(i, target_x + dir * (k as f32 * 118.0 - 230.0), 86.0, 4.8, 220.0, 180.0, 0.32, 0.38 + k as f32 * 0.05, 0.85, 2, s0);
+                // ESFP 巨星安可·四连声浪：四圈延迟扩张的舞台音浪环爆 + 四枚游动音符 + 自身回血。
+                self.buff_self(i, 8.0, 0.8, 0.4, 0.1);
+                for k in 0..4 {
+                    self.ex_ring_delay(i, 204.0, 6.6, 300.0, 170.0, 0.34, k as f32 * 0.20, if k % 2 == 0 { s0 } else { s1 });
                 }
-                self.ex_rain(i, target_x, 290.0, 14, 16.0, 3.5, 170.0, 150.0, 0.3, 74.0, s1, 9.5);
+                for q in 0..4 {
+                    self.ex_wave(i, mx, py + 44.0 + (q % 2) as f32 * 24.0, dir * (640.0 + q as f32 * 40.0), 15.0, 3.2, 190.0, 100.0, 0.26, 1.6, 22.0, 7.0, q as f32 * 1.5, 1, s1);
+                }
             }
             16 => {
-                // 白羊座 白羊圣域·黄道第一击：七颗羊角火流星砸阵成圣火图腾柱 + 巨型金色圣羊冲顶火潮（穿透 4 次）。
-                self.buff_self(i, 0.0, 1.0, 0.8, 0.4);
-                for k in 0..7 {
-                    self.ex_zone(i, target_x + dir * (k as f32 * 96.0 - 270.0), 72.0, 6.8, 220.0, 160.0, 0.32, 0.36 + k as f32 * 0.05, 0.65, 2, s0);
+                // 白羊座·黄道冲角：四股炎角星火开路 + 霸王冲角突进 + 三枚回旋火角镖 + 四粒余烬环绕。
+                for q in 0..4 {
+                    let ang = (q as f32 - 1.5) * 0.085;
+                    self.ex_shot(i, mx, py + 58.0, ang.cos() * 900.0 * dir, ang.sin() * 900.0, 15.0, 3.2, 200.0, 110.0, 0.26, 1.3, s1);
                 }
-                self.ex_pierce(i, p.x + dir * 70.0, py + 62.0, dir * 980.0, 0.0, 48.0, 6.5, 380.0, 200.0, 0.36, 1.8, 4, s1);
+                self.ex_dash_strike(i, 460.0, 98.0, 12.5, 460.0, 270.0, 0.48, true, s0);
+                for q in 0..3 {
+                    self.ex_boomerang(i, mx, py + 46.0 + q as f32 * 16.0, dir * 900.0, 20.0, 4.0, 240.0, 130.0, 0.28, 1.45, 0.55, 1, s0);
+                }
+                for q in 0..4 {
+                    self.ex_orbit(i, 125.0, 15.0, 2.8, 150.0, 90.0, 0.25, 2.0, 6.0, q as f32 * 1.57, 0.1 + q as f32 * 0.03, s1);
+                }
             }
             17 => {
-                // 金牛座 金牛神座·大地沉眠：两座超宽大地圣坛巨岩神牛柱 + 八颗金纹陨石天降 + 近身震地。
-                self.buff_self(i, 12.0, 2.0, 1.2, 0.3);
-                self.ex_zone(i, target_x - dir * 120.0, 124.0, 5.8, 260.0, 200.0, 0.36, 0.42, 0.85, 3, s0);
-                self.ex_zone(i, target_x + dir * 130.0, 124.0, 5.8, 260.0, 200.0, 0.36, 0.52, 0.85, 3, s0);
-                self.ex_rain(i, target_x, 260.0, 8, 22.0, 4.6, 240.0, 170.0, 0.34, 90.0, s1, 10.9);
+                // 金牛座·神座震地：两圈延迟大地重踏环爆 + 四块金砖牛角定点砸落 + 一座黄金神座震域 + 三枚护体金币。
+                self.buff_self(i, 14.0, 1.6, 1.0, 0.1);
+                for k in 0..2 {
+                    self.ex_ring_delay(i, 250.0, 8.0, 420.0, 240.0, 0.42, k as f32 * 0.30, s0);
+                }
+                for ox in [-120.0, -40.0, 40.0, 120.0] {
+                    self.ex_lob_at(i, target_x + ox, 600.0, 20.0, 4.8, 280.0, 180.0, 0.32, 86.0, 1.9, s1);
+                }
+                self.ex_zone(i, target_x, 96.0, 5.4, 280.0, 200.0, 0.34, 0.48, 0.80, 2, s0);
+                for q in 0..3 {
+                    self.ex_orbit(i, 120.0, 16.0, 3.0, 170.0, 100.0, 0.26, 2.0, 4.0, q as f32 * 2.09, 0.1 + q as f32 * 0.05, s0);
+                }
             }
             18 => {
-                // 双子座 双子座·双星神谕：金青六座交错双星法阵 + 一金一青两颗巨型星核从左右对向对冲穿透！
-                for k in 0..6 {
-                    let st = if k % 2 == 0 { s0 } else { s1 };
-                    self.ex_zone(i, target_x + dir * (k as f32 * 92.0 - 230.0), 68.0, 5.4, 220.0, 200.0, 0.32, 0.38 + (k % 2) as f32 * 0.06, 0.6, 1, st);
+                // 双子座·双星对冲：前后双向四道光束对撞 + 四枚双生星回旋 + 四枚环绕双星。
+                for oy in [44.0, 72.0] {
+                    self.ex_beam(i, mx, py + oy, dir * 1500.0, 14.0, 5.0, 280.0, 130.0, 0.30, 0.75, s0);
                 }
-                self.ex_pierce(i, p.x + dir * 60.0, py + 62.0, dir * 880.0, 0.0, 32.0, 7.5, 340.0, 200.0, 0.36, 1.6, 3, s0);
-                self.ex_pierce(i, target_x + dir * 620.0, py + 62.0, -dir * 880.0, 0.0, 32.0, 7.5, 340.0, 200.0, 0.36, 1.6, 3, s1);
+                for oy in [50.0, 68.0] {
+                    self.ex_beam(i, target_x + dir * 640.0, py + oy, -dir * 1350.0, 14.0, 5.0, 280.0, 130.0, 0.30, 0.75, s1);
+                }
+                for q in 0..4 {
+                    self.ex_boomerang(i, mx, py + 44.0 + q as f32 * 12.0, dir * (880.0 - q as f32 * 20.0), 17.0, 3.8, 230.0, 120.0, 0.28, 1.45, 0.6, 1, if q % 2 == 0 { s0 } else { s1 });
+                }
+                for q in 0..4 {
+                    self.ex_orbit(i, 124.0, 16.0, 3.0, 160.0, 100.0, 0.26, 2.0, 5.4, q as f32 * 1.57, 0.12 + q as f32 * 0.03, s1);
+                }
             }
             19 => {
-                // 巨蟹座 巨蟹宫·满月大潮汐：五道带白浪顶的层叠巨型海啸浪墙推进 + 三座满月潮汐漩涡柱。
-                for k in 0..5 {
-                    self.ex_pierce(i, p.x + dir * (60.0 + k as f32 * 34.0), py + 42.0, dir * (720.0 + k as f32 * 60.0), 0.0, 38.0, 5.6, 300.0, 170.0, 0.34, 1.5, 2, s0);
+                // 巨蟹座·巨螯满潮：巨螯霸体冲撞 + 三道高压潮柱光束 + 四只环绕巨螯贝壳 + 延迟满潮环爆 + 回复护盾。
+                self.buff_self(i, 14.0, 1.4, 0.9, 0.3);
+                self.ex_dash_strike(i, 330.0, 104.0, 11.0, 440.0, 220.0, 0.46, true, s0);
+                for oy in [36.0, 60.0, 84.0] {
+                    self.ex_beam(i, mx, py + oy, dir * 1500.0, 22.0, 4.6, 270.0, 140.0, 0.30, 0.8, s1);
                 }
-                for k in 0..3 {
-                    self.ex_zone(i, target_x + dir * (k as f32 * 140.0 - 140.0), 94.0, 6.2, 260.0, 220.0, 0.34, 0.38 + k as f32 * 0.08, 0.7, 2, s1);
+                for q in 0..4 {
+                    self.ex_orbit(i, 135.0, 20.0, 3.4, 180.0, 110.0, 0.28, 2.0, 3.4, q as f32 * 1.57, 0.1 + q as f32 * 0.05, s0);
                 }
+                self.ex_ring_delay(i, 226.0, 6.4, 320.0, 190.0, 0.36, 0.35, s0);
             }
             20 => {
-                // 狮子座 狮子宫·日神王座降临：三座巨型烈焰日冕王座法阵 + 超巨型太阳星核砸落放射日珥！
-                for k in 0..3 {
-                    self.ex_zone(i, target_x + dir * (k as f32 * 150.0 - 150.0), 98.0, 7.4, 200.0, 120.0, 0.32, 0.38 + k as f32 * 0.08, 0.85, 3, s0);
+                // 狮子座·日冕降临：两圈延迟日冕环爆 + 三道太阳光束 + 四枚日轮回旋 + 三顶护体火冠 + 回血。
+                self.buff_self(i, 12.0, 1.2, 0.9, 0.2);
+                for k in 0..2 {
+                    self.ex_ring_delay(i, 242.0, 7.6, 360.0, 200.0, 0.40, k as f32 * 0.32, s0);
                 }
-                self.ex_lob_at(i, target_x, 720.0, 46.0, 8.5, 420.0, 240.0, 0.4, 150.0, 2.1, s1);
+                for oy in [42.0, 60.0, 78.0] {
+                    self.ex_beam(i, mx, py + oy, dir * 1600.0, 16.0, 4.8, 280.0, 140.0, 0.30, 0.75, s1);
+                }
+                for q in 0..4 {
+                    self.ex_boomerang(i, mx, py + 44.0 + q as f32 * 12.0, dir * 880.0, 20.0, 3.8, 240.0, 130.0, 0.28, 1.45, 0.55, 1, s0);
+                }
+                for q in 0..3 {
+                    self.ex_orbit(i, 122.0, 17.0, 3.0, 160.0, 100.0, 0.26, 2.0, 5.0, q as f32 * 2.09, 0.15 + q as f32 * 0.05, s1);
+                }
             }
             21 => {
-                // 处女座 处女宫·雅典娜星穗圣典：六座巨型圣书光柱法阵 + 十八条金麦叶白圣羽斜雨（空域封锁），自疗无敌。
-                self.buff_self(i, 20.0, 1.8, 1.0, 0.7);
-                for k in 0..6 {
-                    self.ex_zone(i, target_x + dir * (k as f32 * 100.0 - 250.0), 76.0, 6.2, 240.0, 200.0, 0.34, 0.38 + k as f32 * 0.05, 0.65, 2, s0);
+                // 处女座·圣羽风暴：八片金边圣羽正弦游飞 + 三把金穗镰回旋 + 一座丰饶圣域 + 三片护体金叶 + 治疗护盾。
+                self.buff_self(i, 16.0, 1.6, 0.9, 0.4);
+                for q in 0..8 {
+                    self.ex_wave(i, mx, py + 44.0 + (q % 3) as f32 * 12.0, dir * (620.0 + (q % 3) as f32 * 70.0), 15.0, 3.4, 190.0, 100.0, 0.28, 1.9, 30.0, 6.5, q as f32 * 0.8, 1, s1);
                 }
-                self.ex_rain(i, target_x, 260.0, 16, 12.0, 2.2, 110.0, 60.0, 0.26, 58.0, s1, 12.3);
+                for q in 0..3 {
+                    self.ex_boomerang(i, mx, py + 48.0 + q as f32 * 14.0, dir * 860.0, 18.0, 3.8, 230.0, 120.0, 0.28, 1.4, 0.55, 1, s0);
+                }
+                for q in 0..3 {
+                    self.ex_orbit(i, 120.0, 16.0, 3.0, 160.0, 100.0, 0.26, 2.0, 5.0, q as f32 * 2.09, 0.1 + q as f32 * 0.05, s1);
+                }
+                self.ex_zone(i, target_x, 96.0, 4.8, 250.0, 170.0, 0.32, 0.48, 0.85, 2, s0);
             }
             22 => {
-                // 天秤座 天秤宫·最终审判天平：三座巨型天平圣剑插地法阵 + 上中下六层双向圣剑气交错封场。
-                for k in 0..3 {
-                    self.ex_zone(i, target_x + dir * (k as f32 * 150.0 - 150.0), 96.0, 7.0, 280.0, 200.0, 0.36, 0.40 + k as f32 * 0.07, 0.6, 1, s0);
+                // 天秤座·最终审判：前后双向四柄圣剑光束 + 两圈延迟审判环爆 + 两枚天平盘回旋 + 两枚护体秤星 + 护盾。
+                self.buff_self(i, 12.0, 1.0, 0.8, 0.3);
+                for oy in [46.0, 72.0] {
+                    self.ex_beam(i, mx, py + oy, dir * 1600.0, 16.0, 5.2, 290.0, 140.0, 0.30, 0.8, s0);
                 }
-                for oy in [32.0, 58.0, 86.0] {
-                    self.ex_breaker(i, p.x + dir * 60.0, py + oy, dir * 1060.0, 16.0, 4.4, 280.0, 120.0, 0.32, 1.5, 2, s1);
-                    self.ex_breaker(i, target_x + dir * 680.0, py + oy + 10.0, -dir * 980.0, 15.0, 4.0, 260.0, 110.0, 0.3, 1.5, 2, s1);
+                for oy in [52.0, 68.0] {
+                    self.ex_beam(i, target_x + dir * 680.0, py + oy, -dir * 1400.0, 16.0, 5.2, 290.0, 140.0, 0.30, 0.8, s1);
+                }
+                for k in 0..2 {
+                    self.ex_ring_delay(i, 232.0, 6.6, 320.0, 180.0, 0.36, 0.06 + k as f32 * 0.36, s0);
+                }
+                for oy in [50.0, 72.0] {
+                    self.ex_boomerang(i, mx, py + oy, dir * 900.0, 20.0, 4.0, 240.0, 130.0, 0.28, 1.45, 0.58, 1, s1);
+                }
+                for q in 0..2 {
+                    self.ex_orbit(i, 124.0, 18.0, 3.0, 160.0, 100.0, 0.26, 2.0, 4.6, q as f32 * 3.14, 0.1 + q as f32 * 0.06, s0);
                 }
             }
             23 => {
-                // 天蝎座 天蝎宫·冥府剧毒之心：三条巨型盘旋蝎尾毒钩柱法阵 + 剧毒之心高抛溅射十二滴毒雨。
-                self.buff_self(i, 0.0, 1.0, 0.8, 0.4);
-                for k in 0..3 {
-                    self.ex_zone(i, target_x + dir * (k as f32 * 155.0 - 155.0), 98.0, 6.8, 200.0, 100.0, 0.32, 0.40 + k as f32 * 0.07, 0.95, 3, s0);
+                // 天蝎座·冥府毒钩：霸体毒钩突刺 + 三道毒光线束 + 四只环绕蝎尾毒钩 + 定点毒心爆裂 + 回复护盾。
+                self.buff_self(i, 10.0, 1.0, 0.9, 0.3);
+                self.ex_dash_strike(i, 420.0, 96.0, 12.0, 460.0, 230.0, 0.48, true, s0);
+                for oy in [44.0, 64.0, 84.0] {
+                    self.ex_beam(i, mx, py + oy, dir * 1650.0, 15.0, 4.6, 270.0, 140.0, 0.30, 0.8, s1);
                 }
-                self.ex_lob_at(i, target_x, 660.0, 32.0, 7.5, 300.0, 200.0, 0.36, 140.0, 2.0, s1);
+                self.ex_lob_at(i, target_x, 620.0, 24.0, 6.0, 300.0, 190.0, 0.34, 96.0, 1.9, s1);
+                for q in 0..4 {
+                    self.ex_orbit(i, 130.0, 17.0, 3.2, 170.0, 110.0, 0.27, 2.0, 5.8, q as f32 * 1.57, 0.12 + q as f32 * 0.04, s0);
+                }
             }
             24 => {
-                // 射手座 射手宫·人马座流星雨：十八支斜坠火焰流星箭砸遍前方战场（高空斜向轰炸）+ 三座星落余烬法阵。
-                self.buff_self(i, 0.0, 1.2, 0.6, 0.6);
-                self.ex_rain(i, target_x, 310.0, 14, 16.0, 4.0, 220.0, 160.0, 0.32, 80.0, s1, 14.7);
-                for k in 0..3 {
-                    self.ex_zone(i, target_x + dir * (k as f32 * 150.0 - 150.0), 88.0, 6.0, 260.0, 180.0, 0.34, 0.36 + k as f32 * 0.07, 0.7, 2, s0);
+                // 射手座·人马流星九连星矢：九道流光箭矢阶梯平射 + 三枚弓弦光刃回旋 + 两把护体金弓 + 回血。
+                self.buff_self(i, 8.0, 0.8, 0.5, 0.1);
+                for k in 0..9u32 {
+                    let oy = 26.0 + k as f32 * 9.0;
+                    self.ex_beam(i, mx + dir * (k as f32 * 3.0), py + oy, dir * (1700.0 + k as f32 * 60.0), 9.0, 3.8, 220.0, 100.0, 0.26, 0.8, if k % 2 == 0 { s0 } else { s1 });
+                }
+                for q in 0..3 {
+                    self.ex_boomerang(i, mx, py + 48.0 + q as f32 * 14.0, dir * 900.0, 18.0, 3.8, 230.0, 120.0, 0.28, 1.4, 0.5, 1, s0);
+                }
+                for q in 0..2 {
+                    self.ex_orbit(i, 118.0, 16.0, 3.0, 160.0, 100.0, 0.26, 2.0, 6.0, q as f32 * 3.14, 0.1 + q as f32 * 0.06, s1);
                 }
             }
             25 => {
-                // 摩羯座 摩羯宫·山海镇狱：四座深海巨礁山柱法阵 + 三柄巨型海皇三叉戟从苍穹垂直贯入！
-                self.buff_self(i, 10.0, 1.8, 0.8, 0.5);
-                for k in 0..4 {
-                    self.ex_zone(i, target_x + dir * (k as f32 * 128.0 - 192.0), 92.0, 6.4, 260.0, 220.0, 0.34, 0.38 + k as f32 * 0.06, 0.65, 2, s0);
+                // 摩羯座·山海镇狱：两道山海光柱 + 三枚玄铁山印定点砸落 + 踏浪冲撞 + 三颗护体海珠 + 护体回血。
+                self.buff_self(i, 16.0, 1.8, 1.0, 0.4);
+                for oy in [46.0, 72.0] {
+                    self.ex_beam(i, mx, py + oy, dir * 1500.0, 22.0, 5.6, 300.0, 150.0, 0.32, 0.8, s0);
                 }
-                self.ex_rain(i, target_x, 150.0, 3, 30.0, 7.8, 340.0, 200.0, 0.38, 125.0, s1, 16.1);
+                for ox in [-110.0, 0.0, 110.0] {
+                    self.ex_lob_at(i, target_x + ox, 660.0, 26.0, 6.0, 300.0, 200.0, 0.34, 96.0, 2.0, s1);
+                }
+                self.ex_dash_strike(i, 360.0, 100.0, 10.0, 460.0, 240.0, 0.46, true, s0);
+                for q in 0..3 {
+                    self.ex_orbit(i, 128.0, 18.0, 3.0, 170.0, 110.0, 0.27, 2.0, 3.6, q as f32 * 2.09, 0.12 + q as f32 * 0.05, s1);
+                }
             }
             26 => {
-                // 水瓶座 水瓶宫·银河潮汐永劫：六座螺旋银河光柱法阵 + 三颗螺旋星系核缓推（穿透 4 次）。
-                self.buff_self(i, 10.0, 1.6, 0.8, 0.5);
-                for k in 0..6 {
-                    self.ex_zone(i, target_x + dir * (k as f32 * 96.0 - 230.0), 78.0, 4.2, 200.0, 140.0, 0.32, 0.38 + k as f32 * 0.05, 0.85, 2, s0);
+                // 水瓶座·银河瀑布：七道阶梯星河水流贯穿推进 + 两圈延迟银河环爆 + 四颗护体行星 + 回血护盾。
+                self.buff_self(i, 14.0, 1.2, 0.8, 0.4);
+                for k in 0..7u32 {
+                    let oy = 32.0 + k as f32 * 11.0;
+                    self.ex_pierce(i, mx, py + oy, dir * (1050.0 + k as f32 * 50.0), 0.0, 14.0, 4.0, 230.0, 110.0, 0.28, 1.5, 1, s1);
                 }
-                for k in 0..3 {
-                    self.ex_pierce(i, p.x + dir * (54.0 + k as f32 * 22.0), py + 44.0 + k as f32 * 22.0, dir * (420.0 + k as f32 * 40.0), 0.0, 30.0, 4.8, 240.0, 120.0, 0.34, 2.0, 4, s1);
+                for k in 0..2 {
+                    self.ex_ring_delay(i, 228.0, 6.2, 310.0, 180.0, 0.36, 0.10 + k as f32 * 0.35, s0);
+                }
+                for q in 0..4 {
+                    self.ex_orbit(i, 134.0, 17.0, 3.0, 160.0, 100.0, 0.26, 2.0, 4.2, q as f32 * 1.57, 0.15 + q as f32 * 0.04, s0);
                 }
             }
             _ => {
-                // 双鱼座 双鱼宫·沧海永恒之梦：五座泡沫海法阵（双鱼盘旋跃海）+ 十二颗巨型梦幻光泡包围漂浮。
-                self.buff_self(i, 16.0, 2.0, 0.8, 0.6);
-                for k in 0..5 {
-                    self.ex_zone(i, target_x + dir * (k as f32 * 115.0 - 225.0), 88.0, 4.8, 220.0, 140.0, 0.32, 0.38 + k as f32 * 0.05, 0.85, 2, s0);
+                // 双鱼座·沧海之梦：两圈延迟沧海环爆 + 六尾梦幻灵鱼游飞 + 四颗定点幻泡 + 四颗护体梦泡 + 回复护盾。
+                self.buff_self(i, 18.0, 2.0, 1.0, 0.5);
+                for k in 0..2 {
+                    self.ex_ring_delay(i, 236.0, 7.2, 320.0, 190.0, 0.38, k as f32 * 0.36, s0);
                 }
-                for k in 0..10 {
-                    let oy = 30.0 + (k % 4) as f32 * 26.0;
-                    let s = self.ex_wave(i, p.x + dir * (48.0 + k as f32 * 18.0), py + oy, dir * (310.0 + (k % 3) as f32 * 40.0), 18.0, 4.2, 180.0, 160.0, 0.3, 2.4, 26.0, 3.2, k as f32 * 0.7, 1, s1);
-                    self.projectiles[s].explode_radius = 72.0;
+                for q in 0..6 {
+                    self.ex_wave(i, mx, py + 44.0 + (q % 3) as f32 * 12.0, dir * (560.0 + (q % 2) as f32 * 80.0), 18.0, 3.6, 200.0, 110.0, 0.28, 2.0, 32.0, 6.0, q as f32 * 1.05, 1, s1);
+                }
+                for ox in [-100.0, -34.0, 34.0, 100.0] {
+                    self.ex_lob_at(i, target_x + ox, 560.0, 16.0, 3.4, 230.0, 160.0, 0.30, 70.0, 1.9, s0);
+                }
+                for q in 0..4 {
+                    self.ex_orbit(i, 126.0, 18.0, 3.0, 170.0, 110.0, 0.27, 2.0, 3.2, q as f32 * 1.57, 0.2 + q as f32 * 0.04, s1);
                 }
             }
         }
 
-        // 觉醒状态下的极意奥义统一视觉增幅（同步放大预警判定半径与绘制半径，不改变法阵外逻辑）。
-        if p.awakened {
-            self.ex_fx(i, p.x, py + 58.0, 110.0, 0.45, s0);
+        // 觉醒状态下的极意奥义统一视觉增幅。
+        if self.players[i].awakened {
+            self.ex_fx(i, self.players[i].x, self.players[i].y + 58.0, 110.0, 0.45, s0);
         }
     }
 
@@ -5910,11 +6179,84 @@ impl Game {
                 continue;
             }
 
+            // 10 = 环绕浮游体：围绕施法者沿椭圆轨道公转（delay 秒后启动），接触伤害按 hit_cd_max 间隔结算。
+            if pr.behavior == 10 {
+                let o = self.players[pr.owner as usize];
+                if !pr.turned && pr.age >= pr.turn_age {
+                    pr.turned = true;
+                }
+                if pr.turned {
+                    let ang = pr.phase + (pr.age - pr.turn_age) * pr.freq;
+                    pr.x = (o.x + ang.cos() * pr.amp).clamp(-STAGE_HALF + 6.0, STAGE_HALF - 6.0);
+                    pr.y = (o.y + 58.0 + ang.sin() * pr.amp * 0.52).max(6.0);
+                } else {
+                    pr.x = o.x;
+                    pr.y = o.y + 58.0;
+                }
+                if pr.turned && pr.life > 0.0 && pr.hit_cd <= 0.0 {
+                    let def_idx = 1 - pr.owner as usize;
+                    let d = self.players[def_idx];
+                    if (pr.x - d.x).abs() < pr.radius + 26.0 && pr.y > d.y && pr.y < d.y + 108.0 && d.invuln <= 0.0 {
+                        if d.shield > 0.0 {
+                            self.players[def_idx].shield = 0.0;
+                            self.players[def_idx].skill_flash = 0.25;
+                            self.events |= EV_SHIELD;
+                        } else {
+                            let dir = if d.x >= o.x { 1.0 } else { -1.0 };
+                            let hp_before = self.players[def_idx].hp;
+                            self.apply_hit_ex(def_idx, pr.owner as usize, dir, pr.damage, pr.knock, pr.launch, pr.stun, true, false, false);
+                            if pr.style == 361 && self.players[def_idx].hp < hp_before - 0.001 {
+                                let q = &mut self.players[def_idx];
+                                q.slow_t = q.slow_t.max(1.5);
+                                q.no_dash_t = q.no_dash_t.max(1.0);
+                            }
+                            if self.phase != PHASE_PLAYING {
+                                pr.active = false;
+                                self.projectiles[k] = pr;
+                                return;
+                            }
+                        }
+                        pr.hit_cd = pr.hit_cd_max.max(0.12);
+                    }
+                }
+                if pr.life <= 0.0 {
+                    pr.active = false;
+                }
+                self.projectiles[k] = pr;
+                continue;
+            }
+
             if pr.behavior == 2 {
                 pr.vy += pr.gravity * dt;
                 pr.x += pr.vx * dt;
                 pr.y += pr.vy * dt;
+            } else if pr.behavior == 11 {
+                // 弹跳弹：重力抛物线 + 落地/撞墙反弹，反弹次数耗尽后消散。
+                pr.vy += pr.gravity * dt;
+                pr.x += pr.vx * dt;
+                pr.y += pr.vy * dt;
+                if pr.y <= 10.0 && pr.vy < 0.0 {
+                    pr.y = 10.0;
+                    if pr.bounce_left == 0 {
+                        pr.active = false;
+                        self.projectiles[k] = pr;
+                        continue;
+                    }
+                    pr.bounce_left -= 1;
+                    pr.vy = -pr.vy * 0.74;
+                    pr.vx *= 0.95;
+                }
+                let lim = STAGE_HALF - 10.0;
+                if pr.x.abs() > lim {
+                    pr.x = pr.x.clamp(-lim, lim);
+                    pr.vx = -pr.vx * 0.96;
+                }
             } else if pr.behavior == 6 {
+                // 浮游单元悬停蓄能后突然加速齐射（burst_speed 由普攻段型 14 设置）。
+                if pr.burst_speed != 0.0 && pr.age >= pr.turn_age {
+                    pr.vx = pr.vx.signum() * pr.burst_speed;
+                    pr.burst_speed = 0.0;
+                }
                 pr.x += pr.vx * dt;
                 pr.y = pr.base_y + (pr.age * pr.freq + pr.phase).sin() * pr.amp;
             } else {
@@ -5955,7 +6297,7 @@ impl Game {
             let mut hit_cover_idx: Option<usize> = None;
             for ci in 0..2 {
                 let c = self.covers[ci];
-                if c.active && pr.behavior != 3 && (pr.x - c.x).abs() < COVER_HALF + pr.radius && pr.y < COVER_HEIGHT + pr.radius * 0.5 {
+                if c.active && pr.behavior != 3 && pr.behavior != 8 && (pr.x - c.x).abs() < COVER_HALF + pr.radius && pr.y < COVER_HEIGHT + pr.radius * 0.5 {
                     hit_cover_idx = Some(ci);
                     break;
                 }
@@ -5994,7 +6336,8 @@ impl Game {
             } else {
                 pr.y > d.y - pr.radius && pr.y < d.y + 120.0 + pr.radius
             };
-            if (pr.x - d.x).abs() < x_tol && h_overlap && pr.hit_cd <= 0.0 {
+            let beam_done = pr.behavior == 8 && (pr.hit_mask & (1 << def_idx)) != 0;
+            if !beam_done && (pr.x - d.x).abs() < x_tol && h_overlap && pr.hit_cd <= 0.0 {
                 if d.invuln > 0.0 {
                     self.events |= EV_DODGE;
                 } else if pr.behavior == 6 && pr.explode_radius > 0.0 {
@@ -6003,6 +6346,19 @@ impl Game {
                     self.explode_lob(k);
                     continue;
                 } else if d.shield > 0.0 {
+                    if pr.behavior == 8 || pr.behavior == 10 {
+                        let q = &mut self.players[def_idx];
+                        q.shield = 0.0;
+                        q.skill_flash = 0.3;
+                        self.events |= EV_SHIELD;
+                        if pr.behavior == 8 {
+                            pr.hit_mask |= 1 << def_idx;
+                        } else {
+                            pr.active = false;
+                        }
+                        self.projectiles[k] = pr;
+                        continue;
+                    }
                     // INFJ 护盾将弹体反射回去。
                     pr.owner = def_idx as u32;
                     pr.vx = -pr.vx * 0.9;
@@ -6033,7 +6389,12 @@ impl Game {
                         self.projectiles[k] = pr;
                         return;
                     }
-                    if pr.behavior == 2 {
+                    if pr.behavior == 8 {
+                        pr.hit_mask |= 1 << def_idx;
+                        pr.x += pr.vx.signum() * 8.0;
+                        self.projectiles[k] = pr;
+                        continue;
+                    } else if pr.behavior == 2 {
                         self.projectiles[k] = pr;
                         self.explode_lob(k);
                         continue;
