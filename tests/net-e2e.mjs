@@ -1,11 +1,16 @@
-// 局域网联机回归：两个独立 Chrome 进程，模拟两台电脑，用手动信令（复制粘贴建房码/回码）
-// 建立 WebRTC DataChannel，验证选人同步、开局、快照同步、双方输入互通与帧率。
+// 局域网联机回归：两个独立 Chrome 进程，模拟两台电脑。
+// A. 一键房间流程：房主点「创建房间」→ 加入者点「搜索房间」在列表里看到该房间 → 点「加入」自动经
+//    MQTT 公共大厅交换 WebRTC 信令并打通 DataChannel → 验证选人同步、开局、快照、输入互通、帧率、断开。
+// B. 备用回归：展开「手动信令连接（备用）」，复制粘贴建房码/回码仍能连通。
 // 用法：先启动静态服务（python -m http.server 24873），再 node tests/net-e2e.mjs
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const SHOTS = path.join(ROOT, 'tests', 'screenshots');
 const URL = process.env.GAME_URL || 'http://127.0.0.1:24873/index.html';
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 let passed = 0;
@@ -152,6 +157,14 @@ function makePage(cdp) {
     if (!ok) throw new Error('找不到元素: ' + sel);
     await sleep(120);
   };
+  const shot = async (name) => {
+    try {
+      fs.mkdirSync(SHOTS, { recursive: true });
+      const { data } = await cdp.send('Page.captureScreenshot', { format: 'png' });
+      fs.writeFileSync(path.join(SHOTS, name), Buffer.from(data, 'base64'));
+      console.log('INFO  screenshot: ' + name);
+    } catch (err) { console.log('WARN  screenshot failed: ' + name + ' ' + (err && err.message)); }
+  };
   const KEY = {
     KeyD: { key: 'd', vk: 68 }, KeyA: { key: 'a', vk: 65 }, KeyJ: { key: 'j', vk: 74 },
     KeyU: { key: 'u', vk: 85 }, KeyL: { key: 'l', vk: 76 }, Escape: { key: 'Escape', vk: 27 },
@@ -164,7 +177,7 @@ function makePage(cdp) {
     const k = KEY[code];
     await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', code, key: k.key, windowsVirtualKeyCode: k.vk, nativeVirtualKeyCode: k.vk });
   };
-  return { evalJs, waitFor, click, keyDown, keyUp };
+  return { evalJs, waitFor, click, shot, keyDown, keyUp };
 }
 
 async function main() {
@@ -182,37 +195,116 @@ async function main() {
     await h.waitFor(`document.readyState === 'complete' && document.body.classList.contains('is-ready') && !!window.__ARENA_QA__`, 30000, 'host boot');
     await g.waitFor(`document.readyState === 'complete' && document.body.classList.contains('is-ready') && !!window.__ARENA_QA__`, 30000, 'guest boot');
 
-    // 1. 入口按钮与联机面板
+    // 1. 入口按钮与新联机面板（默认只露出创建/搜索两个主按钮，手动信令折叠在 details 里）
     await h.click('#btnNetStart');
     await h.waitFor(`window.__ARENA_QA__.state.screen === 'select' && !document.getElementById('netPanel').hidden`, 5000, 'host net panel');
     await g.click('#btnNetStart');
     await g.waitFor(`window.__ARENA_QA__.state.screen === 'select' && !document.getElementById('netPanel').hidden`, 5000, 'guest net panel');
-    check('首页「局域网联机」入口与选人页联机面板可见', await h.evalJs(`document.querySelector('.seg-btn[data-mode="net"]').getAttribute('aria-pressed') === 'true'`));
+    const panelShape = await h.evalJs(`(() => {
+      const vis = (sel) => { const el = document.querySelector(sel); if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+      return {
+        mode: document.querySelector('.seg-btn[data-mode="net"]').getAttribute('aria-pressed'),
+        lobby: vis('.net-lobby'), create: vis('#btnRoomCreate'), search: vis('#btnRoomSearch'),
+        roomCardHidden: document.getElementById('netRoomCard').hidden,
+        roomsHidden: document.getElementById('netRooms').hidden,
+        manualOpen: document.getElementById('netManual').open,
+        manualInside: !!document.querySelector('#netManual #btnHostCreate') && !!document.querySelector('#netManual #btnGuestJoin') && !!document.querySelector('#netManual #btnHostAccept'),
+        disconnectInsideCard: !!document.querySelector('#netRoomCard #btnNetDisconnect'),
+        dupIds: (() => { const ids = {}; document.querySelectorAll('[id]').forEach((e) => { ids[e.id] = (ids[e.id] || 0) + 1; }); return Object.keys(ids).filter((k) => ids[k] > 1); })(),
+      };
+    })()`);
+    check('首页「局域网联机」入口进入联机面板，主按钮区只露出「创建房间 / 搜索房间」',
+      panelShape.mode === 'true' && panelShape.lobby && panelShape.create && panelShape.search && panelShape.roomCardHidden && panelShape.roomsHidden,
+      JSON.stringify(panelShape));
+    check('手动信令折叠进「手动信令连接（备用）」details，断开按钮在房间卡片里，页面无重复 id',
+      panelShape.manualOpen === false && panelShape.manualInside && panelShape.disconnectInsideCard && panelShape.dupIds.length === 0,
+      JSON.stringify({ manualOpen: panelShape.manualOpen, manualInside: panelShape.manualInside, disconnectInsideCard: panelShape.disconnectInsideCard, dupIds: panelShape.dupIds }));
 
-    // 2. 房主生成建房码 → 加入者连接并生成回码 → 房主接受
-    await h.click('#btnHostCreate');
-    await h.waitFor(`document.getElementById('netOfferOut').value.length > 100`, 12000, 'host offer code');
-    const offer = await h.evalJs(`document.getElementById('netOfferOut').value`);
-    info('offerLen', offer.length);
-    await g.evalJs(`(() => { const el = document.getElementById('netOfferIn'); el.value = ${JSON.stringify(offer)}; el.dispatchEvent(new Event('input', { bubbles: true })); })()`);
-    await g.click('#btnGuestJoin');
-    await g.waitFor(`document.getElementById('netAnswerOut').value.length > 100`, 12000, 'guest answer code');
-    const answer = await g.evalJs(`document.getElementById('netAnswerOut').value`);
-    info('answerLen', answer.length);
-    await h.evalJs(`(() => { const el = document.getElementById('netAnswerIn'); el.value = ${JSON.stringify(answer)}; el.dispatchEvent(new Event('input', { bubbles: true })); })()`);
-    await h.click('#btnHostAccept');
-    await h.waitFor(`window.__ARENA_QA__.state.net.connected === true`, 15000, 'host connected');
-    await g.waitFor(`window.__ARENA_QA__.state.net.connected === true`, 15000, 'guest connected');
-    check('手动信令交换后双方 DataChannel 连通', true,
-      JSON.stringify(await h.evalJs(`({ h: window.__ARENA_QA__.state.net.role, g: window.__ARENA_QA__.state.net.connected, status: document.getElementById('netStatus').textContent })`)));
+    // 2. 房主一键创建房间：显示 4 位房间号 + 等加入状态
+    await h.evalJs(`document.getElementById('netPanel').scrollIntoView({ block: 'start' });`);
+    await sleep(200);
+    await h.click('#btnRoomCreate');
+    await h.waitFor(`window.__ARENA_QA__.state.net.role === 'host' && /^[A-Z2-9]{4}$/.test(window.__ARENA_QA__.state.net.roomCode || '')`, 12000, 'host room created');
+    await sleep(1800); // 等首条大厅公告 + 心跳发出
+    const room = await h.evalJs(`({ code: window.__ARENA_QA__.state.net.roomCode, badge: document.getElementById('netBadge').textContent, tone: document.getElementById('netBadge').dataset.tone, shown: document.getElementById('netRoomCode').textContent, card: !document.getElementById('netRoomCard').hidden, hint: document.getElementById('netRoomHint').textContent, status: document.getElementById('netStatus').textContent, online: window.__ARENA_QA__.state.net.lobbyOnline, hostId: window.__ARENA_QA__.NET.hostId })`);
+    info('host room', room);
+    check('房主点「创建房间」即生成 4 位房间号并弹出房间卡片，大厅公告在线',
+      room.card && room.shown === room.code && room.tone === 'wait' && room.online === true && !!room.hostId,
+      JSON.stringify({ badge: room.badge, tone: room.tone, shown: room.shown, online: room.online }));
+    await h.shot('net-01-host-room.png');
+
+    // 3. 加入者点「搜索房间」：房间列表出现房主房间，显示 4 位房号 / 双方阵容 / 擂台名 / 更新时间 / 加入按钮
+    await g.evalJs(`document.getElementById('netPanel').scrollIntoView({ block: 'start' });`);
+    await g.click('#btnRoomSearch');
+    await g.waitFor(`document.querySelectorAll('#netRoomList .net-room-item').length > 0`, 10000, 'guest sees room');
+    await sleep(600);
+    const listInfo = await g.evalJs(`(() => {
+      const items = [...document.querySelectorAll('#netRoomList .net-room-item')];
+      const mine = items.find((li) => li.dataset.code === ${JSON.stringify(room.code)});
+      return {
+        roomsVisible: !document.getElementById('netRooms').hidden,
+        count: items.length,
+        hasMine: !!mine,
+        codeText: mine ? mine.querySelector('.nri-code').textContent : '',
+        infoText: mine ? mine.querySelector('.nri-info').textContent : '',
+        joinText: mine && mine.querySelector('[data-join]') ? mine.querySelector('[data-join]').textContent : '',
+        joinCode: mine && mine.querySelector('[data-join]') ? mine.querySelector('[data-join]').getAttribute('data-join') : '',
+        stateText: document.getElementById('netRoomsState').textContent,
+      };
+    })()`);
+    info('room list', listInfo);
+    check('加入者点「搜索房间」即可在列表中看到房主刚创建的房间（房号一致、带加入按钮、自动刷新提示）',
+      listInfo.roomsVisible && listInfo.hasMine && listInfo.codeText === room.code && listInfo.joinCode === room.code && listInfo.joinText === '加入' && /VS/.test(listInfo.infoText) && /更新/.test(listInfo.infoText),
+      JSON.stringify(listInfo));
+    await g.shot('net-02-guest-room-list.png');
+
+    // 3b. 手机宽度下联机面板与房间列表不横向溢出（390x844 视口）
+    await G.cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+    await sleep(250);
+    const mob = await g.evalJs(`(() => {
+      const panel = document.getElementById('netPanel').getBoundingClientRect();
+      const item = document.querySelector('#netRoomList .net-room-item');
+      const joinBtn = item ? item.querySelector('[data-join]').getBoundingClientRect() : null;
+      const btnR = document.getElementById('btnRoomSearch').getBoundingClientRect();
+      return {
+        vw: window.innerWidth, sw: document.scrollingElement.scrollWidth,
+        panelW: Math.round(panel.width), panelL: Math.round(panel.left), panelR: Math.round(panel.right),
+        joinInView: joinBtn ? (joinBtn.right <= window.innerWidth + 1 && joinBtn.width >= 36) : false,
+        btnInView: btnR.right <= window.innerWidth + 1 && btnR.left >= -1,
+        btnMinH: Math.round(document.getElementById('btnRoomCreate').getBoundingClientRect().height),
+      };
+    })()`);
+    info('mobile net panel', mob);
+    check('手机宽度（390px）联机面板与房间列表不横向溢出，「加入」按钮在屏内且可点',
+      mob.sw <= mob.vw + 1 && mob.panelR <= mob.vw + 1 && mob.panelL >= -1 && mob.joinInView && mob.btnInView && mob.btnMinH >= 36,
+      JSON.stringify(mob));
+    await g.shot('net-04-mobile-room-list.png');
+    await G.cdp.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    await sleep(250);
+    // 恢复桌面视口后等一次自动刷新，确认房间仍在列表里
+    await g.waitFor(`!!document.querySelector('#netRoomList [data-join="${room.code}"]')`, 4000, 'guest still sees room after resize');
+
+    // 4. 加入者点房间右侧「加入」→ 大厅自动转发信令 → 双方 DataChannel 连通（房主 = P1，加入者 = P2）
+    await g.click(`#netRoomList [data-join="${room.code}"]`);
+    await h.waitFor(`window.__ARENA_QA__.state.net.connected === true`, 18000, 'host connected');
+    await g.waitFor(`window.__ARENA_QA__.state.net.connected === true`, 18000, 'guest connected');
+    const conn = await h.evalJs(`({ role: window.__ARENA_QA__.state.net.role, connected: window.__ARENA_QA__.state.net.connected, badge: document.getElementById('netBadge').textContent, status: document.getElementById('netStatus').textContent, hint: document.getElementById('netRoomHint').textContent, mqClosed: window.__ARENA_QA__.NET.mq === null })`);
+    const gconn = await g.evalJs(`({ role: window.__ARENA_QA__.state.net.role, connected: window.__ARENA_QA__.state.net.connected, badge: document.getElementById('netBadge').textContent, status: document.getElementById('netStatus').textContent, listsHidden: document.getElementById('netRooms').hidden, mqClosed: window.__ARENA_QA__.NET.mq === null })`);
+    info('host connected', conn);
+    info('guest connected', gconn);
+    check('点「加入」后大厅自动交换信令，双方 DataChannel 连通并关闭大厅连接（对战后点对点直连）',
+      conn.role === 'host' && gconn.role === 'guest' && conn.badge === '已连接' && gconn.badge === '已连接' && conn.mqClosed && gconn.mqClosed && gconn.listsHidden,
+      JSON.stringify({ hBadge: conn.badge, gBadge: gconn.badge, hMqClosed: conn.mqClosed, gMqClosed: gconn.mqClosed }));
     const sides = { h: await h.evalJs(`window.__ARENA_QA__.state.net.localSide`), g: await g.evalJs(`window.__ARENA_QA__.state.net.localSide`) };
     check('房主=红框 P1、加入者=蓝框 P2', sides.h === 0 && sides.g === 1, JSON.stringify(sides));
+    await h.shot('net-03-connected.png');
 
-    // 3. 选人同步：加入者收到房主 hello 的默认阵容/舞台
+    // 5. 选人同步：加入者收到房主 hello 的默认阵容/舞台
+    await sleep(400);
     const picks = { h: await h.evalJs(`window.__ARENA_QA__.state.picks.join(',')`), g: await g.evalJs(`window.__ARENA_QA__.state.picks.join(',')`) };
     check('选人阶段双方阵容同步', picks.h === picks.g, JSON.stringify(picks));
 
-    // 4. 房主开局，加入者自动进入战斗
+    // 6. 房主开局，加入者自动进入战斗
     await h.click('#btnFight');
     await h.waitFor(`window.__ARENA_QA__.state.screen === 'battle'`, 6000, 'host battle');
     await g.waitFor(`window.__ARENA_QA__.state.screen === 'battle' && window.__ARENA_QA__.state.matchMode === 'net'`, 8000, 'guest battle');
@@ -220,14 +312,14 @@ async function main() {
     await g.waitFor(`window.__ARENA_QA__.state.net.snap.phase === 1 && window.__ARENA_QA__.state.net.snap.f[1] && window.__ARENA_QA__.state.net.snap.f[1].length === 54`, 8000, 'guest snap playing');
     check('房主开局后加入者自动入战并收到完整快照', true);
 
-    // 5. 快照位置一致（静止时应几乎为零误差）
+    // 7. 快照位置一致（静止时应几乎为零误差）
     await sleep(400);
     const hs0 = await h.evalJs(`(() => { const w = window.__ARENA_QA__.wasm; return { hx: [w.get_player(0, 0), w.get_player(1, 0)], hp: [w.get_player(0, 5), w.get_player(1, 5)] }; })()`);
     const gs0 = await g.evalJs(`(() => { const s = window.__ARENA_QA__.state.net.snap; return { gx: [s.f[0][0], s.f[1][0]], ghp: [s.f[0][5], s.f[1][5]] }; })()`);
     const sync0 = { ...hs0, ...gs0 };
     check('待机快照位置/血量与房主模拟一致', Math.abs(sync0.hx[0] - sync0.gx[0]) < 8 && Math.abs(sync0.hx[1] - sync0.gx[1]) < 8 && Math.abs(sync0.hp[0] - sync0.ghp[0]) < 1 && Math.abs(sync0.hp[1] - sync0.ghp[1]) < 1, JSON.stringify(sync0));
 
-    // 6. 加入者按 D → 房主侧 P2 移动（输入回传）
+    // 8. 加入者按 D → 房主侧 P2 移动（输入回传）
     const hP2Before = await h.evalJs(`window.__ARENA_QA__.wasm.get_player(1, 0)`);
     await g.keyDown('KeyD');
     await sleep(550);
@@ -237,7 +329,7 @@ async function main() {
     const hP2After = await h.evalJs(`window.__ARENA_QA__.wasm.get_player(1, 0)`);
     check('加入者按键回传，房主侧 P2 实际移动', remoteSeen === 1 && Math.abs(hP2After - hP2Before) > 20, JSON.stringify({ before: hP2Before, after: hP2After, remoteSeen }));
 
-    // 7. 房主按 D → P1 移动，加入者快照跟随
+    // 9. 房主按 D → P1 移动，加入者快照跟随
     const hP1Before = await h.evalJs(`window.__ARENA_QA__.wasm.get_player(0, 0)`);
     await h.keyDown('KeyD');
     await sleep(550);
@@ -248,16 +340,35 @@ async function main() {
     const follow = { hx: followH, ...followG };
     check('房主移动后加入者 P1 快照跟随', Math.abs(follow.hx - follow.gx) < 40 && Math.abs(follow.delta) > 20, JSON.stringify(follow));
 
-    // 8. 双方帧率（各跑 1 秒 requestAnimationFrame 计数）
+    // 10. 双方帧率（各跑 1 秒 requestAnimationFrame 计数）
     const fpsExpr = `new Promise((res) => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 1000) requestAnimationFrame(f); else res(n); }; requestAnimationFrame(f); })`;
     const [hf, gf] = await Promise.all([h.evalJs(fpsExpr), g.evalJs(fpsExpr)]);
     check('联机中双方帧率流畅（>=40fps）', hf >= 40 && gf >= 40, JSON.stringify({ hostFps: hf, guestFps: gf }));
 
-    // 9. 断开
-    await h.evalJs(`document.getElementById('btnNetDisconnect').click()`);
-    await sleep(600);
+    // 11. 断开（战斗中点「断开连接」）：房主退出后加入者回选人页并收到对手已退出提示
+    await h.evalJs(`document.getElementById('btnNetDisconnect') && document.getElementById('btnNetDisconnect').click()`);
+    await sleep(700);
     const disc = { h: await h.evalJs(`window.__ARENA_QA__.state.net.connected`), g: await g.evalJs(`window.__ARENA_QA__.state.net.connected`) };
     check('断开后双方回到未连接状态', disc.h === false && disc.g === false, JSON.stringify(disc));
+
+    // 12. 备用回归：手动信令折叠区仍可用
+    await h.evalJs(`(() => { const d = document.getElementById('netManual'); d.open = true; d.scrollIntoView({ block: 'center' }); })()`);
+    await g.evalJs(`(() => { const d = document.getElementById('netManual'); d.open = true; d.scrollIntoView({ block: 'center' }); })()`);
+    await sleep(200);
+    await h.click('#btnHostCreate');
+    await h.waitFor(`document.getElementById('netOfferOut').value.length > 100`, 12000, 'host manual offer code');
+    const offer = await h.evalJs(`document.getElementById('netOfferOut').value`);
+    await g.evalJs(`(() => { const el = document.getElementById('netOfferIn'); el.value = ${JSON.stringify(offer)}; el.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+    await g.click('#btnGuestJoin');
+    await g.waitFor(`document.getElementById('netAnswerOut').value.length > 100`, 12000, 'guest manual answer code');
+    const answer = await g.evalJs(`document.getElementById('netAnswerOut').value`);
+    await h.evalJs(`(() => { const el = document.getElementById('netAnswerIn'); el.value = ${JSON.stringify(answer)}; el.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+    await h.click('#btnHostAccept');
+    await h.waitFor(`window.__ARENA_QA__.state.net.connected === true`, 15000, 'manual host connected');
+    await g.waitFor(`window.__ARENA_QA__.state.net.connected === true`, 15000, 'manual guest connected');
+    check('「手动信令连接（备用）」复制粘贴建房码/回码仍能手动连通', true, JSON.stringify({ offerLen: offer.length, answerLen: answer.length, side: await h.evalJs(`window.__ARENA_QA__.state.net.localSide`) }));
+    await h.click('#btnNetDisconnect');
+    await sleep(500);
 
     const allErrs = [...H.errs, ...G.errs].filter((e) => !/favicon/.test(e));
     check('联机全流程零 JS 异常 / console.error', allErrs.length === 0, JSON.stringify(allErrs.slice(0, 4)));

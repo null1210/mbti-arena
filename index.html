@@ -63,7 +63,9 @@ html { background: var(--parchment); }
 body {
   margin: 0;
   min-height: 100vh;
-  background: var(--parchment);
+  background-color: var(--parchment);
+  background-image: radial-gradient(circle at 1.5px 1.5px, rgba(74, 45, 49, 0.13) 1.4px, transparent 1.6px);
+  background-size: 12px 12px;
   color: var(--ink);
   font-family: var(--body);
   font-size: 15px;
@@ -147,41 +149,46 @@ a { color: inherit; }
   letter-spacing: 0.03em;
   cursor: pointer;
   text-decoration: none;
-  box-shadow: inset 2px 2px 0 var(--cream), inset -2px -2px 0 var(--parch-dk);
-  transition: transform 60ms steps(1), background-color 60ms steps(1);
+  box-shadow: inset 2px 2px 0 var(--cream), inset -2px -2px 0 var(--parch-dk), 3px 3px 0 var(--outline);
+  transition: transform 60ms steps(1), background-color 60ms steps(1), box-shadow 60ms steps(1);
 }
-.btn:hover { background: var(--brass-pale); }
-.btn:active { transform: translate(2px, 2px); box-shadow: inset 2px 2px 0 var(--parch-dk), inset -2px -2px 0 var(--cream); }
+.btn:hover { background: var(--brass-pale); transform: translate(-1px, -1px); box-shadow: inset 2px 2px 0 var(--cream), inset -2px -2px 0 var(--parch-dk), 4px 4px 0 var(--outline); }
+.btn:active { transform: translate(3px, 3px); box-shadow: inset 2px 2px 0 var(--parch-dk), inset -2px -2px 0 var(--cream), 0 0 0 var(--outline); }
 .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 .btn-primary {
   background: var(--brass);
   color: var(--outline);
-  box-shadow: inset 2px 2px 0 var(--brass-hi), inset -2px -2px 0 var(--brass-deep);
+  box-shadow: inset 2px 2px 0 var(--brass-hi), inset -2px -2px 0 var(--brass-deep), 3px 3px 0 var(--outline);
 }
-.btn-primary:hover { background: var(--brass-pale); }
+.btn-primary:hover { background: var(--brass-pale); box-shadow: inset 2px 2px 0 var(--brass-hi), inset -2px -2px 0 var(--brass-deep), 4px 4px 0 var(--outline); }
+.btn-primary:active { box-shadow: inset 2px 2px 0 var(--brass-deep), inset -2px -2px 0 var(--brass-hi), 0 0 0 var(--outline); }
 .btn-danger {
   background: var(--red);
   color: var(--cream);
-  box-shadow: inset 2px 2px 0 var(--red-hi), inset -2px -2px 0 var(--red-dark);
+  box-shadow: inset 2px 2px 0 var(--red-hi), inset -2px -2px 0 var(--red-dark), 3px 3px 0 var(--outline);
 }
 .btn-danger:hover { background: var(--red-hi); }
 .btn-small {
   min-height: 36px;
   padding: 9px 14px 7px;
   font-size: 17px;
-  box-shadow: inset 2px 2px 0 var(--cream), inset -2px -2px 0 var(--parch-dk);
+  box-shadow: inset 2px 2px 0 var(--cream), inset -2px -2px 0 var(--parch-dk), 2px 2px 0 var(--outline);
 }
+.btn-small:hover { box-shadow: inset 2px 2px 0 var(--cream), inset -2px -2px 0 var(--parch-dk), 3px 3px 0 var(--outline); }
+.btn-small:active { transform: translate(2px, 2px); box-shadow: inset 2px 2px 0 var(--parch-dk), inset -2px -2px 0 var(--cream), 0 0 0 var(--outline); }
+.btn-small.btn-primary { box-shadow: inset 2px 2px 0 var(--brass-hi), inset -2px -2px 0 var(--brass-deep), 2px 2px 0 var(--outline); }
+.btn-small.btn-primary:hover { box-shadow: inset 2px 2px 0 var(--brass-hi), inset -2px -2px 0 var(--brass-deep), 3px 3px 0 var(--outline); }
 
 .icon-btn {
   width: 40px; height: 40px; padding: 0;
   display: inline-grid; place-items: center;
   background: var(--paper);
   border: 2px solid var(--outline);
-  box-shadow: inset 2px 2px 0 var(--cream), inset -2px -2px 0 var(--parch-dk);
+  box-shadow: inset 2px 2px 0 var(--cream), inset -2px -2px 0 var(--parch-dk), 2px 2px 0 var(--outline);
   cursor: pointer;
 }
 .icon-btn:hover { background: var(--brass-pale); }
-.icon-btn:active { transform: translate(2px, 2px); box-shadow: inset 2px 2px 0 var(--parch-dk), inset -2px -2px 0 var(--cream); }
+.icon-btn:active { transform: translate(2px, 2px); box-shadow: inset 2px 2px 0 var(--parch-dk), inset -2px -2px 0 var(--cream), 0 0 0 var(--outline); }
 .icon-btn svg { width: 20px; height: 20px; shape-rendering: crispEdges; }
 .icon-btn .icon-off { display: none; }
 body.is-muted .icon-btn .icon-on { display: none; }
@@ -235,7 +242,7 @@ kbd {
   display: grid; place-items: center;
   background: var(--brass);
   border: 2px solid var(--outline);
-  box-shadow: inset 2px 2px 0 var(--brass-hi), inset -2px -2px 0 var(--brass-deep);
+  box-shadow: inset 2px 2px 0 var(--brass-hi), inset -2px -2px 0 var(--brass-deep), 3px 3px 0 var(--outline);
   font-family: var(--display-en);
   font-size: 12px;
   color: var(--outline);
@@ -265,7 +272,7 @@ kbd {
   padding: 7px 12px;
   background: var(--paper);
   border: 2px solid var(--outline);
-  box-shadow: inset 2px 2px 0 var(--cream), inset -2px -2px 0 var(--parch-dk);
+  box-shadow: inset 2px 2px 0 var(--cream), inset -2px -2px 0 var(--parch-dk), 2px 2px 0 var(--outline);
   font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
@@ -314,17 +321,61 @@ kbd {
 }
 .lead strong { color: var(--outline); font-weight: 900; }
 .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 22px; }
+.hero-cta .btn { position: relative; }
+.hero-cta .btn-primary { padding-left: 30px; padding-right: 26px; }
+.hero-cta .btn-primary::before {
+  content: ""; position: absolute; left: 12px; top: 50%; margin-top: -6px;
+  width: 0; height: 0;
+  border-top: 6px solid transparent; border-bottom: 6px solid transparent; border-left: 8px solid var(--outline);
+}
 .hero-facts {
-  display: flex; flex-wrap: wrap; gap: 10px 22px;
-  padding-top: 16px;
-  border-top: 2px solid var(--outline);
-  box-shadow: 0 -4px 0 -2px var(--parch-sh);
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
   max-width: 560px;
 }
-.fact { display: flex; align-items: baseline; gap: 7px; font-size: 13px; color: var(--ink); }
+.fact {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
+  min-width: 0; padding: 8px 10px 7px;
+  font-size: 11.5px; line-height: 1.45; color: var(--copper-dark);
+  background: var(--paper); border: 2px solid var(--outline); border-top: 5px solid var(--brass);
+  box-shadow: inset 2px 2px 0 var(--cream), inset -2px -2px 0 var(--parch-sh), 2px 2px 0 var(--outline);
+}
 .fact b {
-  font-family: var(--display-cn); font-weight: 400; font-size: 24px;
-  color: var(--red-dark); letter-spacing: 0.02em;
+  font-family: var(--display-cn); font-weight: 400; font-size: 25px; line-height: 1;
+  color: var(--outline); letter-spacing: 0.02em;
+}
+
+/* ---------- 首页玩法亮点条 ---------- */
+.home-features {
+  width: 100%; max-width: 1360px; margin: 0 auto;
+  padding: 0 clamp(16px, 3.4vw, 44px) 14px;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
+}
+.feature-tile {
+  display: flex; align-items: center; gap: 10px; min-width: 0;
+  padding: 9px 11px 8px;
+  background: var(--cream); border: 2px solid var(--outline);
+  box-shadow: inset 2px 2px 0 var(--paper), inset -2px -2px 0 var(--parch-sh), 3px 3px 0 var(--outline);
+}
+.ft-tag {
+  flex: 0 0 auto; width: 36px; height: 36px; display: grid; place-items: center;
+  font-style: normal; font-family: var(--display-en); font-size: 9px; line-height: 1;
+  color: var(--cream); background: var(--copper); border: 2px solid var(--outline);
+  box-shadow: inset 2px 2px 0 var(--copper-light), inset -2px -2px 0 var(--copper-dark);
+}
+.ft-copy { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ft-copy b { font-family: var(--display-cn); font-weight: 400; font-size: 18px; line-height: 1.05; letter-spacing: 0.03em; color: var(--outline); }
+.ft-copy span { font-size: 11.5px; line-height: 1.45; color: var(--ink); }
+@media (max-width: 960px) {
+  .home-features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .home-features { grid-template-columns: 1fr; gap: 8px; }
+  .hero-facts { gap: 8px; }
+  .fact { padding: 7px 8px 6px; }
+  .fact b { font-size: 21px; }
+  .rs-avatars span:nth-child(n+7) { display: none; }
+  .rs-avatars span { width: 30px; height: 30px; }
+  .rs-avatars img { width: 24px; height: 24px; }
 }
 
 .hero-stage { display: flex; flex-direction: column; align-items: center; gap: 12px; }
@@ -391,15 +442,20 @@ kbd {
   width: 100%;
   max-width: 1360px;
   margin: 0 auto;
-  padding: 0 clamp(16px, 3.4vw, 44px) 26px;
+  padding: 0 clamp(16px, 3.4vw, 44px) 30px;
   display: grid;
-  grid-template-columns: minmax(0, 1.28fr) minmax(0, 0.72fr);
-  gap: 14px;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: 16px;
+  align-items: stretch;
 }
-.lower-panel { padding: 14px 16px 12px; }
+.lower-panel {
+  padding: 14px 16px 14px;
+  box-shadow: inset 2px 2px 0 var(--cream), inset -2px -2px 0 var(--parch-sh), 4px 4px 0 var(--outline);
+}
+.panel-groups, .panel-controls { display: flex; flex-direction: column; min-width: 0; }
 .panel-head {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
   padding-bottom: 8px;
   border-bottom: 2px dashed var(--parch-dk);
 }
@@ -411,29 +467,58 @@ kbd {
   line-height: 1.1;
   letter-spacing: 0.03em;
 }
-.panel-head span { font-family: var(--display-en); font-size: 7px; color: var(--copper); }
-.group-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.panel-head h2::before {
+  content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 8px;
+  background: var(--red); border: 2px solid var(--outline); vertical-align: 1px;
+}
+.panel-head span {
+  font-family: var(--display-en); font-size: 7px; color: var(--copper);
+  padding: 3px 6px 2px; background: var(--brass-pale); border: 2px solid var(--outline);
+  white-space: nowrap;
+}
+.group-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .group-card {
   --g: var(--g-main);
-  display: flex; flex-direction: column; align-items: flex-start; gap: 5px;
-  padding: 8px 8px 9px;
-  background: var(--paper);
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+  padding: 9px 10px 10px;
+  background: var(--cream);
   border: 2px solid var(--outline);
   border-top: 6px solid var(--g);
+  box-shadow: inset 2px 2px 0 var(--paper), inset -2px -2px 0 var(--parch-sh), 2px 2px 0 var(--outline);
   min-width: 0;
 }
-.group-card .gc-top { display: flex; align-items: center; gap: 6px; width: 100%; }
-.group-card img { width: 48px; height: 48px; flex: 0 0 auto; object-fit: contain; image-rendering: pixelated; background: var(--g-soft); border: 2px solid var(--outline); }
-.group-card strong { display: block; font-family: var(--display-cn); font-weight: 400; font-size: 18px; line-height: 1.05; }
-.group-card em { display: block; font-family: var(--display-en); font-style: normal; font-size: 7px; line-height: 1.5; color: var(--copper); }
-.group-card p { margin: 0; font-size: 11.5px; line-height: 1.5; color: var(--ink); }
+.group-card .gc-top { display: flex; align-items: center; gap: 8px; width: 100%; }
+.group-card img { width: 56px; height: 56px; flex: 0 0 auto; object-fit: contain; image-rendering: pixelated; background: var(--g-soft); border: 2px solid var(--outline); box-shadow: 2px 2px 0 var(--outline); }
+.group-card strong { display: block; font-family: var(--display-cn); font-weight: 400; font-size: 19px; line-height: 1.05; }
+.group-card em { display: block; font-family: var(--display-en); font-style: normal; font-size: 7px; line-height: 1.6; color: var(--copper); }
+.group-card p { margin: 0; font-size: 12px; line-height: 1.5; color: var(--ink); }
+
+/* 首页 · 星座与七宗罪小画廊 */
+.home-roster { margin-top: auto; padding-top: 12px; }
+.roster-strip {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px 8px 8px;
+  background: var(--cream); border: 2px solid var(--outline); border-left: 6px solid var(--analyst);
+  box-shadow: 2px 2px 0 var(--outline);
+}
+.rs-avatars { display: flex; flex: 0 0 auto; padding-left: 6px; }
+.rs-avatars span {
+  width: 36px; height: 36px; margin-left: -6px; display: grid; place-items: center;
+  background: var(--paper); border: 2px solid var(--outline);
+}
+.rs-avatars span.sin { background: #efe3c2; }
+.rs-avatars img { width: 30px; height: 30px; object-fit: contain; image-rendering: pixelated; image-rendering: crisp-edges; }
+.rs-copy { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.rs-copy b { font-family: var(--display-cn); font-weight: 400; font-size: 17px; line-height: 1.15; color: var(--outline); letter-spacing: 0.02em; }
+.rs-copy span { font-size: 11.5px; line-height: 1.45; color: var(--ink); }
 
 .controls-list { display: flex; flex-direction: column; gap: 8px; }
 .control-row {
   display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
   padding: 7px 9px;
-  background: var(--paper);
+  background: var(--cream);
   border: 2px solid var(--outline);
+  box-shadow: 2px 2px 0 var(--outline);
 }
 .control-row .side {
   display: inline-flex; align-items: center; gap: 5px;
@@ -447,7 +532,56 @@ kbd {
 .control-row .keys .ku { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .control-row .keys .ku span { margin: 0; }
 .control-row .keys > span { display: inline-flex; align-items: center; }
-.home-tip { margin: 9px 0 0; font-size: 12px; line-height: 1.6; color: var(--copper-dark); }
+
+/* 首页 · 擂台机关图例（填充右栏留白，给新玩家一眼看懂机关） */
+.hazard-legend {
+  margin: auto 0 10px; padding: 9px 10px 8px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 7px 14px;
+  background: var(--paper); border: 2px dashed var(--parch-dk);
+}
+.hazard-legend .hl-title {
+  flex: 0 0 auto; padding: 2px 7px 1px;
+  background: var(--slate); color: var(--brass-pale);
+  font-family: var(--display-cn); font-size: 14px; font-weight: 400; line-height: 1.3; letter-spacing: 0.04em;
+  border: 2px solid var(--outline); box-shadow: 2px 2px 0 var(--outline);
+}
+.hazard-legend .hl-item {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; line-height: 1.3; color: var(--copper-dark); white-space: nowrap;
+}
+.hazard-legend .hl-ico {
+  width: 12px; height: 12px; flex: 0 0 auto; display: inline-block;
+  border: 2px solid var(--outline);
+}
+.hl-ico.hl-spring { background: var(--brass-hi); box-shadow: inset 0 -4px 0 var(--red); }
+.hl-ico.hl-belt { background: var(--slate); box-shadow: inset 4px 0 0 var(--brass); }
+.hl-ico.hl-bolt { background: var(--brass); box-shadow: inset 3px 3px 0 var(--brass-hi), inset -3px -3px 0 var(--red-dark); }
+.hl-ico.hl-crate { background: var(--copper-light); box-shadow: inset 0 0 0 2px var(--brass-pale); }
+
+/* 首页 · 折叠的完整规则 */
+.tip-fold { margin-top: 0; padding-top: 10px; border-top: 2px dashed var(--parch-dk); }
+.tip-fold summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; gap: 9px;
+  padding: 7px 10px 6px;
+  background: var(--cream); border: 2px solid var(--outline);
+  box-shadow: inset 2px 2px 0 var(--paper), inset -2px -2px 0 var(--parch-sh), 2px 2px 0 var(--outline);
+  font-family: var(--display-cn); font-size: 18px; line-height: 1.2; letter-spacing: 0.02em; color: var(--outline);
+  user-select: none;
+}
+.tip-fold summary::-webkit-details-marker { display: none; }
+.tip-fold summary::before {
+  content: ""; flex: 0 0 auto; width: 0; height: 0;
+  border-left: 7px solid var(--outline); border-top: 5px solid transparent; border-bottom: 5px solid transparent;
+  transition: transform 80ms steps(2);
+}
+.tip-fold[open] summary::before { transform: rotate(90deg); }
+.tip-fold summary:hover { background: var(--brass-pale); }
+.tip-fold .home-tip {
+  margin: 8px 0 0; padding: 9px 11px 8px;
+  background: var(--cream); border: 2px solid var(--outline);
+  font-size: 12px; line-height: 1.65; color: var(--copper-dark);
+  max-height: 300px; overflow-y: auto;
+}
 
 .site-foot {
   width: 100%; max-width: 1360px; margin: auto auto 0;
@@ -465,6 +599,9 @@ kbd {
 }
 .select-head {
   display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--outline);
+  box-shadow: 0 4px 0 -2px var(--parch-sh);
 }
 .select-head h2 {
   margin: 8px 0 0;
@@ -473,26 +610,27 @@ kbd {
 }
 .segmented {
   display: inline-flex;
-  padding: 3px;
+  padding: 4px;
   background: var(--parch-dk);
   border: 2px solid var(--outline);
-  box-shadow: inset 2px 2px 0 var(--parch-dk), inset -2px -2px 0 var(--cream);
-  gap: 3px;
+  box-shadow: inset 2px 2px 0 var(--parch-dk), inset -2px -2px 0 var(--cream), 3px 3px 0 var(--outline);
+  gap: 4px;
 }
 .seg-btn {
   border: 2px solid transparent;
+  border-radius: 0;
   background: transparent;
   padding: 9px 14px 7px;
   font-family: var(--display-cn);
   font-size: 19px; line-height: 1;
-  color: var(--ink); cursor: pointer;
+  color: var(--outline); cursor: pointer;
 }
 .seg-btn:hover { background: var(--brass-pale); border-color: var(--outline); }
 .seg-btn.active {
   background: var(--brass);
   border-color: var(--outline);
   color: var(--outline);
-  box-shadow: inset 2px 2px 0 var(--brass-hi), inset -2px -2px 0 var(--brass-deep);
+  box-shadow: inset 2px 2px 0 var(--brass-hi), inset -2px -2px 0 var(--brass-deep), 0 2px 0 var(--outline);
 }
 
 .dossier-row {
@@ -510,33 +648,41 @@ kbd {
   padding: 10px 12px 10px;
   background: var(--paper);
   border: 2px solid var(--outline);
-  box-shadow: inset 2px 2px 0 var(--cream), inset -2px -2px 0 var(--parch-sh);
+  box-shadow: inset 2px 2px 0 var(--cream), inset -2px -2px 0 var(--parch-sh), 4px 4px 0 var(--outline);
   cursor: pointer;
 }
 .dossier[data-player="1"] { --player: var(--p2); --player-soft: var(--p2-soft); }
 .dossier.active { outline: 4px solid var(--player); outline-offset: -4px; }
 .dossier:nth-child(1) { border-top: 6px solid var(--p1); }
 .dossier:nth-child(3) { border-top: 6px solid var(--p2); }
-.dossier-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.dossier-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin: -10px -12px 10px; padding: 7px 10px 6px;
+  background: var(--player-soft);
+  border-bottom: 2px solid var(--outline);
+}
 .player-flag {
   display: inline-flex; align-items: center; gap: 6px;
   background: var(--player); color: var(--cream);
   border: 2px solid var(--outline);
   padding: 4px 7px 3px;
+  box-shadow: 2px 2px 0 var(--outline);
   font-family: var(--display-en);
   font-size: 8px; line-height: 1.3;
 }
 .player-flag span { font-family: var(--display-cn); font-size: 14px; letter-spacing: 0.02em; }
 .pick-hint { font-size: 12px; font-weight: 700; color: var(--copper-dark); }
-.dossier[data-player="0"] .pick-hint { color: var(--p1); }
+.dossier[data-player="0"] .pick-hint { color: var(--red-dark); }
 .dossier[data-player="1"] .pick-hint { color: var(--p2); }
 .dossier-main { display: grid; grid-template-columns: 152px minmax(0, 1fr); gap: 12px; align-items: start; }
 .dossier-art {
   width: 152px; height: 152px;
   display: grid; place-items: center;
-  background: var(--g-soft);
+  background-color: var(--g-soft);
+  background-image: repeating-conic-gradient(rgba(16, 12, 10, 0.07) 0% 25%, transparent 0% 50%);
+  background-size: 12px 12px;
   border: 2px solid var(--outline);
-  box-shadow: inset 2px 2px 0 var(--cream), inset -2px -2px 0 var(--parch-dk);
+  box-shadow: inset 2px 2px 0 var(--cream), inset -2px -2px 0 var(--parch-dk), 3px 3px 0 var(--outline);
   overflow: hidden;
 }
 .dossier-art img { width: 144px; height: 144px; object-fit: contain; image-rendering: pixelated; image-rendering: crisp-edges; }
@@ -588,14 +734,23 @@ kbd {
   font-family: var(--display-en); font-size: 12px; line-height: 1;
 }
 
-.roster-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 2px; }
+.roster-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  margin-top: 4px; padding: 8px 12px 7px;
+  background: var(--paper); border: 2px solid var(--outline);
+  box-shadow: inset 2px 2px 0 var(--cream), inset -2px -2px 0 var(--parch-sh), 3px 3px 0 var(--outline);
+}
 .roster-head-left { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .roster-head h3 { margin: 0; font-family: var(--display-cn); font-weight: 400; font-size: 24px; line-height: 1; letter-spacing: 0.03em; }
+.roster-head h3::before {
+  content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 8px;
+  background: var(--brass); border: 2px solid var(--outline); vertical-align: 2px;
+}
 .roster-head p { margin: 0; font-size: 12px; color: var(--copper-dark); }
 .roster {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+  gap: 10px;
 }
 .roster-card {
   --g: var(--analyst); --g-soft: var(--analyst-soft); --g-ink: var(--cream);
@@ -606,13 +761,13 @@ kbd {
   background: var(--paper);
   border: 2px solid var(--outline);
   border-left: 6px solid var(--g);
-  box-shadow: inset 2px 2px 0 var(--cream), inset -2px -2px 0 var(--parch-sh);
+  box-shadow: inset 2px 2px 0 var(--cream), inset -2px -2px 0 var(--parch-sh), 2px 2px 0 var(--outline);
   cursor: pointer;
   text-align: left;
-  transition: transform 60ms steps(1);
+  transition: transform 60ms steps(1), box-shadow 60ms steps(1), background-color 60ms steps(1);
 }
-.roster-card:hover { background: var(--brass-pale); transform: translateY(-2px); }
-.roster-card:active { transform: translateY(0); }
+.roster-card:hover { background: var(--brass-pale); transform: translate(-1px, -1px); box-shadow: inset 2px 2px 0 var(--cream), inset -2px -2px 0 var(--parch-sh), 3px 3px 0 var(--outline); }
+.roster-card:active { transform: translate(2px, 2px); box-shadow: inset 2px 2px 0 var(--parch-dk), inset -2px -2px 0 var(--cream), 0 0 0 var(--outline); }
 .roster-card .rc-portrait {
   width: 70px; height: 70px; flex: 0 0 auto;
   display: grid; place-items: center;
@@ -641,7 +796,8 @@ kbd {
 
 .select-footer {
   display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-  margin-top: 2px;
+  margin-top: 2px; padding-top: 10px;
+  border-top: 2px solid var(--outline);
 }
 .select-note { margin: 0; flex: 1 1 320px; font-size: 12.5px; line-height: 1.55; color: var(--copper-dark); }
 .select-note.warn { color: var(--red-dark); font-weight: 700; }
@@ -660,7 +816,7 @@ kbd {
   width: 70px; height: 70px; flex: 0 0 auto;
   display: grid; place-items: center;
   border: 2px solid var(--outline);
-  box-shadow: inset 2px 2px 0 var(--cream), inset -2px -2px 0 var(--parch-dk);
+  box-shadow: inset 2px 2px 0 var(--cream), inset -2px -2px 0 var(--parch-dk), 3px 3px 0 var(--outline);
 }
 .fighter-hud.p1 .hud-portrait { background: var(--p1-soft); }
 .fighter-hud.p2 .hud-portrait { background: var(--p2-soft); }
@@ -679,10 +835,10 @@ kbd {
   border: 2px solid var(--outline);
   box-shadow: inset 2px 2px 0 var(--parch-dk), inset -2px -2px 0 var(--cream);
 }
-.hp-meter .blk { flex: 1 1 0; min-width: 0; background: var(--parch-sh); display: block; }
+.hp-meter .blk { flex: 1 1 0; min-width: 0; background: var(--parch-sh); display: block; box-shadow: inset 0 -3px 0 rgba(16, 12, 10, 0.16); }
 .hp-meter .blk.lag { background: var(--brass-pale); }
-.fighter-hud.p1 .hp-meter .blk.on { background: var(--p1); }
-.fighter-hud.p2 .hp-meter .blk.on { background: var(--p2); }
+.fighter-hud.p1 .hp-meter .blk.on { background: var(--p1); box-shadow: inset 0 -3px 0 rgba(16, 12, 10, 0.26), inset 0 2px 0 rgba(251, 243, 223, 0.32); }
+.fighter-hud.p2 .hp-meter .blk.on { background: var(--p2); box-shadow: inset 0 -3px 0 rgba(16, 12, 10, 0.26), inset 0 2px 0 rgba(251, 243, 223, 0.32); }
 .fighter-hud .hp-meter.low .blk.on { background: var(--red); }
 .hp-num { font-family: var(--display-en); font-size: 11px; line-height: 1; min-width: 30px; text-align: right; color: var(--outline); }
 .fighter-hud.p2 .hp-num { text-align: left; }
@@ -720,11 +876,17 @@ kbd {
 .stamina-meter .blk.on { background: #57bcc4; }
 .stamina-meter.low .blk.on { background: var(--red); }
 
-.battle-center { text-align: center; min-width: 132px; }
-.round-label { font-family: var(--display-cn); font-size: 17px; line-height: 1.1; letter-spacing: 0.04em; color: var(--outline); white-space: nowrap; }
-.battle-timer { font-family: var(--display-en); font-size: 22px; line-height: 1.45; color: var(--outline); }
-.fight-status { font-size: 11px; font-weight: 700; line-height: 1.3; color: var(--copper-dark); white-space: nowrap; }
-.fight-status.urgent { color: var(--red-dark); }
+.battle-center {
+  text-align: center; min-width: 132px;
+  padding: 3px 10px 2px;
+  background: var(--slate);
+  border: 2px solid var(--outline);
+  box-shadow: inset 2px 2px 0 var(--slate-hi), inset -2px -2px 0 var(--slate-dk), 3px 3px 0 var(--outline);
+}
+.round-label { font-family: var(--display-cn); font-size: 17px; line-height: 1.1; letter-spacing: 0.04em; color: var(--brass-pale); white-space: nowrap; }
+.battle-timer { font-family: var(--display-en); font-size: 22px; line-height: 1.45; color: var(--cream); }
+.fight-status { font-size: 11px; font-weight: 700; line-height: 1.3; color: var(--brass-hi); white-space: nowrap; }
+.fight-status.urgent { color: var(--red-hi); }
 
 .stage-wrap {
   position: relative;
@@ -735,7 +897,7 @@ kbd {
   margin: 8px auto 0;
   background: #d7bd95;
   border: 2px solid var(--outline);
-  box-shadow: inset 2px 2px 0 var(--cream), inset -2px -2px 0 var(--parch-sh);
+  box-shadow: inset 2px 2px 0 var(--cream), inset -2px -2px 0 var(--parch-sh), 4px 4px 0 var(--outline);
   overflow: hidden;
 }
 #arenaCanvas {
@@ -805,7 +967,7 @@ kbd {
   text-align: center;
   background: var(--paper);
   border: 2px solid var(--outline);
-  box-shadow: inset 2px 2px 0 var(--cream), inset -2px -2px 0 var(--parch-dk);
+  box-shadow: inset 2px 2px 0 var(--cream), inset -2px -2px 0 var(--parch-dk), 5px 5px 0 var(--outline);
 }
 .pause-card .eyebrow { font-size: 8px; margin-bottom: 10px; }
 .pause-card h3 { margin: 0 0 12px; font-family: var(--display-cn); font-weight: 400; font-size: 32px; line-height: 1; }
@@ -822,8 +984,12 @@ kbd {
   padding: 5px 8px;
   background: var(--paper);
   border: 2px solid var(--outline);
+  border-left: 8px solid var(--outline);
+  box-shadow: inset 2px 2px 0 var(--cream), inset -2px -2px 0 var(--parch-sh), 2px 2px 0 var(--outline);
   font-size: 11.5px; line-height: 1.3;
 }
+#guideWrap0 { border-left-color: var(--p1); }
+#guideWrap1 { border-left-color: var(--p2); }
 .key-guide .kg-side { font-family: var(--display-en); font-size: 7px; background: var(--outline); color: var(--cream); padding: 3px 4px 2px; }
 .key-guide .kg-side.p2 { background: var(--p2); }
 .key-guide .kg-side.p1 { background: var(--p1); }
@@ -880,7 +1046,7 @@ kbd {
   padding: 18px 16px 14px;
   background: var(--paper);
   border: 2px solid var(--outline);
-  box-shadow: inset 2px 2px 0 var(--cream), inset -2px -2px 0 var(--parch-sh);
+  box-shadow: inset 2px 2px 0 var(--cream), inset -2px -2px 0 var(--parch-sh), 5px 5px 0 var(--outline);
   overflow: hidden;
 }
 .result-confetti-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
@@ -900,7 +1066,7 @@ kbd {
   padding: 12px 10px 10px;
   background: var(--paper);
   border: 2px solid var(--outline);
-  box-shadow: inset 2px 2px 0 var(--cream), inset -2px -2px 0 var(--parch-sh);
+  box-shadow: inset 2px 2px 0 var(--cream), inset -2px -2px 0 var(--parch-sh), 3px 3px 0 var(--outline);
   min-width: 0;
 }
 .result-fighter[data-player="1"] { --player: var(--p2); }
@@ -923,7 +1089,7 @@ kbd {
 .result-score .rs-note { display: inline-block; margin-top: 4px; padding: 3px 7px 2px; background: var(--outline); color: var(--cream); font-size: 11px; font-weight: 700; line-height: 1.4; }
 
 .result-stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; width: 100%; max-width: 920px; }
-.result-stat { flex: 1 1 150px; max-width: 260px; padding: 9px 14px 8px; text-align: center; background: var(--paper); border: 2px solid var(--outline); box-shadow: inset 2px 2px 0 var(--cream), inset -2px -2px 0 var(--parch-sh); }
+.result-stat { flex: 1 1 150px; max-width: 260px; padding: 9px 14px 8px; text-align: center; background: var(--paper); border: 2px solid var(--outline); box-shadow: inset 2px 2px 0 var(--cream), inset -2px -2px 0 var(--parch-sh), 2px 2px 0 var(--outline); }
 .result-stat span { display: block; font-size: 11px; font-weight: 700; color: var(--copper-dark); line-height: 1.4; }
 .result-stat strong { display: block; font-family: var(--display-cn); font-weight: 400; font-size: 27px; line-height: 1.15; color: var(--outline); }
 .result-stat strong.en { font-family: var(--display-en); font-size: 16px; padding-top: 5px; }
@@ -1332,16 +1498,106 @@ body.is-touch-mode #screen-battle .stamina-meter { height: 7px; border-width: 1p
 .stage-btn b { font-family: var(--display-cn); font-size: 15px; font-weight: 400; line-height: 1.15; white-space: nowrap; }
 .stage-btn small { font-size: 10px; line-height: 1.2; color: var(--copper-dark); white-space: nowrap; }
 
+/* ===== 局域网联机面板（房间搜索 / 一键加入 / 手动信令备用） ===== */
 .net-panel {
   display: flex; flex-direction: column; gap: 10px;
-  margin: 0 0 14px; padding: 12px 14px;
+  margin: 0 0 16px; padding: 12px 14px 13px;
   border: 2px solid var(--outline); background: var(--paper);
-  box-shadow: 4px 4px 0 var(--outline);
+  box-shadow: inset 2px 2px 0 var(--cream), inset -2px -2px 0 var(--parch-sh), 4px 4px 0 var(--outline);
 }
-.net-panel-head { display: flex; flex-direction: column; gap: 3px; }
-.net-panel-head strong { font-family: var(--display-cn); font-size: 18px; color: var(--outline); }
-.net-panel-head span { font-size: 12px; color: var(--copper-dark); line-height: 1.5; }
-.net-status { font-size: 13px; color: var(--outline); padding: 6px 10px; border: 2px dashed var(--brass); background: var(--cream); }
+.net-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.net-title { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.net-pix {
+  position: relative; flex: 0 0 auto; width: 36px; height: 36px; margin-top: 2px;
+  background: var(--slate); border: 2px solid var(--outline);
+  box-shadow: inset 2px 2px 0 var(--slate-hi), inset -2px -2px 0 var(--slate-dk);
+}
+.net-pix::before {
+  content: ""; position: absolute; left: 7px; top: 8px; width: 18px; height: 4px;
+  background: var(--brass-hi); box-shadow: 0 8px 0 var(--brass-hi);
+}
+.net-pix::after {
+  content: ""; position: absolute; left: 7px; bottom: 5px; width: 4px; height: 4px;
+  background: var(--red-hi); box-shadow: 8px 0 0 var(--red-hi), 16px 0 0 var(--red-hi);
+}
+.net-title-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.net-title-copy strong {
+  font-family: var(--display-cn); font-weight: 400; font-size: 21px; line-height: 1.1;
+  letter-spacing: 0.03em; color: var(--outline);
+}
+.net-title-copy span { font-size: 12px; line-height: 1.5; color: var(--copper-dark); }
+.net-badge {
+  flex: 0 0 auto; padding: 4px 9px 3px;
+  border: 2px solid var(--outline); background: var(--parch-dk); color: var(--copper-dark);
+  font-size: 12px; font-weight: 700; line-height: 1.2; white-space: nowrap;
+  box-shadow: 2px 2px 0 var(--outline);
+}
+.net-badge[data-tone="wait"] { background: var(--brass); color: var(--outline); }
+.net-badge[data-tone="ok"] { background: #57bcc4; color: var(--outline); }
+.net-badge[data-tone="bad"] { background: var(--red); color: var(--cream); }
+.net-status {
+  padding: 7px 10px 6px; border: 2px dashed var(--brass-dark); background: var(--cream);
+  font-size: 13px; line-height: 1.5; color: var(--outline);
+}
+.net-lobby { display: flex; flex-wrap: wrap; gap: 10px; }
+.net-lobby .btn { flex: 1 1 190px; }
+.net-room-card {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 10px 12px; background: var(--cream);
+  border: 2px solid var(--outline); border-left: 8px solid var(--brass);
+  box-shadow: 2px 2px 0 var(--outline);
+}
+.nrc-main { display: flex; align-items: center; gap: 8px; }
+.nrc-label { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; color: var(--copper-dark); }
+.nrc-code {
+  padding: 5px 8px 3px 12px;
+  font-family: var(--display-en); font-size: 25px; line-height: 1.3; letter-spacing: 0.12em;
+  color: var(--brass-pale); background: var(--slate); border: 2px solid var(--outline);
+  box-shadow: inset 2px 2px 0 var(--slate-hi), inset -2px -2px 0 var(--slate-dk);
+}
+.nrc-hint { flex: 1 1 220px; margin: 0; font-size: 12px; line-height: 1.5; color: var(--ink); }
+.net-rooms { display: flex; flex-direction: column; gap: 8px; }
+.net-rooms-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.net-rooms-head b { font-family: var(--display-cn); font-weight: 400; font-size: 18px; line-height: 1.1; color: var(--outline); }
+.net-rooms-head > span:not(.net-rooms-acts) { font-size: 12px; color: var(--copper-dark); }
+.net-rooms-acts { margin-left: auto; display: inline-flex; gap: 6px; }
+.net-room-list {
+  list-style: none; margin: 0; padding: 0;
+  display: flex; flex-direction: column; gap: 6px;
+  max-height: 224px; overflow-y: auto;
+}
+.net-room-empty {
+  padding: 12px; text-align: center; font-size: 12px; color: var(--copper-dark);
+  background: var(--cream); border: 2px dashed var(--parch-dk);
+}
+.net-room-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 7px 9px; background: var(--cream); border: 2px solid var(--outline);
+  box-shadow: 2px 2px 0 var(--outline);
+}
+.nri-main { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.nri-code {
+  flex: 0 0 auto; padding: 6px 6px 4px 8px;
+  font-family: var(--display-en); font-size: 13px; line-height: 1.35; letter-spacing: 0.08em;
+  color: var(--brass-pale); background: var(--slate); border: 2px solid var(--outline);
+}
+.nri-info { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.nri-info b { font-size: 12.5px; line-height: 1.35; color: var(--outline); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nri-info b i { font-style: normal; font-family: var(--display-en); font-size: 8px; color: var(--red-dark); margin: 0 2px; }
+.nri-info span { font-size: 11px; color: var(--copper-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.net-join-btn { flex: 0 0 auto; min-height: 34px; padding: 7px 12px 5px; }
+.net-manual { border-top: 2px dashed var(--parch-dk); padding-top: 8px; }
+.net-manual summary {
+  list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+  padding: 3px 0; font-size: 13px; font-weight: 700; color: var(--copper-dark);
+}
+.net-manual summary::-webkit-details-marker { display: none; }
+.net-manual summary::before {
+  content: ""; width: 0; height: 0;
+  border-left: 7px solid var(--copper-dark); border-top: 5px solid transparent; border-bottom: 5px solid transparent;
+}
+.net-manual[open] summary::before { transform: rotate(90deg); }
+.net-manual-tip { margin: 4px 0 8px; font-size: 11.5px; color: var(--copper-dark); }
 .net-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .net-col { display: flex; flex-direction: column; gap: 7px; }
 .net-col b { font-size: 13px; color: var(--outline); }
@@ -1351,7 +1607,12 @@ body.is-touch-mode #screen-battle .stamina-meter { height: 7px; border-width: 1p
   font-family: var(--display-en), monospace; font-size: 11px; line-height: 1.4;
 }
 .net-col textarea[readonly] { color: var(--copper-dark); }
-@media (max-width: 720px) { .net-row { grid-template-columns: 1fr; } }
+@media (max-width: 720px) {
+  .net-row { grid-template-columns: 1fr; }
+  .net-lobby .btn { flex: 1 1 130px; }
+  .net-rooms-acts { margin-left: 0; }
+  .nrc-code { font-size: 22px; }
+}
 .stage-btn.active { background: var(--brass); color: var(--outline); }
 .stage-btn.active small { color: var(--outline); }
 .stage-btn.active::before { content: ""; }
@@ -1393,16 +1654,21 @@ body.is-touch-mode #screen-battle .stamina-meter { height: 7px; border-width: 1p
 .assist-picker {
   margin-top: 12px; padding: 10px 12px 9px;
   background: var(--paper); border: 2px solid var(--outline);
-  box-shadow: inset 2px 2px 0 var(--cream), inset -2px -2px 0 var(--parch-sh);
+  box-shadow: inset 2px 2px 0 var(--cream), inset -2px -2px 0 var(--parch-sh), 4px 4px 0 var(--outline);
 }
 .assist-picker-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
 .assist-picker-head strong { font-family: var(--display-cn); font-weight: 400; font-size: 20px; line-height: 1.1; color: var(--outline); }
+.assist-picker-head strong::before {
+  content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 8px;
+  background: var(--red); border: 2px solid var(--outline); vertical-align: 1px;
+}
 .assist-picker-head span { font-size: 11.5px; color: var(--copper-dark); font-weight: 600; }
 .assist-slots { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
 .assist-slot {
   --slot-col: var(--p1);
   padding: 7px 9px 6px; background: var(--cream); border: 2px solid var(--outline);
   border-top: 4px solid var(--slot-col);
+  box-shadow: 2px 2px 0 var(--outline);
 }
 .assist-slot[data-slot="1"] { --slot-col: var(--p2); }
 .assist-slot-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
@@ -1556,12 +1822,32 @@ body.is-touch-mode #screen-battle .stamina-meter { height: 7px; border-width: 1p
       </section>
     </main>
 
+    <section class="home-features" aria-label="玩法亮点">
+      <div class="feature-tile">
+        <i class="ft-tag" aria-hidden="true">01</i>
+        <div class="ft-copy"><b>顿帧打击</b><span>命中白闪、冲击星与震屏，弹反、替身、幽步一应俱全</span></div>
+      </div>
+      <div class="feature-tile">
+        <i class="ft-tag" aria-hidden="true">02</i>
+        <div class="ft-copy"><b>专属连段</b><span>28 位角色各有 3~5 段普攻链与四向分支招式</span></div>
+      </div>
+      <div class="feature-tile">
+        <i class="ft-tag" aria-hidden="true">03</i>
+        <div class="ft-copy"><b>七宗罪援助</b><span>冷却制召唤援助，抬手可被打断、招式可格挡反制</span></div>
+      </div>
+      <div class="feature-tile">
+        <i class="ft-tag" aria-hidden="true">04</i>
+        <div class="ft-copy"><b>长卷轴擂台</b><span>五座机关擂台：跳台、弹簧、传送带与落雷各怀心机</span></div>
+      </div>
+    </section>
+
     <section class="home-lower" aria-label="人格分组与操作说明">
-      <div class="lower-panel px-box">
+      <div class="lower-panel px-box panel-groups">
         <div class="panel-head"><h2>十六型人格，十六套技能</h2><span>CHOOSE YOUR TYPE</span></div>
         <div class="group-cards" id="groupCards"></div>
+        <div class="home-roster" id="homeRoster"></div>
       </div>
-      <div class="lower-panel px-box">
+      <div class="lower-panel px-box panel-controls">
         <div class="panel-head"><h2>键位与胜负</h2><span>HOW TO FIGHT</span></div>
         <div class="controls-list">
           <div class="control-row touch-row">
@@ -1588,7 +1874,17 @@ body.is-touch-mode #screen-battle .stamina-meter { height: 7px; border-width: 1p
             <span class="keys"><span class="ku"><kbd>←</kbd><kbd>→</kbd><span>移动</span></span><span class="ku"><kbd>2</kbd><span>跳</span></span><span class="ku"><kbd>↓</kbd><span>防御</span></span><span class="ku"><kbd>1</kbd><span>连段</span></span><span class="ku"><kbd>↑+1</kbd><span>上挑</span></span><span class="ku"><kbd>↓+1</kbd><span>扫堂</span></span><span class="ku"><kbd>3</kbd><span>冲刺/受身</span></span><span class="ku"><kbd>4</kbd><span>技能</span></span><span class="ku"><kbd>5</kbd><span>必杀</span></span><span class="ku"><kbd>6</kbd><span>替身</span></span></span>
           </div>
         </div>
-        <p class="home-tip" id="homeTip">键位与《死神VS火影》一致：P1 用 WASD + J/K/L/U/I/O，P2 用方向键 + 1/2/3/4/5/6（数字键支持主键盘与小键盘）。每回合 100 血、60 秒，三局两胜。K/2 跳跃（可二段跳），W/↑ 与 S/↓ 作为组合方向键：W+J / ↑+1 无视防御上挑，S+J / ↓+1 无视防御扫堂。地面 J/1 连按打出专属 3~5 段普攻链（近身高伤利刃重锤衔接激光/蝴蝶/试剂/长鞭，终结段远程法阵带预警可走位躲开）；空中 J/1 可两连斩，空中 S+J / ↓+1 为下劈俯冲，空中也能释放 U/I。S/↓ 正面格挡：刚按下 0.15 秒内挡下普通攻击会触发「精准弹反」，无伤、回气并震退硬直对手，久按只算普通格挡，技能与破防技不能弹反。被击飞到空中按 L/3 受身；在地面被连段打中时按 L/3（可带左右方向）受身翻滚脱身；受击硬直（包括顿帧瞬间）里按 O/6 消耗 50 能量即可替身绕到对手身后，能量过半就能反打。连段越长伤害与硬直越短、击退越远，挨打同样回气。U/4 释放每位人格专属技能，I/5 在能量满 100 后释放奥义；选人页可查看技能与奥义说明。L/3 带无敌帧冲刺，P 或 Esc 暂停。BVN 手感升级：U/4 主技能冷却缩短至 0.75 秒（二技/三技独立冷却），必杀能量跨回合保留（仅新整场清零）；新增青蓝耐力条，瞬步/幽步/格挡消耗耐力，耐力耗尽被重击会「破防」陷入长硬直。幽步 W+L 幽腾斜上、S+L 地面滑步/空中下砸可取消普攻与已出手技能后摇；纽瞬（普攻出手后按 L 瞬步取消）与纽跃（普攻后按 K 起跳）衔接连招。非受击时按 O/6 或格挡中按 O/6 消耗 40 气发动「灵压爆发」震开近身对手，受击中按 O/6 仍是 50 气替身；16 人格已换装多帧骨骼像素动作帧。</p>
+        <div class="hazard-legend" aria-label="擂台机关图例">
+          <b class="hl-title">机关图例</b>
+          <span class="hl-item"><i class="hl-ico hl-spring" aria-hidden="true"></i>弹簧 · 弹上高台</span>
+          <span class="hl-item"><i class="hl-ico hl-belt" aria-hidden="true"></i>传送带 · 顺向加速</span>
+          <span class="hl-item"><i class="hl-ico hl-bolt" aria-hidden="true"></i>落雷 · 预警后劈落</span>
+          <span class="hl-item"><i class="hl-ico hl-crate" aria-hidden="true"></i>掩体 · 打碎开路</span>
+        </div>
+        <details class="tip-fold" id="tipFold">
+          <summary>完整规则 · 进阶连招手册</summary>
+          <p class="home-tip" id="homeTip">键位与《死神VS火影》一致：P1 用 WASD + J/K/L/U/I/O，P2 用方向键 + 1/2/3/4/5/6（数字键支持主键盘与小键盘）。每回合 100 血、60 秒，三局两胜。K/2 跳跃（可二段跳），W/↑ 与 S/↓ 作为组合方向键：W+J / ↑+1 无视防御上挑，S+J / ↓+1 无视防御扫堂。地面 J/1 连按打出专属 3~5 段普攻链（近身高伤利刃重锤衔接激光/蝴蝶/试剂/长鞭，终结段远程法阵带预警可走位躲开）；空中 J/1 可两连斩，空中 S+J / ↓+1 为下劈俯冲，空中也能释放 U/I。S/↓ 正面格挡：刚按下 0.15 秒内挡下普通攻击会触发「精准弹反」，无伤、回气并震退硬直对手，久按只算普通格挡，技能与破防技不能弹反。被击飞到空中按 L/3 受身；在地面被连段打中时按 L/3（可带左右方向）受身翻滚脱身；受击硬直（包括顿帧瞬间）里按 O/6 消耗 50 能量即可替身绕到对手身后，能量过半就能反打。连段越长伤害与硬直越短、击退越远，挨打同样回气。U/4 释放每位人格专属技能，I/5 在能量满 100 后释放奥义；选人页可查看技能与奥义说明。L/3 带无敌帧冲刺，P 或 Esc 暂停。BVN 手感升级：U/4 主技能冷却缩短至 0.75 秒（二技/三技独立冷却），必杀能量跨回合保留（仅新整场清零）；新增青蓝耐力条，瞬步/幽步/格挡消耗耐力，耐力耗尽被重击会「破防」陷入长硬直。幽步 W+L 幽腾斜上、S+L 地面滑步/空中下砸可取消普攻与已出手技能后摇；纽瞬（普攻出手后按 L 瞬步取消）与纽跃（普攻后按 K 起跳）衔接连招。非受击时按 O/6 或格挡中按 O/6 消耗 40 气发动「灵压爆发」震开近身对手，受击中按 O/6 仍是 50 气替身；16 人格已换装多帧骨骼像素动作帧。</p>
+        </details>
       </div>
     </section>
 
@@ -1639,27 +1935,64 @@ body.is-touch-mode #screen-battle .stamina-meter { height: 7px; border-width: 1p
       </div>
 
       <section class="net-panel" id="netPanel" hidden aria-label="局域网联机连接">
-        <div class="net-panel-head">
-          <strong>局域网联机</strong>
-          <span>两人连同一 Wi-Fi，按下方代码手动交换建立点对点连接；房主为红框 P1，加入者为蓝框 P2。</span>
-        </div>
-        <div class="net-status" id="netStatus">尚未连接：房主先生成建房码，加入者粘贴后生成回码。</div>
-        <div class="net-row">
-          <div class="net-col">
-            <b>房主（红框 P1）</b>
-            <textarea id="netOfferOut" readonly rows="3" placeholder="点「生成建房码」后，把这里出现的代码发给对手"></textarea>
-            <button class="btn btn-small" id="btnHostCreate" type="button">生成建房码</button>
-            <textarea id="netAnswerIn" rows="3" placeholder="粘贴对手发来的回码后点「接受连接」"></textarea>
-            <button class="btn btn-small" id="btnHostAccept" type="button">接受连接</button>
+        <div class="net-head">
+          <div class="net-title">
+            <i class="net-pix" aria-hidden="true"></i>
+            <div class="net-title-copy">
+              <strong>局域网联机</strong>
+              <span>房主点「创建房间」一键开房；其他玩家点「搜索房间」找到后点「加入」即可。房主=红框 P1，加入者=蓝框 P2。</span>
+            </div>
           </div>
-          <div class="net-col">
-            <b>加入者（蓝框 P2）</b>
-            <textarea id="netOfferIn" rows="3" placeholder="粘贴房主发来的建房码"></textarea>
-            <button class="btn btn-small" id="btnGuestJoin" type="button">连接并生成回码</button>
-            <textarea id="netAnswerOut" readonly rows="3" placeholder="连接成功后把这里出现的回码发给房主"></textarea>
-          </div>
+          <span class="net-badge" id="netBadge" data-tone="">未连接</span>
         </div>
-        <button class="btn btn-small" id="btnNetDisconnect" type="button">断开连接</button>
+
+        <div class="net-status" id="netStatus" role="status" aria-live="polite">选择「创建房间」或「搜索房间」开始联机。</div>
+
+        <div class="net-lobby" id="netLobby" role="group" aria-label="房间操作">
+          <button class="btn btn-primary" id="btnRoomCreate" type="button">创建房间</button>
+          <button class="btn" id="btnRoomSearch" type="button">搜索房间</button>
+        </div>
+
+        <div class="net-room-card" id="netRoomCard" hidden>
+          <div class="nrc-main">
+            <span class="nrc-label">房间号</span>
+            <strong class="nrc-code" id="netRoomCode">----</strong>
+          </div>
+          <p class="nrc-hint" id="netRoomHint">等待玩家加入…</p>
+          <button class="btn btn-small" id="btnNetDisconnect" type="button">解散房间</button>
+        </div>
+
+        <div class="net-rooms" id="netRooms" hidden>
+          <div class="net-rooms-head">
+            <b>搜索到的房间</b>
+            <span id="netRoomsState">正在搜索…</span>
+            <span class="net-rooms-acts">
+              <button class="btn btn-small" id="btnRoomsRefresh" type="button">重新搜索</button>
+              <button class="btn btn-small" id="btnRoomsClose" type="button">关闭列表</button>
+            </span>
+          </div>
+          <ul class="net-room-list" id="netRoomList"></ul>
+        </div>
+
+        <details class="net-manual" id="netManual">
+          <summary>手动信令连接（备用）</summary>
+          <p class="net-manual-tip">大厅连不上时可用：两人连同一 Wi-Fi 或互发文本，按下方代码手动交换建立点对点连接。</p>
+          <div class="net-row">
+            <div class="net-col">
+              <b>房主（红框 P1）</b>
+              <textarea id="netOfferOut" readonly rows="3" placeholder="点「生成建房码」后，把这里出现的代码发给对手"></textarea>
+              <button class="btn btn-small" id="btnHostCreate" type="button">生成建房码</button>
+              <textarea id="netAnswerIn" rows="3" placeholder="粘贴对手发来的回码后点「接受连接」"></textarea>
+              <button class="btn btn-small" id="btnHostAccept" type="button">接受连接</button>
+            </div>
+            <div class="net-col">
+              <b>加入者（蓝框 P2）</b>
+              <textarea id="netOfferIn" rows="3" placeholder="粘贴房主发来的建房码"></textarea>
+              <button class="btn btn-small" id="btnGuestJoin" type="button">连接并生成回码</button>
+              <textarea id="netAnswerOut" readonly rows="3" placeholder="连接成功后把这里出现的回码发给房主"></textarea>
+            </div>
+          </div>
+        </details>
       </section>
 
       <div class="dossier-row">
@@ -2638,6 +2971,7 @@ const SPRITE_FRAME_PACK = [{"pal":[[226,219,213],[220,201,177],[200,187,175],[16
     boltFlashPrev: 0,
     net: {
       role: null, connected: false, localSide: 0, remote: null, netEv: 0,
+      roomCode: '', searching: false, searched: false, lobbyOnline: false, roomFull: false, found: {},
       snap: { f: [[], []], phase: 0, hitstop: 0, score: [0, 0], total: 0, rounds: 0, winner: -1, reason: 0, roundWinner: -1, ev: 0 },
     },
   };
@@ -2714,6 +3048,7 @@ const SPRITE_FRAME_PACK = [{"pal":[[226,219,213],[220,201,177],[200,187,175],[16
     clearTouchControls();
     releaseWakeLock();
     if (state.matchMode === 'net' || state.mode === 'net') netDisconnect(true);
+    netSearchStop();
     const battleEl = $('screen-battle');
     if (battleEl) battleEl.classList.remove('is-paused');
     const pausePanel = $('pausePanel');
@@ -2748,6 +3083,16 @@ const SPRITE_FRAME_PACK = [{"pal":[[226,219,213],[220,201,177],[200,187,175],[16
           <p>${g.blurb}</p>
         </div>`;
       }).join('');
+    }
+    const strip = $('homeRoster');
+    if (strip) {
+      if (!SIN_SRC[0]) SINS.forEach((s, k) => { const el = $('asset-' + s.code); SIN_SRC[k] = el ? el.src : ''; });
+      const zodiac = [16, 18, 20, 22, 24, 26].filter((i) => CHARS[i]).map((i) => `<span title="${CHARS[i].code} ${CHARS[i].name}"><img src="${CHAR_SRC[i]}" alt="" width="30" height="30"></span>`).join('');
+      const sins = SINS.slice(0, 3).map((s, k) => `<span class="sin" title="${s.name}援助"><img src="${SIN_SRC[k]}" alt="" width="30" height="30"></span>`).join('');
+      strip.innerHTML = `<div class="roster-strip">
+        <div class="rs-avatars" aria-hidden="true">${zodiac}${sins}</div>
+        <div class="rs-copy"><b>12 星座 + 7 宗罪援助</b><span>黄道十二宫全员可选；七宗罪当《死神VS火影》式冷却召唤，选人页可随时更换。</span></div>
+      </div>`;
     }
     const chip = $('recordChipText');
     if (chip) {
@@ -3558,6 +3903,11 @@ const SPRITE_FRAME_PACK = [{"pal":[[226,219,213],[220,201,177],[200,187,175],[16
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     const netPanel = $('netPanel'); if (netPanel) netPanel.hidden = mode !== 'net';
+    if (mode !== 'net') {
+      netSearchStop();
+      const rp = $('netRooms'); if (rp) rp.hidden = true;
+      if (state.net.role || state.net.connected || NET.pc) netDisconnect(true);
+    }
     if (mode === 'net') state.active = state.net.localSide;
     setText($('selectTitle'), mode === 'ai' ? '挑一个对手，也挑一个自己' : '选择你的小人');
     setText($('pickFlag0'), 'P1');
@@ -4017,12 +4367,159 @@ const SPRITE_FRAME_PACK = [{"pal":[[226,219,213],[220,201,177],[200,187,175],[16
     }
   }
 
-  // ================= 局域网联机（WebRTC 数据通道 · 手动信令） =================
-  const NET = { pc: null, dc: null, iceBuf: [] };
+  // ================= 局域网联机（WebRTC 数据通道 + 房间匹配大厅 + 手动信令备用） =================
+  // 匹配大厅用公共 MQTT-over-WebSocket 转发：房主点「创建房间」后每 2 秒在大厅公告（retained），
+  // 其他玩家点「搜索房间」列出正在开房的房间，点「加入」即经大厅自动交换 WebRTC 信令；
+  // 数据通道打通后立刻关闭大厅连接，对战输入与快照全程点对点直连。
+  const NET = {
+    pc: null, dc: null, iceBuf: [],
+    hostId: '', guestId: '', offerFor: 0, offerBusy: false, offerQueue: 0, lastOfferAt: 0,
+    mq: null, mqBrokerIdx: 0, mqRetry: 0, hb: null,
+    search: null, searchToken: null, searchTimer: 0, searchInterval: 0,
+    joinTimer: 0, joinUntil: 0,
+  };
+  const NET_BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+  const NET_TOPIC = 'mbtiarena/v2';
+  const NET_CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const NET_TE = new TextEncoder();
+  const NET_TD = new TextDecoder();
+
+  function netTopic() { return NET_TOPIC + '/' + Array.prototype.slice.call(arguments).join('/'); }
+  function netText(s) { return NET_TE.encode(String(s == null ? '' : s)); }
+  function netEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function netNewCode() {
+    let s = '';
+    for (let i = 0; i < 4; i++) s += NET_CODE_CHARS[Math.floor(Math.random() * NET_CODE_CHARS.length)];
+    return s;
+  }
+  function netNewId(prefix) { return prefix + '_' + Math.random().toString(36).slice(2, 10); }
+  function netU16(n) { return [(n >> 8) & 0xff, n & 0xff]; }
+  function netVarLen(n) { const out = []; do { let b = n % 128; n = Math.floor(n / 128); if (n > 0) b |= 0x80; out.push(b); } while (n > 0); return out; }
+  function netMqStr(s) { const b = netText(s); const out = new Array(2 + b.length); out[0] = (b.length >> 8) & 0xff; out[1] = b.length & 0xff; for (let i = 0; i < b.length; i++) out[2 + i] = b[i]; return out; }
+  function netMqFrame(first, body) {
+    const v = netVarLen(body.length);
+    const out = new Uint8Array(1 + v.length + body.length);
+    out[0] = first;
+    out.set(v, 1);
+    out.set(body, 1 + v.length);
+    return out;
+  }
+
+  // 极简 MQTT 3.1.1 over WebSocket 客户端（QoS0、clean session、支持 retain）：只够大厅公告与信令转发。
+  function netMqConnect(url, onMsg, onClose) {
+    return new Promise((resolve, reject) => {
+      let ws;
+      try { ws = new WebSocket(url, 'mqtt'); } catch (err) { reject(err); return; }
+      ws.binaryType = 'arraybuffer';
+      const client = {
+        url, closing: false, ready: false, pid: 1, ping: 0, timer: 0,
+        subscribe(filter) {
+          if (ws.readyState !== 1) return;
+          ws.send(netMqFrame(0x82, netU16(client.pid++).concat(netMqStr(filter), [0])));
+        },
+        publish(topic, text, retain) {
+          if (ws.readyState !== 1) return;
+          const t = netText(topic), p = netText(text || '');
+          const body = new Uint8Array(2 + t.length + p.length);
+          body[0] = (t.length >> 8) & 0xff;
+          body[1] = t.length & 0xff;
+          body.set(t, 2);
+          body.set(p, 2 + t.length);
+          ws.send(netMqFrame(0x30 | (retain ? 1 : 0), body));
+        },
+        close() {
+          clearInterval(client.ping); clearTimeout(client.timer);
+          try { if (ws.readyState === 1) ws.send(new Uint8Array([0xe0, 0x00])); } catch (_) { /* ignore */ }
+          try { ws.close(); } catch (_) { /* ignore */ }
+        },
+      };
+      let settled = false, buf = new Uint8Array(0);
+      const settleFail = (err) => {
+        if (settled) return;
+        settled = true; clearTimeout(client.timer); clearInterval(client.ping);
+        try { ws.close(); } catch (_) { /* ignore */ }
+        reject(err || new Error('mqtt error'));
+      };
+      client.timer = setTimeout(() => settleFail(new Error('mqtt timeout')), 7000);
+      ws.onopen = () => {
+        const cid = 'mbta_' + Math.random().toString(36).slice(2, 10);
+        const body = netMqStr('MQTT').concat([4, 0x02, 0x00, 0x3c], netMqStr(cid));
+        ws.send(netMqFrame(0x10, body));
+        client.ping = setInterval(() => { if (ws.readyState === 1) ws.send(new Uint8Array([0xc0, 0x00])); }, 25000);
+      };
+      ws.onmessage = (ev) => {
+        let chunk;
+        try { chunk = ev.data instanceof ArrayBuffer ? new Uint8Array(ev.data) : new Uint8Array(ev.data.buffer || ev.data); } catch (_) { return; }
+        const next = new Uint8Array(buf.length + chunk.length);
+        next.set(buf); next.set(chunk, buf.length); buf = next;
+        while (buf.length >= 2) {
+          const first = buf[0], type = first >> 4, flags = first & 0x0f;
+          let mult = 1, len = 0, i = 1, done = false;
+          for (; i < buf.length && i <= 4; i++) {
+            len += (buf[i] & 0x7f) * mult; mult *= 128;
+            if ((buf[i] & 0x80) === 0) { done = true; i++; break; }
+          }
+          if (!done || buf.length < i + len) break;
+          const body = buf.subarray(i, i + len);
+          buf = buf.slice(i + len);
+          if (type === 2) {
+            clearTimeout(client.timer);
+            if (body[1] === 0) { settled = true; client.ready = true; resolve(client); }
+            else settleFail(new Error('connack ' + body[1]));
+          } else if (type === 3) {
+            const qos = (flags >> 1) & 3;
+            const tl = (body[0] << 8) | body[1];
+            const topic = NET_TD.decode(body.subarray(2, 2 + tl));
+            let off = 2 + tl;
+            if (qos > 0) off += 2;
+            const payload = NET_TD.decode(body.subarray(off));
+            try { onMsg(topic, payload); } catch (_) { /* ignore */ }
+          }
+        }
+      };
+      ws.onerror = () => settleFail(new Error('ws error'));
+      ws.onclose = () => {
+        clearTimeout(client.timer); clearInterval(client.ping);
+        if (!settled) { settled = true; reject(new Error('ws closed')); return; }
+        client.ready = false;
+        if (onClose && !client.closing) { try { onClose(); } catch (_) { /* ignore */ } }
+      };
+    });
+  }
+
+  async function netMqPoolConnect(onMsg, onClose) {
+    let lastErr = null;
+    for (let n = 0; n < NET_BROKERS.length; n++) {
+      const idx = (NET.mqBrokerIdx + n) % NET_BROKERS.length;
+      try {
+        const c = await netMqConnect(NET_BROKERS[idx], onMsg, onClose);
+        NET.mqBrokerIdx = idx;
+        return c;
+      } catch (err) { lastErr = err; }
+    }
+    throw lastErr || new Error('no broker');
+  }
+
+  function netMqClose() {
+    if (NET.mq) { NET.mq.closing = true; try { NET.mq.close(); } catch (_) { /* ignore */ } NET.mq = null; }
+  }
 
   function netEncode(obj) { return btoa(unescape(encodeURIComponent(JSON.stringify(obj)))); }
   function netDecode(str) { return JSON.parse(decodeURIComponent(escape(atob(String(str || '').trim())))); }
   function netStatusMsg(msg) { const el = $('netStatus'); if (el) setText(el, msg); }
+  function netBadge(text, tone) {
+    const el = $('netBadge');
+    if (!el) return;
+    setText(el, text);
+    el.dataset.tone = tone || '';
+  }
+  function netRoomCard(show, hint) {
+    const card = $('netRoomCard');
+    if (card) card.hidden = !show;
+    if (hint != null) { const h = $('netRoomHint'); if (h) setText(h, hint); }
+    const dc = $('btnNetDisconnect');
+    if (dc) setText(dc, state.net.connected ? '断开连接' : '解散房间');
+  }
 
   function netLocalInput() {
     // 本机按键（P1 码位）打包成远程玩家的输入快照：[dx, K, S, J, U, L, I, O, W, assist]
@@ -4045,7 +4542,15 @@ const SPRITE_FRAME_PACK = [{"pal":[[226,219,213],[220,201,177],[200,187,175],[16
     NET.dc = dc;
     dc.onopen = () => { state.net.connected = true; netOnOpen(); };
     dc.onmessage = (e) => { let m; try { m = JSON.parse(e.data); } catch (_) { return; } netOnMessage(m); };
-    dc.onclose = () => { state.net.connected = false; state.net.remote = null; if (state.screen === 'select') netStatusMsg('连接已断开，可重新生成或粘贴代码。'); };
+    dc.onclose = () => {
+      const was = state.net.connected;
+      state.net.connected = false; state.net.remote = null;
+      if (state.screen === 'select') {
+        netBadge('未连接', '');
+        netRoomCard(false);
+        netStatusMsg(was ? '对手已离开，连接断开；可重新创建或搜索房间。' : '连接已断开，可重新创建或搜索房间。');
+      }
+    };
     dc.onerror = () => { state.net.connected = false; };
   }
 
@@ -4058,11 +4563,361 @@ const SPRITE_FRAME_PACK = [{"pal":[[226,219,213],[220,201,177],[200,187,175],[16
     });
   }
 
-  async function netHostCreate() {
+  // ---------- 房主：一键创建房间 + 大厅公告 + 自动应答加入者 ----------
+  function netHostPublish(obj) {
+    if (!NET.mq || !state.net.roomCode) return;
+    NET.mq.publish(netTopic('room', state.net.roomCode, 'h'), JSON.stringify(obj));
+  }
+
+  function netHostAnnounce() {
+    if (!NET.mq || state.net.role !== 'host' || !state.net.roomCode) return;
+    const stg = STAGE_DEFS[state.stage] || {};
+    const c0 = CHARS[state.picks[0]] || {};
+    const c1 = CHARS[state.picks[1]] || {};
+    NET.mq.publish(netTopic('lobby', state.net.roomCode), JSON.stringify({
+      v: 2, code: state.net.roomCode, host: NET.hostId, ts: Date.now(), full: !!state.net.connected,
+      stage: state.stage, stageName: stg.name || '',
+      p1: c0.code || '', p1Name: c0.name || '', p2: c1.code || '', p2Name: c1.name || '',
+    }), true);
+  }
+
+  function netHostHeartbeat(on) {
+    clearInterval(NET.hb); NET.hb = null;
+    if (on) { netHostAnnounce(); NET.hb = setInterval(() => netHostAnnounce(), 2000); }
+  }
+
+  async function netHostOfferTo(guestId) {
+    if (!guestId || state.net.role !== 'host') return;
+    if (state.net.connected) { netHostPublish({ t: 'busy', to: guestId }); return; }
+    if (NET.offerBusy) { NET.offerQueue = guestId; return; }
+    NET.offerBusy = true;
+    NET.offerFor = guestId;
+    NET.lastOfferAt = Date.now();
+    try {
+      if (NET.pc) { try { NET.pc.onicecandidate = null; NET.pc.close(); } catch (_) { /* ignore */ } NET.pc = null; NET.dc = null; }
+      NET.iceBuf = [];
+      const pc = new RTCPeerConnection({ iceServers: [] });
+      NET.pc = pc;
+      pc.onicecandidate = (e) => { if (e.candidate) NET.iceBuf.push(e.candidate); };
+      const dc = pc.createDataChannel('arena', { ordered: true });
+      netBindChannel(dc);
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      await netWaitIce(pc);
+      if (NET.pc !== pc || state.net.role !== 'host' || state.net.connected) return;
+      netHostPublish({ t: 'offer', from: NET.hostId, to: guestId, sdp: pc.localDescription, ice: NET.iceBuf });
+      netStatusMsg('有玩家请求加入，正在建立点对点连接…');
+      netBadge('接通中', 'wait');
+      netRoomCard(true, '有玩家正在加入；若几秒后仍未连上，请让对方重新点一次「加入」。');
+    } catch (_) {
+      netStatusMsg('建立连接时出错，请等对方重新点「加入」。');
+    } finally {
+      NET.offerBusy = false;
+      const q = NET.offerQueue; NET.offerQueue = 0;
+      if (q) netHostOfferTo(q);
+    }
+  }
+
+  async function netHostAcceptAnswer(m) {
+    const pc = NET.pc;
+    if (!pc || pc.signalingState !== 'have-local-offer') return;
+    try {
+      await pc.setRemoteDescription(m.sdp);
+      (m.ice || []).forEach((c) => { try { pc.addIceCandidate(c); } catch (_) { /* ignore */ } });
+      netStatusMsg('对手已应答，正在打通数据通道…');
+    } catch (_) {
+      netStatusMsg('应答无效，等待对手重新加入…');
+    }
+  }
+
+  function netHostMqMsg(topic, payload) {
+    if (state.net.role !== 'host') return;
+    let m; try { m = JSON.parse(payload); } catch (_) { return; }
+    if (!m || typeof m !== 'object') return;
+    if (m.t === 'join') {
+      if (!m.from) return;
+      if (state.net.connected) { netHostPublish({ t: 'busy', to: m.from }); return; }
+      if (NET.offerFor === m.from && Date.now() - NET.lastOfferAt < 1400) return;
+      netHostOfferTo(m.from);
+    } else if (m.t === 'answer') {
+      if (m.to && m.to !== NET.hostId) return;
+      if (NET.offerFor && m.from && m.from !== NET.offerFor) return;
+      netHostAcceptAnswer(m);
+    } else if (m.t === 'bye') {
+      if (m.from && m.from === NET.offerFor && !state.net.connected) {
+        NET.offerFor = 0;
+        netBadge('等待加入', 'wait');
+        netRoomCard(true, '等待玩家加入：对方在联机面板点「搜索房间」就能看到本房间，点一下即可直接进来。房间号也可以口头告诉对方。');
+        netStatusMsg(`房间已创建 · 房间号 ${state.net.roomCode} · 等待玩家加入…`);
+      }
+    }
+  }
+
+  function netHostMqLost() {
+    if (state.net.role !== 'host' || !state.net.roomCode) return;
+    NET.mq = null; clearInterval(NET.hb); NET.hb = null;
+    if (state.net.connected) return;
+    const code = state.net.roomCode;
+    netBadge('大厅掉线', 'bad');
+    netRoomCard(true, '匹配大厅掉线，正在重连…（也可展开下方「手动信令连接（备用）」）。');
+    clearTimeout(NET.mqRetry);
+    NET.mqRetry = setTimeout(() => {
+      if (state.net.role !== 'host' || state.net.roomCode !== code || state.net.connected) return;
+      netMqPoolConnect(netHostMqMsg, netHostMqLost).then((mq) => {
+        if (state.net.role !== 'host' || state.net.roomCode !== code || state.net.connected) { mq.closing = true; mq.close(); return; }
+        NET.mq = mq;
+        mq.subscribe(netTopic('room', code, 'g'));
+        netHostHeartbeat(true);
+        netBadge('等待加入', 'wait');
+        netRoomCard(true, '等待玩家加入：对方在联机面板点「搜索房间」就能看到本房间，点一下即可直接进来。房间号也可以口头告诉对方。');
+        netStatusMsg(`房间已创建 · 房间号 ${code} · 等待玩家加入…`);
+      }).catch(() => { if (state.net.role === 'host' && state.net.roomCode === code) netHostMqLost(); });
+    }, 1600);
+  }
+
+  async function netRoomCreate() {
     if (typeof RTCPeerConnection === 'undefined') { netStatusMsg('当前浏览器不支持 WebRTC，无法联机。'); return; }
-    if (NET.pc) { try { NET.pc.close(); } catch (_) { } }
+    if (typeof WebSocket === 'undefined') { netStatusMsg('当前浏览器不支持匹配大厅，请展开下方「手动信令连接（备用）」。'); return; }
+    netSearchStop();
+    netDisconnect(true);
+    const code = netNewCode();
+    state.net.role = 'host';
+    state.net.roomCode = code;
+    state.net.roomFull = false;
+    state.net.lobbyOnline = false;
+    NET.hostId = netNewId('h');
+    NET.guestId = '';
+    NET.offerFor = 0;
+    const codeEl = $('netRoomCode'); if (codeEl) setText(codeEl, code);
+    netRoomCard(true, '正在连接匹配大厅…');
+    netBadge('开房中', 'wait');
+    netStatusMsg(`正在创建房间 ${code}…`);
+    try {
+      const mq = await netMqPoolConnect(netHostMqMsg, netHostMqLost);
+      if (state.net.role !== 'host' || state.net.roomCode !== code) { mq.closing = true; mq.close(); return; }
+      NET.mq = mq;
+      state.net.lobbyOnline = true;
+      mq.subscribe(netTopic('room', code, 'g'));
+      netHostHeartbeat(true);
+      netRoomCard(true, '等待玩家加入：对方在联机面板点「搜索房间」就能看到本房间，点一下即可直接进来。房间号也可以口头告诉对方。');
+      netStatusMsg(`房间已创建 · 房间号 ${code} · 等待玩家加入…`);
+      netBadge('等待加入', 'wait');
+    } catch (_) {
+      if (state.net.role !== 'host' || state.net.roomCode !== code) return;
+      netBadge('大厅离线', 'bad');
+      netRoomCard(true, '匹配大厅暂时连不上：请检查网络后点「解散房间」再重建；或展开下方「手动信令连接（备用）」。');
+      netStatusMsg(`房间 ${code} 已生成，但匹配大厅连接失败；可点「解散房间」后重试，或用下方手动信令连接。`);
+    }
+  }
+
+  // ---------- 加入者：搜索房间列表 + 一键加入 ----------
+  function netGuestPublish(obj) {
+    if (!NET.mq || !state.net.roomCode) return;
+    NET.mq.publish(netTopic('room', state.net.roomCode, 'g'), JSON.stringify(obj));
+  }
+
+  function netRoomJoinFail(msg) {
+    clearInterval(NET.joinTimer); NET.joinTimer = 0;
+    netDisconnect(true);
+    netBadge('未连接', 'bad');
+    netStatusMsg(msg);
+    if (state.net.searched) {
+      const panel = $('netRooms'); if (panel) panel.hidden = false;
+      netRenderRooms(false);
+    }
+  }
+
+  async function netGuestAcceptOffer(m) {
+    if (NET.offerBusy) return;
+    NET.offerBusy = true;
+    try {
+      if (NET.pc) { try { NET.pc.onicecandidate = null; NET.pc.ondatachannel = null; NET.pc.close(); } catch (_) { /* ignore */ } NET.pc = null; }
+      NET.iceBuf = [];
+      const pc = new RTCPeerConnection({ iceServers: [] });
+      NET.pc = pc;
+      pc.onicecandidate = (e) => { if (e.candidate) NET.iceBuf.push(e.candidate); };
+      pc.ondatachannel = (e) => netBindChannel(e.channel);
+      await pc.setRemoteDescription(m.sdp);
+      (m.ice || []).forEach((c) => { try { pc.addIceCandidate(c); } catch (_) { /* ignore */ } });
+      const ans = await pc.createAnswer();
+      await pc.setLocalDescription(ans);
+      await netWaitIce(pc);
+      if (NET.pc !== pc || state.net.role !== 'guest') return;
+      netGuestPublish({ t: 'answer', from: NET.guestId, to: m.from, sdp: pc.localDescription, ice: NET.iceBuf });
+      netStatusMsg('已收到房主应答，正在打通数据通道…');
+      netBadge('接通中', 'wait');
+    } catch (_) {
+      netRoomJoinFail('加入房间失败：请重新搜索后再试，或用下方手动信令连接。');
+    } finally { NET.offerBusy = false; }
+  }
+
+  function netGuestMqMsg(topic, payload) {
+    if (state.net.role !== 'guest' || state.net.connected) return;
+    let m; try { m = JSON.parse(payload); } catch (_) { return; }
+    if (!m || typeof m !== 'object') return;
+    if (m.to && m.to !== NET.guestId) return;
+    if (m.t === 'offer') {
+      clearInterval(NET.joinTimer); NET.joinTimer = 0;
+      netGuestAcceptOffer(m);
+    } else if (m.t === 'busy') {
+      netRoomJoinFail('房间已满员或正在对战中：请重新搜索其他房间。');
+    } else if (m.t === 'close') {
+      netRoomJoinFail('房主已解散房间：请重新搜索。');
+    }
+  }
+
+  function netGuestMqLost() {
+    if (state.net.role !== 'guest' || state.net.connected) return;
+    netRoomJoinFail('与匹配大厅的连接中断：请重新搜索房间后加入。');
+  }
+
+  async function netRoomJoin(code) {
+    if (typeof RTCPeerConnection === 'undefined') { netStatusMsg('当前浏览器不支持 WebRTC，无法联机。'); return; }
+    const room = String(code || '').toUpperCase();
+    if (!/^[A-Z2-9]{4}$/.test(room)) return;
+    netSearchStop();
+    netDisconnect(true);
+    state.net.role = 'guest';
+    state.net.roomCode = room;
+    NET.guestId = netNewId('g');
+    const codeEl = $('netRoomCode'); if (codeEl) setText(codeEl, room);
+    const panel = $('netRooms'); if (panel) panel.hidden = true;
+    netBadge('加入中', 'wait');
+    netStatusMsg(`正在加入房间 ${room}…`);
+    try {
+      const mq = await netMqPoolConnect(netGuestMqMsg, netGuestMqLost);
+      if (state.net.role !== 'guest' || state.net.roomCode !== room) { mq.closing = true; mq.close(); return; }
+      NET.mq = mq;
+      mq.subscribe(netTopic('room', room, 'h'));
+      NET.joinUntil = Date.now() + 14000;
+      const poke = () => {
+        if (state.net.role !== 'guest' || state.net.roomCode !== room) return;
+        if (Date.now() > NET.joinUntil) {
+          clearInterval(NET.joinTimer); NET.joinTimer = 0;
+          netRoomJoinFail('房主没有响应：可能已开局、已解散，或房间号不对。请重新搜索房间。');
+          return;
+        }
+        if (NET.mq) NET.mq.publish(netTopic('room', room, 'g'), JSON.stringify({ t: 'join', from: NET.guestId }));
+      };
+      poke();
+      clearInterval(NET.joinTimer);
+      NET.joinTimer = setInterval(poke, 1500);
+      netStatusMsg(`正在加入房间 ${room} · 已向房主发送加入请求…`);
+    } catch (_) {
+      if (state.net.role !== 'guest' || state.net.roomCode !== room) return;
+      netRoomJoinFail('匹配大厅连接失败：请检查网络后重试，或用下方手动信令连接。');
+    }
+  }
+
+  // ---------- 搜索房间 ----------
+  function netSearchStop() {
+    clearTimeout(NET.searchTimer); NET.searchTimer = 0;
+    clearInterval(NET.searchInterval); NET.searchInterval = 0;
+    NET.searchToken = null;
+    if (NET.search) { NET.search.closing = true; try { NET.search.close(); } catch (_) { /* ignore */ } NET.search = null; }
+    state.net.searching = false;
+  }
+
+  function netSearchOnMsg(topic, payload) {
+    const parts = String(topic || '').split('/');
+    const code = parts[parts.length - 1];
+    if (!/^[A-Z2-9]{4}$/.test(code)) return;
+    let p = null;
+    if (payload) { try { p = JSON.parse(payload); } catch (_) { p = null; } }
+    if (!p || p.v !== 2 || p.full || p.t === 'close' || Date.now() - (Number(p.ts) || 0) > 9000) {
+      delete state.net.found[code];
+    } else {
+      state.net.found[code] = Object.assign({}, p, { code, seenAt: Date.now() });
+    }
+    netRenderRooms(state.net.searching);
+  }
+
+  function netSearchLost() {
+    state.net.searching = false;
+    if (NET.search) { NET.search.closing = true; try { NET.search.close(); } catch (_) { /* ignore */ } NET.search = null; }
+    clearInterval(NET.searchInterval); NET.searchInterval = 0;
+    netRenderRooms(false);
+    netBadge('大厅离线', 'bad');
+    netStatusMsg('匹配大厅连接失败：请检查网络后点「重新搜索」；也可以展开下方「手动信令连接（备用）」。');
+  }
+
+  function netRenderRooms(searching) {
+    const list = $('netRoomList');
+    const stateEl = $('netRoomsState');
+    const searchingNow = searching == null ? state.net.searching : searching;
+    if (!list) return;
+    const now = Date.now();
+    const rooms = Object.keys(state.net.found || {})
+      .map((k) => state.net.found[k])
+      .filter((r) => r && !r.full && now - (r.seenAt || 0) < 9000 && now - (Number(r.ts) || 0) < 9000)
+      .sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
+    if (stateEl) setText(stateEl, searchingNow ? '正在搜索附近房间…' : (rooms.length ? `找到 ${rooms.length} 个房间 · 每 2 秒自动刷新` : '没有找到正在开房的房间'));
+    if (!rooms.length) {
+      list.innerHTML = `<li class="net-room-empty">${searchingNow ? '搜索中…请稍候（约 2 秒）' : '暂无房间：请房主先点「创建房间」并停在联机面板，再点「重新搜索」。'}</li>`;
+      return;
+    }
+    list.innerHTML = rooms.map((r) => {
+      const age = Math.max(0, Math.round((now - (Number(r.ts) || now)) / 1000));
+      return `<li class="net-room-item" data-code="${netEsc(r.code)}">
+        <div class="nri-main">
+          <strong class="nri-code">${netEsc(r.code)}</strong>
+          <div class="nri-info">
+            <b>${netEsc(r.p1 || '?')} ${netEsc(r.p1Name || '')}<i>VS</i>${netEsc(r.p2 || '?')} ${netEsc(r.p2Name || '')}</b>
+            <span>${netEsc(r.stageName || '擂台')} · ${age <= 2 ? '刚刚更新' : age + ' 秒前更新'}</span>
+          </div>
+        </div>
+        <button class="btn btn-small btn-primary net-join-btn" type="button" data-join="${netEsc(r.code)}">加入</button>
+      </li>`;
+    }).join('');
+  }
+
+  async function netRoomSearch() {
+    if (state.net.role === 'host' && state.net.roomCode) { netStatusMsg('你正在开房等待加入；如需搜索别人的房间，请先点「解散房间」。'); return; }
+    if (typeof WebSocket === 'undefined') { netStatusMsg('当前浏览器不支持匹配大厅，请展开下方「手动信令连接（备用）」。'); return; }
+    if (state.net.role === 'guest' || state.net.connected) netDisconnect(true);
+    netSearchStop();
+    state.net.searching = true;
+    state.net.searched = true;
+    state.net.found = {};
+    const panel = $('netRooms'); if (panel) panel.hidden = false;
+    netRenderRooms(true);
+    netBadge('搜索中', 'wait');
+    netStatusMsg('正在搜索大厅里的房间…');
+    const token = {};
+    NET.searchToken = token;
+    try {
+      const mq = await netMqPoolConnect(
+        (topic, payload) => { if (NET.searchToken === token) netSearchOnMsg(topic, payload); },
+        () => { if (NET.searchToken === token) netSearchLost(); }
+      );
+      if (NET.searchToken !== token) { mq.closing = true; mq.close(); return; }
+      NET.search = mq;
+      mq.subscribe(netTopic('lobby', '+'));
+      clearInterval(NET.searchInterval);
+      NET.searchInterval = setInterval(() => { if (NET.searchToken === token) netRenderRooms(state.net.searching); }, 500);
+      clearTimeout(NET.searchTimer);
+      NET.searchTimer = setTimeout(() => {
+        if (NET.searchToken !== token) return;
+        state.net.searching = false;
+        netRenderRooms(false);
+        const n = Object.keys(state.net.found || {}).filter((k) => !state.net.found[k].full).length;
+        if (n) { netStatusMsg(`找到 ${n} 个房间：点房间右侧「加入」即可直接连上。列表会继续自动刷新。`); netBadge('找到 ' + n + ' 个', 'ok'); }
+        else { netStatusMsg('没有搜到房间：请确认房主已点「创建房间」并正在等待加入；再点「重新搜索」可以刷新。'); netBadge('未搜到', 'bad'); }
+      }, 2400);
+    } catch (_) {
+      if (NET.searchToken !== token) return;
+      netSearchLost();
+    }
+  }
+
+  // ---------- 手动信令（备用） ----------
+  async function netManualHostCreate() {
+    if (typeof RTCPeerConnection === 'undefined') { netStatusMsg('当前浏览器不支持 WebRTC，无法联机。'); return; }
+    netSearchStop();
+    netDisconnect(true);
     NET.iceBuf = [];
     state.net.role = 'host';
+    netBadge('手动 · 房主', 'wait');
     NET.pc = new RTCPeerConnection({ iceServers: [] });
     NET.pc.onicecandidate = (e) => { if (e.candidate) NET.iceBuf.push(e.candidate); };
     const dc = NET.pc.createDataChannel('arena', { ordered: true });
@@ -4075,19 +4930,21 @@ const SPRITE_FRAME_PACK = [{"pal":[[226,219,213],[220,201,177],[200,187,175],[16
     netStatusMsg('建房码已生成：发给对手；把对手回码粘贴到左侧后点「接受连接」。');
   }
 
-  async function netGuestJoin() {
+  async function netManualGuestJoin() {
     if (typeof RTCPeerConnection === 'undefined') { netStatusMsg('当前浏览器不支持 WebRTC，无法联机。'); return; }
     let payload;
     try { payload = netDecode($('netOfferIn').value); } catch (_) { netStatusMsg('建房码无法解析，请检查是否复制完整。'); return; }
-    if (NET.pc) { try { NET.pc.close(); } catch (_) { } }
+    netSearchStop();
+    netDisconnect(true);
     NET.iceBuf = [];
     state.net.role = 'guest';
+    netBadge('手动 · 加入者', 'wait');
     NET.pc = new RTCPeerConnection({ iceServers: [] });
     NET.pc.onicecandidate = (e) => { if (e.candidate) NET.iceBuf.push(e.candidate); };
     NET.pc.ondatachannel = (e) => netBindChannel(e.channel);
     try {
       await NET.pc.setRemoteDescription(payload.sdp);
-      (payload.ice || []).forEach((c) => { try { NET.pc.addIceCandidate(c); } catch (_) { } });
+      (payload.ice || []).forEach((c) => { try { NET.pc.addIceCandidate(c); } catch (_) { /* ignore */ } });
     } catch (_) { netStatusMsg('建房码已失效或不匹配，请让房主重新生成。'); return; }
     const ans = await NET.pc.createAnswer();
     await NET.pc.setLocalDescription(ans);
@@ -4097,23 +4954,36 @@ const SPRITE_FRAME_PACK = [{"pal":[[226,219,213],[220,201,177],[200,187,175],[16
     netStatusMsg('回码已生成：发给房主；等待房主接受…');
   }
 
-  async function netHostAccept() {
+  async function netManualHostAccept() {
     if (!NET.pc || state.net.role !== 'host') { netStatusMsg('请先在房主一侧生成建房码。'); return; }
     let payload;
     try { payload = netDecode($('netAnswerIn').value); } catch (_) { netStatusMsg('回码无法解析，请检查是否复制完整。'); return; }
     try {
       await NET.pc.setRemoteDescription(payload.sdp);
-      (payload.ice || []).forEach((c) => { try { NET.pc.addIceCandidate(c); } catch (_) { } });
+      (payload.ice || []).forEach((c) => { try { NET.pc.addIceCandidate(c); } catch (_) { /* ignore */ } });
     } catch (_) { netStatusMsg('回码已失效或不匹配，请让对手重新生成。'); return; }
     netStatusMsg('已接受，等待数据通道开通…');
   }
 
   function netOnOpen() {
     state.net.localSide = state.net.role === 'host' ? 0 : 1;
-    netStatusMsg(state.net.role === 'host' ? '已连接 · 你是房主（红框 P1）。' : '已连接 · 你是加入者（蓝框 P2）。');
+    clearTimeout(NET.searchTimer); clearTimeout(NET.mqRetry);
+    clearInterval(NET.searchInterval); clearInterval(NET.joinTimer); clearInterval(NET.hb);
+    NET.searchTimer = 0; NET.searchInterval = 0; NET.joinTimer = 0; NET.hb = null;
+    if (state.net.role === 'host' && NET.mq && state.net.roomCode) {
+      // 双方已配对：撤掉大厅公告，别的玩家就不会再搜到这个已被占用的房间
+      try { NET.mq.publish(netTopic('lobby', state.net.roomCode), '', true); } catch (_) { /* ignore */ }
+    }
+    netMqClose();
+    state.net.lobbyOnline = false;
+    netBadge('已连接', 'ok');
     if (state.net.role === 'host') {
+      netRoomCard(true, '已连接 · 你是房主（红框 P1）：选好人和擂台后点「进入擂台」开局。');
+      netStatusMsg('已连接 · 你是房主（红框 P1）。');
       netSend({ t: 'hello', role: 'host', picks: [state.picks[0], state.picks[1]], assists: [state.assists[0], state.assists[1]], stage: state.stage });
     } else {
+      netRoomCard(true, '已连接 · 你是加入者（蓝框 P2）：等待房主选好人后点「进入擂台」。');
+      netStatusMsg('已连接 · 你是加入者（蓝框 P2），等待房主开局。');
       netSend({ t: 'hello', role: 'guest' });
     }
   }
@@ -4158,6 +5028,7 @@ const SPRITE_FRAME_PACK = [{"pal":[[226,219,213],[220,201,177],[200,187,175],[16
         break;
       case 'quit':
         netDisconnect(true);
+        if (state.screen === 'select') netStatusMsg('对手已退出，连接已断开；可重新创建或搜索房间。');
         break;
     }
   }
@@ -4208,13 +5079,26 @@ const SPRITE_FRAME_PACK = [{"pal":[[226,219,213],[220,201,177],[200,187,175],[16
   }
 
   function netDisconnect(silent) {
+    if (state.net.role === 'host' && NET.mq && state.net.roomCode) {
+      // 撤掉大厅公告并通知正在等待的加入者，避免留下“僵尸房间”
+      try { NET.mq.publish(netTopic('lobby', state.net.roomCode), '', true); } catch (_) { /* ignore */ }
+      try { NET.mq.publish(netTopic('room', state.net.roomCode, 'h'), JSON.stringify({ t: 'close' })); } catch (_) { /* ignore */ }
+    }
+    clearInterval(NET.hb); NET.hb = null;
+    clearTimeout(NET.mqRetry); NET.mqRetry = 0;
+    clearInterval(NET.joinTimer); NET.joinTimer = 0;
+    netMqClose();
     netSend({ t: 'quit' });
     if (NET.pc) { try { NET.pc.close(); } catch (_) { } }
     NET.pc = null; NET.dc = null; NET.iceBuf = [];
+    NET.offerFor = 0; NET.offerBusy = false; NET.offerQueue = 0; NET.lastOfferAt = 0;
     state.net.connected = false; state.net.role = null; state.net.remote = null;
+    state.net.roomCode = ''; state.net.roomFull = false; state.net.lobbyOnline = false;
     const o1 = $('netOfferOut'); if (o1) o1.value = '';
     const o2 = $('netAnswerOut'); if (o2) o2.value = '';
-    if (!silent) netStatusMsg('已断开，可重新联机。');
+    netRoomCard(false);
+    netBadge('未连接', '');
+    if (!silent) netStatusMsg('已断开，可重新创建或搜索房间。');
   }
 
   function togglePause(force, opts) {
@@ -15161,7 +16045,7 @@ const SPRITE_FRAME_PACK = [{"pal":[[226,219,213],[220,201,177],[200,187,175],[16
     $('btnFight').addEventListener('click', () => {
       audio.play('click');
       if (state.mode === 'net') {
-        if (!state.net.connected) { netStatusMsg('还没联机，先完成上方连接。'); return; }
+        if (!state.net.connected) { netStatusMsg('还没联机：先点「创建房间」或「搜索房间」。'); return; }
         if (state.net.role === 'guest') { netStatusMsg('等待房主开局…'); return; }
         const seed = (((Date.now() & 0xffffffff) ^ Math.floor(Math.random() * 0xffffffff)) >>> 0) || 1;
         netSend({ t: 'start', picks: [state.picks[0], state.picks[1]], assists: [state.assists[0], state.assists[1]], stage: state.stage, seed });
@@ -15172,9 +16056,29 @@ const SPRITE_FRAME_PACK = [{"pal":[[226,219,213],[220,201,177],[200,187,175],[16
     });
     const btnNetDisconnect = $('btnNetDisconnect');
     if (btnNetDisconnect) btnNetDisconnect.addEventListener('click', () => { audio.play('click'); netDisconnect(false); });
-    $('btnHostCreate').addEventListener('click', () => { audio.play('click'); netHostCreate(); });
-    $('btnGuestJoin').addEventListener('click', () => { audio.play('click'); netGuestJoin(); });
-    $('btnHostAccept').addEventListener('click', () => { audio.play('click'); netHostAccept(); });
+    const btnRoomCreate = $('btnRoomCreate');
+    if (btnRoomCreate) btnRoomCreate.addEventListener('click', () => { audio.play('click'); netRoomCreate(); });
+    const btnRoomSearch = $('btnRoomSearch');
+    if (btnRoomSearch) btnRoomSearch.addEventListener('click', () => { audio.play('click'); netRoomSearch(); });
+    const btnRoomsRefresh = $('btnRoomsRefresh');
+    if (btnRoomsRefresh) btnRoomsRefresh.addEventListener('click', () => { audio.play('click'); netRoomSearch(); });
+    const btnRoomsClose = $('btnRoomsClose');
+    if (btnRoomsClose) btnRoomsClose.addEventListener('click', () => {
+      audio.play('click');
+      netSearchStop();
+      const rp = $('netRooms'); if (rp) rp.hidden = true;
+      if (!state.net.connected && !state.net.role) { netBadge('未连接', ''); netStatusMsg('已关闭房间列表，可重新「创建房间」或「搜索房间」。'); }
+    });
+    const netRoomList = $('netRoomList');
+    if (netRoomList) netRoomList.addEventListener('click', (e) => {
+      const btn = e.target.closest ? e.target.closest('[data-join]') : null;
+      if (!btn) return;
+      audio.play('click');
+      netRoomJoin(btn.dataset.join);
+    });
+    $('btnHostCreate').addEventListener('click', () => { audio.play('click'); netManualHostCreate(); });
+    $('btnGuestJoin').addEventListener('click', () => { audio.play('click'); netManualGuestJoin(); });
+    $('btnHostAccept').addEventListener('click', () => { audio.play('click'); netManualHostAccept(); });
 
     $('btnPause').addEventListener('click', () => { audio.play('click'); togglePause(); });
     $('btnResume').addEventListener('click', () => { audio.play('click'); togglePause(false); });
@@ -15239,7 +16143,7 @@ const SPRITE_FRAME_PACK = [{"pal":[[226,219,213],[220,201,177],[200,187,175],[16
           e.preventDefault();
           audio.play('click');
           if (state.mode === 'net') {
-            if (!state.net.connected) { netStatusMsg('还没联机，先完成上方连接。'); return; }
+            if (!state.net.connected) { netStatusMsg('还没联机：先点「创建房间」或「搜索房间」。'); return; }
             if (state.net.role === 'guest') { netStatusMsg('等待房主开局…'); return; }
             const seed = (((Date.now() & 0xffffffff) ^ Math.floor(Math.random() * 0xffffffff)) >>> 0) || 1;
             netSend({ t: 'start', picks: [state.picks[0], state.picks[1]], assists: [state.assists[0], state.assists[1]], stage: state.stage, seed });
@@ -15321,7 +16225,7 @@ const SPRITE_FRAME_PACK = [{"pal":[[226,219,213],[220,201,177],[200,187,175],[16
     // 自动化测试可通过 ?qa=1 读取只读状态；普通访问不暴露。
     if (/[?&]qa=1(?:&|$)/.test(window.location.search)) {
       window.__ARENA_QA__ = {
-        wasm, state, SINS, CHARS, SKILLS, TYPE_FX, SIN_SRC, GROUPS,
+        wasm, state, NET, SINS, CHARS, SKILLS, TYPE_FX, SIN_SRC, GROUPS,
         drawExtraSkillObject,
         drawMotifIcon,
         drawThemedAirProjectile,

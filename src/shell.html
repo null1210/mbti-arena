@@ -77,12 +77,32 @@
       </section>
     </main>
 
+    <section class="home-features" aria-label="玩法亮点">
+      <div class="feature-tile">
+        <i class="ft-tag" aria-hidden="true">01</i>
+        <div class="ft-copy"><b>顿帧打击</b><span>命中白闪、冲击星与震屏，弹反、替身、幽步一应俱全</span></div>
+      </div>
+      <div class="feature-tile">
+        <i class="ft-tag" aria-hidden="true">02</i>
+        <div class="ft-copy"><b>专属连段</b><span>28 位角色各有 3~5 段普攻链与四向分支招式</span></div>
+      </div>
+      <div class="feature-tile">
+        <i class="ft-tag" aria-hidden="true">03</i>
+        <div class="ft-copy"><b>七宗罪援助</b><span>冷却制召唤援助，抬手可被打断、招式可格挡反制</span></div>
+      </div>
+      <div class="feature-tile">
+        <i class="ft-tag" aria-hidden="true">04</i>
+        <div class="ft-copy"><b>长卷轴擂台</b><span>五座机关擂台：跳台、弹簧、传送带与落雷各怀心机</span></div>
+      </div>
+    </section>
+
     <section class="home-lower" aria-label="人格分组与操作说明">
-      <div class="lower-panel px-box">
+      <div class="lower-panel px-box panel-groups">
         <div class="panel-head"><h2>十六型人格，十六套技能</h2><span>CHOOSE YOUR TYPE</span></div>
         <div class="group-cards" id="groupCards"></div>
+        <div class="home-roster" id="homeRoster"></div>
       </div>
-      <div class="lower-panel px-box">
+      <div class="lower-panel px-box panel-controls">
         <div class="panel-head"><h2>键位与胜负</h2><span>HOW TO FIGHT</span></div>
         <div class="controls-list">
           <div class="control-row touch-row">
@@ -109,7 +129,17 @@
             <span class="keys"><span class="ku"><kbd>←</kbd><kbd>→</kbd><span>移动</span></span><span class="ku"><kbd>2</kbd><span>跳</span></span><span class="ku"><kbd>↓</kbd><span>防御</span></span><span class="ku"><kbd>1</kbd><span>连段</span></span><span class="ku"><kbd>↑+1</kbd><span>上挑</span></span><span class="ku"><kbd>↓+1</kbd><span>扫堂</span></span><span class="ku"><kbd>3</kbd><span>冲刺/受身</span></span><span class="ku"><kbd>4</kbd><span>技能</span></span><span class="ku"><kbd>5</kbd><span>必杀</span></span><span class="ku"><kbd>6</kbd><span>替身</span></span></span>
           </div>
         </div>
-        <p class="home-tip" id="homeTip">键位与《死神VS火影》一致：P1 用 WASD + J/K/L/U/I/O，P2 用方向键 + 1/2/3/4/5/6（数字键支持主键盘与小键盘）。每回合 100 血、60 秒，三局两胜。K/2 跳跃（可二段跳），W/↑ 与 S/↓ 作为组合方向键：W+J / ↑+1 无视防御上挑，S+J / ↓+1 无视防御扫堂。地面 J/1 连按打出专属 3~5 段普攻链（近身高伤利刃重锤衔接激光/蝴蝶/试剂/长鞭，终结段远程法阵带预警可走位躲开）；空中 J/1 可两连斩，空中 S+J / ↓+1 为下劈俯冲，空中也能释放 U/I。S/↓ 正面格挡：刚按下 0.15 秒内挡下普通攻击会触发「精准弹反」，无伤、回气并震退硬直对手，久按只算普通格挡，技能与破防技不能弹反。被击飞到空中按 L/3 受身；在地面被连段打中时按 L/3（可带左右方向）受身翻滚脱身；受击硬直（包括顿帧瞬间）里按 O/6 消耗 50 能量即可替身绕到对手身后，能量过半就能反打。连段越长伤害与硬直越短、击退越远，挨打同样回气。U/4 释放每位人格专属技能，I/5 在能量满 100 后释放奥义；选人页可查看技能与奥义说明。L/3 带无敌帧冲刺，P 或 Esc 暂停。BVN 手感升级：U/4 主技能冷却缩短至 0.75 秒（二技/三技独立冷却），必杀能量跨回合保留（仅新整场清零）；新增青蓝耐力条，瞬步/幽步/格挡消耗耐力，耐力耗尽被重击会「破防」陷入长硬直。幽步 W+L 幽腾斜上、S+L 地面滑步/空中下砸可取消普攻与已出手技能后摇；纽瞬（普攻出手后按 L 瞬步取消）与纽跃（普攻后按 K 起跳）衔接连招。非受击时按 O/6 或格挡中按 O/6 消耗 40 气发动「灵压爆发」震开近身对手，受击中按 O/6 仍是 50 气替身；16 人格已换装多帧骨骼像素动作帧。</p>
+        <div class="hazard-legend" aria-label="擂台机关图例">
+          <b class="hl-title">机关图例</b>
+          <span class="hl-item"><i class="hl-ico hl-spring" aria-hidden="true"></i>弹簧 · 弹上高台</span>
+          <span class="hl-item"><i class="hl-ico hl-belt" aria-hidden="true"></i>传送带 · 顺向加速</span>
+          <span class="hl-item"><i class="hl-ico hl-bolt" aria-hidden="true"></i>落雷 · 预警后劈落</span>
+          <span class="hl-item"><i class="hl-ico hl-crate" aria-hidden="true"></i>掩体 · 打碎开路</span>
+        </div>
+        <details class="tip-fold" id="tipFold">
+          <summary>完整规则 · 进阶连招手册</summary>
+          <p class="home-tip" id="homeTip">键位与《死神VS火影》一致：P1 用 WASD + J/K/L/U/I/O，P2 用方向键 + 1/2/3/4/5/6（数字键支持主键盘与小键盘）。每回合 100 血、60 秒，三局两胜。K/2 跳跃（可二段跳），W/↑ 与 S/↓ 作为组合方向键：W+J / ↑+1 无视防御上挑，S+J / ↓+1 无视防御扫堂。地面 J/1 连按打出专属 3~5 段普攻链（近身高伤利刃重锤衔接激光/蝴蝶/试剂/长鞭，终结段远程法阵带预警可走位躲开）；空中 J/1 可两连斩，空中 S+J / ↓+1 为下劈俯冲，空中也能释放 U/I。S/↓ 正面格挡：刚按下 0.15 秒内挡下普通攻击会触发「精准弹反」，无伤、回气并震退硬直对手，久按只算普通格挡，技能与破防技不能弹反。被击飞到空中按 L/3 受身；在地面被连段打中时按 L/3（可带左右方向）受身翻滚脱身；受击硬直（包括顿帧瞬间）里按 O/6 消耗 50 能量即可替身绕到对手身后，能量过半就能反打。连段越长伤害与硬直越短、击退越远，挨打同样回气。U/4 释放每位人格专属技能，I/5 在能量满 100 后释放奥义；选人页可查看技能与奥义说明。L/3 带无敌帧冲刺，P 或 Esc 暂停。BVN 手感升级：U/4 主技能冷却缩短至 0.75 秒（二技/三技独立冷却），必杀能量跨回合保留（仅新整场清零）；新增青蓝耐力条，瞬步/幽步/格挡消耗耐力，耐力耗尽被重击会「破防」陷入长硬直。幽步 W+L 幽腾斜上、S+L 地面滑步/空中下砸可取消普攻与已出手技能后摇；纽瞬（普攻出手后按 L 瞬步取消）与纽跃（普攻后按 K 起跳）衔接连招。非受击时按 O/6 或格挡中按 O/6 消耗 40 气发动「灵压爆发」震开近身对手，受击中按 O/6 仍是 50 气替身；16 人格已换装多帧骨骼像素动作帧。</p>
+        </details>
       </div>
     </section>
 
@@ -160,27 +190,64 @@
       </div>
 
       <section class="net-panel" id="netPanel" hidden aria-label="局域网联机连接">
-        <div class="net-panel-head">
-          <strong>局域网联机</strong>
-          <span>两人连同一 Wi-Fi，按下方代码手动交换建立点对点连接；房主为红框 P1，加入者为蓝框 P2。</span>
-        </div>
-        <div class="net-status" id="netStatus">尚未连接：房主先生成建房码，加入者粘贴后生成回码。</div>
-        <div class="net-row">
-          <div class="net-col">
-            <b>房主（红框 P1）</b>
-            <textarea id="netOfferOut" readonly rows="3" placeholder="点「生成建房码」后，把这里出现的代码发给对手"></textarea>
-            <button class="btn btn-small" id="btnHostCreate" type="button">生成建房码</button>
-            <textarea id="netAnswerIn" rows="3" placeholder="粘贴对手发来的回码后点「接受连接」"></textarea>
-            <button class="btn btn-small" id="btnHostAccept" type="button">接受连接</button>
+        <div class="net-head">
+          <div class="net-title">
+            <i class="net-pix" aria-hidden="true"></i>
+            <div class="net-title-copy">
+              <strong>局域网联机</strong>
+              <span>房主点「创建房间」一键开房；其他玩家点「搜索房间」找到后点「加入」即可。房主=红框 P1，加入者=蓝框 P2。</span>
+            </div>
           </div>
-          <div class="net-col">
-            <b>加入者（蓝框 P2）</b>
-            <textarea id="netOfferIn" rows="3" placeholder="粘贴房主发来的建房码"></textarea>
-            <button class="btn btn-small" id="btnGuestJoin" type="button">连接并生成回码</button>
-            <textarea id="netAnswerOut" readonly rows="3" placeholder="连接成功后把这里出现的回码发给房主"></textarea>
-          </div>
+          <span class="net-badge" id="netBadge" data-tone="">未连接</span>
         </div>
-        <button class="btn btn-small" id="btnNetDisconnect" type="button">断开连接</button>
+
+        <div class="net-status" id="netStatus" role="status" aria-live="polite">选择「创建房间」或「搜索房间」开始联机。</div>
+
+        <div class="net-lobby" id="netLobby" role="group" aria-label="房间操作">
+          <button class="btn btn-primary" id="btnRoomCreate" type="button">创建房间</button>
+          <button class="btn" id="btnRoomSearch" type="button">搜索房间</button>
+        </div>
+
+        <div class="net-room-card" id="netRoomCard" hidden>
+          <div class="nrc-main">
+            <span class="nrc-label">房间号</span>
+            <strong class="nrc-code" id="netRoomCode">----</strong>
+          </div>
+          <p class="nrc-hint" id="netRoomHint">等待玩家加入…</p>
+          <button class="btn btn-small" id="btnNetDisconnect" type="button">解散房间</button>
+        </div>
+
+        <div class="net-rooms" id="netRooms" hidden>
+          <div class="net-rooms-head">
+            <b>搜索到的房间</b>
+            <span id="netRoomsState">正在搜索…</span>
+            <span class="net-rooms-acts">
+              <button class="btn btn-small" id="btnRoomsRefresh" type="button">重新搜索</button>
+              <button class="btn btn-small" id="btnRoomsClose" type="button">关闭列表</button>
+            </span>
+          </div>
+          <ul class="net-room-list" id="netRoomList"></ul>
+        </div>
+
+        <details class="net-manual" id="netManual">
+          <summary>手动信令连接（备用）</summary>
+          <p class="net-manual-tip">大厅连不上时可用：两人连同一 Wi-Fi 或互发文本，按下方代码手动交换建立点对点连接。</p>
+          <div class="net-row">
+            <div class="net-col">
+              <b>房主（红框 P1）</b>
+              <textarea id="netOfferOut" readonly rows="3" placeholder="点「生成建房码」后，把这里出现的代码发给对手"></textarea>
+              <button class="btn btn-small" id="btnHostCreate" type="button">生成建房码</button>
+              <textarea id="netAnswerIn" rows="3" placeholder="粘贴对手发来的回码后点「接受连接」"></textarea>
+              <button class="btn btn-small" id="btnHostAccept" type="button">接受连接</button>
+            </div>
+            <div class="net-col">
+              <b>加入者（蓝框 P2）</b>
+              <textarea id="netOfferIn" rows="3" placeholder="粘贴房主发来的建房码"></textarea>
+              <button class="btn btn-small" id="btnGuestJoin" type="button">连接并生成回码</button>
+              <textarea id="netAnswerOut" readonly rows="3" placeholder="连接成功后把这里出现的回码发给房主"></textarea>
+            </div>
+          </div>
+        </details>
       </section>
 
       <div class="dossier-row">

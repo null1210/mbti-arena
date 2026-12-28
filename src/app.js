@@ -614,6 +614,7 @@
     boltFlashPrev: 0,
     net: {
       role: null, connected: false, localSide: 0, remote: null, netEv: 0,
+      roomCode: '', searching: false, searched: false, lobbyOnline: false, roomFull: false, found: {},
       snap: { f: [[], []], phase: 0, hitstop: 0, score: [0, 0], total: 0, rounds: 0, winner: -1, reason: 0, roundWinner: -1, ev: 0 },
     },
   };
@@ -690,6 +691,7 @@
     clearTouchControls();
     releaseWakeLock();
     if (state.matchMode === 'net' || state.mode === 'net') netDisconnect(true);
+    netSearchStop();
     const battleEl = $('screen-battle');
     if (battleEl) battleEl.classList.remove('is-paused');
     const pausePanel = $('pausePanel');
@@ -724,6 +726,16 @@
           <p>${g.blurb}</p>
         </div>`;
       }).join('');
+    }
+    const strip = $('homeRoster');
+    if (strip) {
+      if (!SIN_SRC[0]) SINS.forEach((s, k) => { const el = $('asset-' + s.code); SIN_SRC[k] = el ? el.src : ''; });
+      const zodiac = [16, 18, 20, 22, 24, 26].filter((i) => CHARS[i]).map((i) => `<span title="${CHARS[i].code} ${CHARS[i].name}"><img src="${CHAR_SRC[i]}" alt="" width="30" height="30"></span>`).join('');
+      const sins = SINS.slice(0, 3).map((s, k) => `<span class="sin" title="${s.name}援助"><img src="${SIN_SRC[k]}" alt="" width="30" height="30"></span>`).join('');
+      strip.innerHTML = `<div class="roster-strip">
+        <div class="rs-avatars" aria-hidden="true">${zodiac}${sins}</div>
+        <div class="rs-copy"><b>12 星座 + 7 宗罪援助</b><span>黄道十二宫全员可选；七宗罪当《死神VS火影》式冷却召唤，选人页可随时更换。</span></div>
+      </div>`;
     }
     const chip = $('recordChipText');
     if (chip) {
@@ -1534,6 +1546,11 @@
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     const netPanel = $('netPanel'); if (netPanel) netPanel.hidden = mode !== 'net';
+    if (mode !== 'net') {
+      netSearchStop();
+      const rp = $('netRooms'); if (rp) rp.hidden = true;
+      if (state.net.role || state.net.connected || NET.pc) netDisconnect(true);
+    }
     if (mode === 'net') state.active = state.net.localSide;
     setText($('selectTitle'), mode === 'ai' ? '挑一个对手，也挑一个自己' : '选择你的小人');
     setText($('pickFlag0'), 'P1');
@@ -1993,12 +2010,159 @@
     }
   }
 
-  // ================= 局域网联机（WebRTC 数据通道 · 手动信令） =================
-  const NET = { pc: null, dc: null, iceBuf: [] };
+  // ================= 局域网联机（WebRTC 数据通道 + 房间匹配大厅 + 手动信令备用） =================
+  // 匹配大厅用公共 MQTT-over-WebSocket 转发：房主点「创建房间」后每 2 秒在大厅公告（retained），
+  // 其他玩家点「搜索房间」列出正在开房的房间，点「加入」即经大厅自动交换 WebRTC 信令；
+  // 数据通道打通后立刻关闭大厅连接，对战输入与快照全程点对点直连。
+  const NET = {
+    pc: null, dc: null, iceBuf: [],
+    hostId: '', guestId: '', offerFor: 0, offerBusy: false, offerQueue: 0, lastOfferAt: 0,
+    mq: null, mqBrokerIdx: 0, mqRetry: 0, hb: null,
+    search: null, searchToken: null, searchTimer: 0, searchInterval: 0,
+    joinTimer: 0, joinUntil: 0,
+  };
+  const NET_BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+  const NET_TOPIC = 'mbtiarena/v2';
+  const NET_CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const NET_TE = new TextEncoder();
+  const NET_TD = new TextDecoder();
+
+  function netTopic() { return NET_TOPIC + '/' + Array.prototype.slice.call(arguments).join('/'); }
+  function netText(s) { return NET_TE.encode(String(s == null ? '' : s)); }
+  function netEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function netNewCode() {
+    let s = '';
+    for (let i = 0; i < 4; i++) s += NET_CODE_CHARS[Math.floor(Math.random() * NET_CODE_CHARS.length)];
+    return s;
+  }
+  function netNewId(prefix) { return prefix + '_' + Math.random().toString(36).slice(2, 10); }
+  function netU16(n) { return [(n >> 8) & 0xff, n & 0xff]; }
+  function netVarLen(n) { const out = []; do { let b = n % 128; n = Math.floor(n / 128); if (n > 0) b |= 0x80; out.push(b); } while (n > 0); return out; }
+  function netMqStr(s) { const b = netText(s); const out = new Array(2 + b.length); out[0] = (b.length >> 8) & 0xff; out[1] = b.length & 0xff; for (let i = 0; i < b.length; i++) out[2 + i] = b[i]; return out; }
+  function netMqFrame(first, body) {
+    const v = netVarLen(body.length);
+    const out = new Uint8Array(1 + v.length + body.length);
+    out[0] = first;
+    out.set(v, 1);
+    out.set(body, 1 + v.length);
+    return out;
+  }
+
+  // 极简 MQTT 3.1.1 over WebSocket 客户端（QoS0、clean session、支持 retain）：只够大厅公告与信令转发。
+  function netMqConnect(url, onMsg, onClose) {
+    return new Promise((resolve, reject) => {
+      let ws;
+      try { ws = new WebSocket(url, 'mqtt'); } catch (err) { reject(err); return; }
+      ws.binaryType = 'arraybuffer';
+      const client = {
+        url, closing: false, ready: false, pid: 1, ping: 0, timer: 0,
+        subscribe(filter) {
+          if (ws.readyState !== 1) return;
+          ws.send(netMqFrame(0x82, netU16(client.pid++).concat(netMqStr(filter), [0])));
+        },
+        publish(topic, text, retain) {
+          if (ws.readyState !== 1) return;
+          const t = netText(topic), p = netText(text || '');
+          const body = new Uint8Array(2 + t.length + p.length);
+          body[0] = (t.length >> 8) & 0xff;
+          body[1] = t.length & 0xff;
+          body.set(t, 2);
+          body.set(p, 2 + t.length);
+          ws.send(netMqFrame(0x30 | (retain ? 1 : 0), body));
+        },
+        close() {
+          clearInterval(client.ping); clearTimeout(client.timer);
+          try { if (ws.readyState === 1) ws.send(new Uint8Array([0xe0, 0x00])); } catch (_) { /* ignore */ }
+          try { ws.close(); } catch (_) { /* ignore */ }
+        },
+      };
+      let settled = false, buf = new Uint8Array(0);
+      const settleFail = (err) => {
+        if (settled) return;
+        settled = true; clearTimeout(client.timer); clearInterval(client.ping);
+        try { ws.close(); } catch (_) { /* ignore */ }
+        reject(err || new Error('mqtt error'));
+      };
+      client.timer = setTimeout(() => settleFail(new Error('mqtt timeout')), 7000);
+      ws.onopen = () => {
+        const cid = 'mbta_' + Math.random().toString(36).slice(2, 10);
+        const body = netMqStr('MQTT').concat([4, 0x02, 0x00, 0x3c], netMqStr(cid));
+        ws.send(netMqFrame(0x10, body));
+        client.ping = setInterval(() => { if (ws.readyState === 1) ws.send(new Uint8Array([0xc0, 0x00])); }, 25000);
+      };
+      ws.onmessage = (ev) => {
+        let chunk;
+        try { chunk = ev.data instanceof ArrayBuffer ? new Uint8Array(ev.data) : new Uint8Array(ev.data.buffer || ev.data); } catch (_) { return; }
+        const next = new Uint8Array(buf.length + chunk.length);
+        next.set(buf); next.set(chunk, buf.length); buf = next;
+        while (buf.length >= 2) {
+          const first = buf[0], type = first >> 4, flags = first & 0x0f;
+          let mult = 1, len = 0, i = 1, done = false;
+          for (; i < buf.length && i <= 4; i++) {
+            len += (buf[i] & 0x7f) * mult; mult *= 128;
+            if ((buf[i] & 0x80) === 0) { done = true; i++; break; }
+          }
+          if (!done || buf.length < i + len) break;
+          const body = buf.subarray(i, i + len);
+          buf = buf.slice(i + len);
+          if (type === 2) {
+            clearTimeout(client.timer);
+            if (body[1] === 0) { settled = true; client.ready = true; resolve(client); }
+            else settleFail(new Error('connack ' + body[1]));
+          } else if (type === 3) {
+            const qos = (flags >> 1) & 3;
+            const tl = (body[0] << 8) | body[1];
+            const topic = NET_TD.decode(body.subarray(2, 2 + tl));
+            let off = 2 + tl;
+            if (qos > 0) off += 2;
+            const payload = NET_TD.decode(body.subarray(off));
+            try { onMsg(topic, payload); } catch (_) { /* ignore */ }
+          }
+        }
+      };
+      ws.onerror = () => settleFail(new Error('ws error'));
+      ws.onclose = () => {
+        clearTimeout(client.timer); clearInterval(client.ping);
+        if (!settled) { settled = true; reject(new Error('ws closed')); return; }
+        client.ready = false;
+        if (onClose && !client.closing) { try { onClose(); } catch (_) { /* ignore */ } }
+      };
+    });
+  }
+
+  async function netMqPoolConnect(onMsg, onClose) {
+    let lastErr = null;
+    for (let n = 0; n < NET_BROKERS.length; n++) {
+      const idx = (NET.mqBrokerIdx + n) % NET_BROKERS.length;
+      try {
+        const c = await netMqConnect(NET_BROKERS[idx], onMsg, onClose);
+        NET.mqBrokerIdx = idx;
+        return c;
+      } catch (err) { lastErr = err; }
+    }
+    throw lastErr || new Error('no broker');
+  }
+
+  function netMqClose() {
+    if (NET.mq) { NET.mq.closing = true; try { NET.mq.close(); } catch (_) { /* ignore */ } NET.mq = null; }
+  }
 
   function netEncode(obj) { return btoa(unescape(encodeURIComponent(JSON.stringify(obj)))); }
   function netDecode(str) { return JSON.parse(decodeURIComponent(escape(atob(String(str || '').trim())))); }
   function netStatusMsg(msg) { const el = $('netStatus'); if (el) setText(el, msg); }
+  function netBadge(text, tone) {
+    const el = $('netBadge');
+    if (!el) return;
+    setText(el, text);
+    el.dataset.tone = tone || '';
+  }
+  function netRoomCard(show, hint) {
+    const card = $('netRoomCard');
+    if (card) card.hidden = !show;
+    if (hint != null) { const h = $('netRoomHint'); if (h) setText(h, hint); }
+    const dc = $('btnNetDisconnect');
+    if (dc) setText(dc, state.net.connected ? '断开连接' : '解散房间');
+  }
 
   function netLocalInput() {
     // 本机按键（P1 码位）打包成远程玩家的输入快照：[dx, K, S, J, U, L, I, O, W, assist]
@@ -2021,7 +2185,15 @@
     NET.dc = dc;
     dc.onopen = () => { state.net.connected = true; netOnOpen(); };
     dc.onmessage = (e) => { let m; try { m = JSON.parse(e.data); } catch (_) { return; } netOnMessage(m); };
-    dc.onclose = () => { state.net.connected = false; state.net.remote = null; if (state.screen === 'select') netStatusMsg('连接已断开，可重新生成或粘贴代码。'); };
+    dc.onclose = () => {
+      const was = state.net.connected;
+      state.net.connected = false; state.net.remote = null;
+      if (state.screen === 'select') {
+        netBadge('未连接', '');
+        netRoomCard(false);
+        netStatusMsg(was ? '对手已离开，连接断开；可重新创建或搜索房间。' : '连接已断开，可重新创建或搜索房间。');
+      }
+    };
     dc.onerror = () => { state.net.connected = false; };
   }
 
@@ -2034,11 +2206,361 @@
     });
   }
 
-  async function netHostCreate() {
+  // ---------- 房主：一键创建房间 + 大厅公告 + 自动应答加入者 ----------
+  function netHostPublish(obj) {
+    if (!NET.mq || !state.net.roomCode) return;
+    NET.mq.publish(netTopic('room', state.net.roomCode, 'h'), JSON.stringify(obj));
+  }
+
+  function netHostAnnounce() {
+    if (!NET.mq || state.net.role !== 'host' || !state.net.roomCode) return;
+    const stg = STAGE_DEFS[state.stage] || {};
+    const c0 = CHARS[state.picks[0]] || {};
+    const c1 = CHARS[state.picks[1]] || {};
+    NET.mq.publish(netTopic('lobby', state.net.roomCode), JSON.stringify({
+      v: 2, code: state.net.roomCode, host: NET.hostId, ts: Date.now(), full: !!state.net.connected,
+      stage: state.stage, stageName: stg.name || '',
+      p1: c0.code || '', p1Name: c0.name || '', p2: c1.code || '', p2Name: c1.name || '',
+    }), true);
+  }
+
+  function netHostHeartbeat(on) {
+    clearInterval(NET.hb); NET.hb = null;
+    if (on) { netHostAnnounce(); NET.hb = setInterval(() => netHostAnnounce(), 2000); }
+  }
+
+  async function netHostOfferTo(guestId) {
+    if (!guestId || state.net.role !== 'host') return;
+    if (state.net.connected) { netHostPublish({ t: 'busy', to: guestId }); return; }
+    if (NET.offerBusy) { NET.offerQueue = guestId; return; }
+    NET.offerBusy = true;
+    NET.offerFor = guestId;
+    NET.lastOfferAt = Date.now();
+    try {
+      if (NET.pc) { try { NET.pc.onicecandidate = null; NET.pc.close(); } catch (_) { /* ignore */ } NET.pc = null; NET.dc = null; }
+      NET.iceBuf = [];
+      const pc = new RTCPeerConnection({ iceServers: [] });
+      NET.pc = pc;
+      pc.onicecandidate = (e) => { if (e.candidate) NET.iceBuf.push(e.candidate); };
+      const dc = pc.createDataChannel('arena', { ordered: true });
+      netBindChannel(dc);
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      await netWaitIce(pc);
+      if (NET.pc !== pc || state.net.role !== 'host' || state.net.connected) return;
+      netHostPublish({ t: 'offer', from: NET.hostId, to: guestId, sdp: pc.localDescription, ice: NET.iceBuf });
+      netStatusMsg('有玩家请求加入，正在建立点对点连接…');
+      netBadge('接通中', 'wait');
+      netRoomCard(true, '有玩家正在加入；若几秒后仍未连上，请让对方重新点一次「加入」。');
+    } catch (_) {
+      netStatusMsg('建立连接时出错，请等对方重新点「加入」。');
+    } finally {
+      NET.offerBusy = false;
+      const q = NET.offerQueue; NET.offerQueue = 0;
+      if (q) netHostOfferTo(q);
+    }
+  }
+
+  async function netHostAcceptAnswer(m) {
+    const pc = NET.pc;
+    if (!pc || pc.signalingState !== 'have-local-offer') return;
+    try {
+      await pc.setRemoteDescription(m.sdp);
+      (m.ice || []).forEach((c) => { try { pc.addIceCandidate(c); } catch (_) { /* ignore */ } });
+      netStatusMsg('对手已应答，正在打通数据通道…');
+    } catch (_) {
+      netStatusMsg('应答无效，等待对手重新加入…');
+    }
+  }
+
+  function netHostMqMsg(topic, payload) {
+    if (state.net.role !== 'host') return;
+    let m; try { m = JSON.parse(payload); } catch (_) { return; }
+    if (!m || typeof m !== 'object') return;
+    if (m.t === 'join') {
+      if (!m.from) return;
+      if (state.net.connected) { netHostPublish({ t: 'busy', to: m.from }); return; }
+      if (NET.offerFor === m.from && Date.now() - NET.lastOfferAt < 1400) return;
+      netHostOfferTo(m.from);
+    } else if (m.t === 'answer') {
+      if (m.to && m.to !== NET.hostId) return;
+      if (NET.offerFor && m.from && m.from !== NET.offerFor) return;
+      netHostAcceptAnswer(m);
+    } else if (m.t === 'bye') {
+      if (m.from && m.from === NET.offerFor && !state.net.connected) {
+        NET.offerFor = 0;
+        netBadge('等待加入', 'wait');
+        netRoomCard(true, '等待玩家加入：对方在联机面板点「搜索房间」就能看到本房间，点一下即可直接进来。房间号也可以口头告诉对方。');
+        netStatusMsg(`房间已创建 · 房间号 ${state.net.roomCode} · 等待玩家加入…`);
+      }
+    }
+  }
+
+  function netHostMqLost() {
+    if (state.net.role !== 'host' || !state.net.roomCode) return;
+    NET.mq = null; clearInterval(NET.hb); NET.hb = null;
+    if (state.net.connected) return;
+    const code = state.net.roomCode;
+    netBadge('大厅掉线', 'bad');
+    netRoomCard(true, '匹配大厅掉线，正在重连…（也可展开下方「手动信令连接（备用）」）。');
+    clearTimeout(NET.mqRetry);
+    NET.mqRetry = setTimeout(() => {
+      if (state.net.role !== 'host' || state.net.roomCode !== code || state.net.connected) return;
+      netMqPoolConnect(netHostMqMsg, netHostMqLost).then((mq) => {
+        if (state.net.role !== 'host' || state.net.roomCode !== code || state.net.connected) { mq.closing = true; mq.close(); return; }
+        NET.mq = mq;
+        mq.subscribe(netTopic('room', code, 'g'));
+        netHostHeartbeat(true);
+        netBadge('等待加入', 'wait');
+        netRoomCard(true, '等待玩家加入：对方在联机面板点「搜索房间」就能看到本房间，点一下即可直接进来。房间号也可以口头告诉对方。');
+        netStatusMsg(`房间已创建 · 房间号 ${code} · 等待玩家加入…`);
+      }).catch(() => { if (state.net.role === 'host' && state.net.roomCode === code) netHostMqLost(); });
+    }, 1600);
+  }
+
+  async function netRoomCreate() {
     if (typeof RTCPeerConnection === 'undefined') { netStatusMsg('当前浏览器不支持 WebRTC，无法联机。'); return; }
-    if (NET.pc) { try { NET.pc.close(); } catch (_) { } }
+    if (typeof WebSocket === 'undefined') { netStatusMsg('当前浏览器不支持匹配大厅，请展开下方「手动信令连接（备用）」。'); return; }
+    netSearchStop();
+    netDisconnect(true);
+    const code = netNewCode();
+    state.net.role = 'host';
+    state.net.roomCode = code;
+    state.net.roomFull = false;
+    state.net.lobbyOnline = false;
+    NET.hostId = netNewId('h');
+    NET.guestId = '';
+    NET.offerFor = 0;
+    const codeEl = $('netRoomCode'); if (codeEl) setText(codeEl, code);
+    netRoomCard(true, '正在连接匹配大厅…');
+    netBadge('开房中', 'wait');
+    netStatusMsg(`正在创建房间 ${code}…`);
+    try {
+      const mq = await netMqPoolConnect(netHostMqMsg, netHostMqLost);
+      if (state.net.role !== 'host' || state.net.roomCode !== code) { mq.closing = true; mq.close(); return; }
+      NET.mq = mq;
+      state.net.lobbyOnline = true;
+      mq.subscribe(netTopic('room', code, 'g'));
+      netHostHeartbeat(true);
+      netRoomCard(true, '等待玩家加入：对方在联机面板点「搜索房间」就能看到本房间，点一下即可直接进来。房间号也可以口头告诉对方。');
+      netStatusMsg(`房间已创建 · 房间号 ${code} · 等待玩家加入…`);
+      netBadge('等待加入', 'wait');
+    } catch (_) {
+      if (state.net.role !== 'host' || state.net.roomCode !== code) return;
+      netBadge('大厅离线', 'bad');
+      netRoomCard(true, '匹配大厅暂时连不上：请检查网络后点「解散房间」再重建；或展开下方「手动信令连接（备用）」。');
+      netStatusMsg(`房间 ${code} 已生成，但匹配大厅连接失败；可点「解散房间」后重试，或用下方手动信令连接。`);
+    }
+  }
+
+  // ---------- 加入者：搜索房间列表 + 一键加入 ----------
+  function netGuestPublish(obj) {
+    if (!NET.mq || !state.net.roomCode) return;
+    NET.mq.publish(netTopic('room', state.net.roomCode, 'g'), JSON.stringify(obj));
+  }
+
+  function netRoomJoinFail(msg) {
+    clearInterval(NET.joinTimer); NET.joinTimer = 0;
+    netDisconnect(true);
+    netBadge('未连接', 'bad');
+    netStatusMsg(msg);
+    if (state.net.searched) {
+      const panel = $('netRooms'); if (panel) panel.hidden = false;
+      netRenderRooms(false);
+    }
+  }
+
+  async function netGuestAcceptOffer(m) {
+    if (NET.offerBusy) return;
+    NET.offerBusy = true;
+    try {
+      if (NET.pc) { try { NET.pc.onicecandidate = null; NET.pc.ondatachannel = null; NET.pc.close(); } catch (_) { /* ignore */ } NET.pc = null; }
+      NET.iceBuf = [];
+      const pc = new RTCPeerConnection({ iceServers: [] });
+      NET.pc = pc;
+      pc.onicecandidate = (e) => { if (e.candidate) NET.iceBuf.push(e.candidate); };
+      pc.ondatachannel = (e) => netBindChannel(e.channel);
+      await pc.setRemoteDescription(m.sdp);
+      (m.ice || []).forEach((c) => { try { pc.addIceCandidate(c); } catch (_) { /* ignore */ } });
+      const ans = await pc.createAnswer();
+      await pc.setLocalDescription(ans);
+      await netWaitIce(pc);
+      if (NET.pc !== pc || state.net.role !== 'guest') return;
+      netGuestPublish({ t: 'answer', from: NET.guestId, to: m.from, sdp: pc.localDescription, ice: NET.iceBuf });
+      netStatusMsg('已收到房主应答，正在打通数据通道…');
+      netBadge('接通中', 'wait');
+    } catch (_) {
+      netRoomJoinFail('加入房间失败：请重新搜索后再试，或用下方手动信令连接。');
+    } finally { NET.offerBusy = false; }
+  }
+
+  function netGuestMqMsg(topic, payload) {
+    if (state.net.role !== 'guest' || state.net.connected) return;
+    let m; try { m = JSON.parse(payload); } catch (_) { return; }
+    if (!m || typeof m !== 'object') return;
+    if (m.to && m.to !== NET.guestId) return;
+    if (m.t === 'offer') {
+      clearInterval(NET.joinTimer); NET.joinTimer = 0;
+      netGuestAcceptOffer(m);
+    } else if (m.t === 'busy') {
+      netRoomJoinFail('房间已满员或正在对战中：请重新搜索其他房间。');
+    } else if (m.t === 'close') {
+      netRoomJoinFail('房主已解散房间：请重新搜索。');
+    }
+  }
+
+  function netGuestMqLost() {
+    if (state.net.role !== 'guest' || state.net.connected) return;
+    netRoomJoinFail('与匹配大厅的连接中断：请重新搜索房间后加入。');
+  }
+
+  async function netRoomJoin(code) {
+    if (typeof RTCPeerConnection === 'undefined') { netStatusMsg('当前浏览器不支持 WebRTC，无法联机。'); return; }
+    const room = String(code || '').toUpperCase();
+    if (!/^[A-Z2-9]{4}$/.test(room)) return;
+    netSearchStop();
+    netDisconnect(true);
+    state.net.role = 'guest';
+    state.net.roomCode = room;
+    NET.guestId = netNewId('g');
+    const codeEl = $('netRoomCode'); if (codeEl) setText(codeEl, room);
+    const panel = $('netRooms'); if (panel) panel.hidden = true;
+    netBadge('加入中', 'wait');
+    netStatusMsg(`正在加入房间 ${room}…`);
+    try {
+      const mq = await netMqPoolConnect(netGuestMqMsg, netGuestMqLost);
+      if (state.net.role !== 'guest' || state.net.roomCode !== room) { mq.closing = true; mq.close(); return; }
+      NET.mq = mq;
+      mq.subscribe(netTopic('room', room, 'h'));
+      NET.joinUntil = Date.now() + 14000;
+      const poke = () => {
+        if (state.net.role !== 'guest' || state.net.roomCode !== room) return;
+        if (Date.now() > NET.joinUntil) {
+          clearInterval(NET.joinTimer); NET.joinTimer = 0;
+          netRoomJoinFail('房主没有响应：可能已开局、已解散，或房间号不对。请重新搜索房间。');
+          return;
+        }
+        if (NET.mq) NET.mq.publish(netTopic('room', room, 'g'), JSON.stringify({ t: 'join', from: NET.guestId }));
+      };
+      poke();
+      clearInterval(NET.joinTimer);
+      NET.joinTimer = setInterval(poke, 1500);
+      netStatusMsg(`正在加入房间 ${room} · 已向房主发送加入请求…`);
+    } catch (_) {
+      if (state.net.role !== 'guest' || state.net.roomCode !== room) return;
+      netRoomJoinFail('匹配大厅连接失败：请检查网络后重试，或用下方手动信令连接。');
+    }
+  }
+
+  // ---------- 搜索房间 ----------
+  function netSearchStop() {
+    clearTimeout(NET.searchTimer); NET.searchTimer = 0;
+    clearInterval(NET.searchInterval); NET.searchInterval = 0;
+    NET.searchToken = null;
+    if (NET.search) { NET.search.closing = true; try { NET.search.close(); } catch (_) { /* ignore */ } NET.search = null; }
+    state.net.searching = false;
+  }
+
+  function netSearchOnMsg(topic, payload) {
+    const parts = String(topic || '').split('/');
+    const code = parts[parts.length - 1];
+    if (!/^[A-Z2-9]{4}$/.test(code)) return;
+    let p = null;
+    if (payload) { try { p = JSON.parse(payload); } catch (_) { p = null; } }
+    if (!p || p.v !== 2 || p.full || p.t === 'close' || Date.now() - (Number(p.ts) || 0) > 9000) {
+      delete state.net.found[code];
+    } else {
+      state.net.found[code] = Object.assign({}, p, { code, seenAt: Date.now() });
+    }
+    netRenderRooms(state.net.searching);
+  }
+
+  function netSearchLost() {
+    state.net.searching = false;
+    if (NET.search) { NET.search.closing = true; try { NET.search.close(); } catch (_) { /* ignore */ } NET.search = null; }
+    clearInterval(NET.searchInterval); NET.searchInterval = 0;
+    netRenderRooms(false);
+    netBadge('大厅离线', 'bad');
+    netStatusMsg('匹配大厅连接失败：请检查网络后点「重新搜索」；也可以展开下方「手动信令连接（备用）」。');
+  }
+
+  function netRenderRooms(searching) {
+    const list = $('netRoomList');
+    const stateEl = $('netRoomsState');
+    const searchingNow = searching == null ? state.net.searching : searching;
+    if (!list) return;
+    const now = Date.now();
+    const rooms = Object.keys(state.net.found || {})
+      .map((k) => state.net.found[k])
+      .filter((r) => r && !r.full && now - (r.seenAt || 0) < 9000 && now - (Number(r.ts) || 0) < 9000)
+      .sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
+    if (stateEl) setText(stateEl, searchingNow ? '正在搜索附近房间…' : (rooms.length ? `找到 ${rooms.length} 个房间 · 每 2 秒自动刷新` : '没有找到正在开房的房间'));
+    if (!rooms.length) {
+      list.innerHTML = `<li class="net-room-empty">${searchingNow ? '搜索中…请稍候（约 2 秒）' : '暂无房间：请房主先点「创建房间」并停在联机面板，再点「重新搜索」。'}</li>`;
+      return;
+    }
+    list.innerHTML = rooms.map((r) => {
+      const age = Math.max(0, Math.round((now - (Number(r.ts) || now)) / 1000));
+      return `<li class="net-room-item" data-code="${netEsc(r.code)}">
+        <div class="nri-main">
+          <strong class="nri-code">${netEsc(r.code)}</strong>
+          <div class="nri-info">
+            <b>${netEsc(r.p1 || '?')} ${netEsc(r.p1Name || '')}<i>VS</i>${netEsc(r.p2 || '?')} ${netEsc(r.p2Name || '')}</b>
+            <span>${netEsc(r.stageName || '擂台')} · ${age <= 2 ? '刚刚更新' : age + ' 秒前更新'}</span>
+          </div>
+        </div>
+        <button class="btn btn-small btn-primary net-join-btn" type="button" data-join="${netEsc(r.code)}">加入</button>
+      </li>`;
+    }).join('');
+  }
+
+  async function netRoomSearch() {
+    if (state.net.role === 'host' && state.net.roomCode) { netStatusMsg('你正在开房等待加入；如需搜索别人的房间，请先点「解散房间」。'); return; }
+    if (typeof WebSocket === 'undefined') { netStatusMsg('当前浏览器不支持匹配大厅，请展开下方「手动信令连接（备用）」。'); return; }
+    if (state.net.role === 'guest' || state.net.connected) netDisconnect(true);
+    netSearchStop();
+    state.net.searching = true;
+    state.net.searched = true;
+    state.net.found = {};
+    const panel = $('netRooms'); if (panel) panel.hidden = false;
+    netRenderRooms(true);
+    netBadge('搜索中', 'wait');
+    netStatusMsg('正在搜索大厅里的房间…');
+    const token = {};
+    NET.searchToken = token;
+    try {
+      const mq = await netMqPoolConnect(
+        (topic, payload) => { if (NET.searchToken === token) netSearchOnMsg(topic, payload); },
+        () => { if (NET.searchToken === token) netSearchLost(); }
+      );
+      if (NET.searchToken !== token) { mq.closing = true; mq.close(); return; }
+      NET.search = mq;
+      mq.subscribe(netTopic('lobby', '+'));
+      clearInterval(NET.searchInterval);
+      NET.searchInterval = setInterval(() => { if (NET.searchToken === token) netRenderRooms(state.net.searching); }, 500);
+      clearTimeout(NET.searchTimer);
+      NET.searchTimer = setTimeout(() => {
+        if (NET.searchToken !== token) return;
+        state.net.searching = false;
+        netRenderRooms(false);
+        const n = Object.keys(state.net.found || {}).filter((k) => !state.net.found[k].full).length;
+        if (n) { netStatusMsg(`找到 ${n} 个房间：点房间右侧「加入」即可直接连上。列表会继续自动刷新。`); netBadge('找到 ' + n + ' 个', 'ok'); }
+        else { netStatusMsg('没有搜到房间：请确认房主已点「创建房间」并正在等待加入；再点「重新搜索」可以刷新。'); netBadge('未搜到', 'bad'); }
+      }, 2400);
+    } catch (_) {
+      if (NET.searchToken !== token) return;
+      netSearchLost();
+    }
+  }
+
+  // ---------- 手动信令（备用） ----------
+  async function netManualHostCreate() {
+    if (typeof RTCPeerConnection === 'undefined') { netStatusMsg('当前浏览器不支持 WebRTC，无法联机。'); return; }
+    netSearchStop();
+    netDisconnect(true);
     NET.iceBuf = [];
     state.net.role = 'host';
+    netBadge('手动 · 房主', 'wait');
     NET.pc = new RTCPeerConnection({ iceServers: [] });
     NET.pc.onicecandidate = (e) => { if (e.candidate) NET.iceBuf.push(e.candidate); };
     const dc = NET.pc.createDataChannel('arena', { ordered: true });
@@ -2051,19 +2573,21 @@
     netStatusMsg('建房码已生成：发给对手；把对手回码粘贴到左侧后点「接受连接」。');
   }
 
-  async function netGuestJoin() {
+  async function netManualGuestJoin() {
     if (typeof RTCPeerConnection === 'undefined') { netStatusMsg('当前浏览器不支持 WebRTC，无法联机。'); return; }
     let payload;
     try { payload = netDecode($('netOfferIn').value); } catch (_) { netStatusMsg('建房码无法解析，请检查是否复制完整。'); return; }
-    if (NET.pc) { try { NET.pc.close(); } catch (_) { } }
+    netSearchStop();
+    netDisconnect(true);
     NET.iceBuf = [];
     state.net.role = 'guest';
+    netBadge('手动 · 加入者', 'wait');
     NET.pc = new RTCPeerConnection({ iceServers: [] });
     NET.pc.onicecandidate = (e) => { if (e.candidate) NET.iceBuf.push(e.candidate); };
     NET.pc.ondatachannel = (e) => netBindChannel(e.channel);
     try {
       await NET.pc.setRemoteDescription(payload.sdp);
-      (payload.ice || []).forEach((c) => { try { NET.pc.addIceCandidate(c); } catch (_) { } });
+      (payload.ice || []).forEach((c) => { try { NET.pc.addIceCandidate(c); } catch (_) { /* ignore */ } });
     } catch (_) { netStatusMsg('建房码已失效或不匹配，请让房主重新生成。'); return; }
     const ans = await NET.pc.createAnswer();
     await NET.pc.setLocalDescription(ans);
@@ -2073,23 +2597,36 @@
     netStatusMsg('回码已生成：发给房主；等待房主接受…');
   }
 
-  async function netHostAccept() {
+  async function netManualHostAccept() {
     if (!NET.pc || state.net.role !== 'host') { netStatusMsg('请先在房主一侧生成建房码。'); return; }
     let payload;
     try { payload = netDecode($('netAnswerIn').value); } catch (_) { netStatusMsg('回码无法解析，请检查是否复制完整。'); return; }
     try {
       await NET.pc.setRemoteDescription(payload.sdp);
-      (payload.ice || []).forEach((c) => { try { NET.pc.addIceCandidate(c); } catch (_) { } });
+      (payload.ice || []).forEach((c) => { try { NET.pc.addIceCandidate(c); } catch (_) { /* ignore */ } });
     } catch (_) { netStatusMsg('回码已失效或不匹配，请让对手重新生成。'); return; }
     netStatusMsg('已接受，等待数据通道开通…');
   }
 
   function netOnOpen() {
     state.net.localSide = state.net.role === 'host' ? 0 : 1;
-    netStatusMsg(state.net.role === 'host' ? '已连接 · 你是房主（红框 P1）。' : '已连接 · 你是加入者（蓝框 P2）。');
+    clearTimeout(NET.searchTimer); clearTimeout(NET.mqRetry);
+    clearInterval(NET.searchInterval); clearInterval(NET.joinTimer); clearInterval(NET.hb);
+    NET.searchTimer = 0; NET.searchInterval = 0; NET.joinTimer = 0; NET.hb = null;
+    if (state.net.role === 'host' && NET.mq && state.net.roomCode) {
+      // 双方已配对：撤掉大厅公告，别的玩家就不会再搜到这个已被占用的房间
+      try { NET.mq.publish(netTopic('lobby', state.net.roomCode), '', true); } catch (_) { /* ignore */ }
+    }
+    netMqClose();
+    state.net.lobbyOnline = false;
+    netBadge('已连接', 'ok');
     if (state.net.role === 'host') {
+      netRoomCard(true, '已连接 · 你是房主（红框 P1）：选好人和擂台后点「进入擂台」开局。');
+      netStatusMsg('已连接 · 你是房主（红框 P1）。');
       netSend({ t: 'hello', role: 'host', picks: [state.picks[0], state.picks[1]], assists: [state.assists[0], state.assists[1]], stage: state.stage });
     } else {
+      netRoomCard(true, '已连接 · 你是加入者（蓝框 P2）：等待房主选好人后点「进入擂台」。');
+      netStatusMsg('已连接 · 你是加入者（蓝框 P2），等待房主开局。');
       netSend({ t: 'hello', role: 'guest' });
     }
   }
@@ -2134,6 +2671,7 @@
         break;
       case 'quit':
         netDisconnect(true);
+        if (state.screen === 'select') netStatusMsg('对手已退出，连接已断开；可重新创建或搜索房间。');
         break;
     }
   }
@@ -2184,13 +2722,26 @@
   }
 
   function netDisconnect(silent) {
+    if (state.net.role === 'host' && NET.mq && state.net.roomCode) {
+      // 撤掉大厅公告并通知正在等待的加入者，避免留下“僵尸房间”
+      try { NET.mq.publish(netTopic('lobby', state.net.roomCode), '', true); } catch (_) { /* ignore */ }
+      try { NET.mq.publish(netTopic('room', state.net.roomCode, 'h'), JSON.stringify({ t: 'close' })); } catch (_) { /* ignore */ }
+    }
+    clearInterval(NET.hb); NET.hb = null;
+    clearTimeout(NET.mqRetry); NET.mqRetry = 0;
+    clearInterval(NET.joinTimer); NET.joinTimer = 0;
+    netMqClose();
     netSend({ t: 'quit' });
     if (NET.pc) { try { NET.pc.close(); } catch (_) { } }
     NET.pc = null; NET.dc = null; NET.iceBuf = [];
+    NET.offerFor = 0; NET.offerBusy = false; NET.offerQueue = 0; NET.lastOfferAt = 0;
     state.net.connected = false; state.net.role = null; state.net.remote = null;
+    state.net.roomCode = ''; state.net.roomFull = false; state.net.lobbyOnline = false;
     const o1 = $('netOfferOut'); if (o1) o1.value = '';
     const o2 = $('netAnswerOut'); if (o2) o2.value = '';
-    if (!silent) netStatusMsg('已断开，可重新联机。');
+    netRoomCard(false);
+    netBadge('未连接', '');
+    if (!silent) netStatusMsg('已断开，可重新创建或搜索房间。');
   }
 
   function togglePause(force, opts) {
@@ -13137,7 +13688,7 @@
     $('btnFight').addEventListener('click', () => {
       audio.play('click');
       if (state.mode === 'net') {
-        if (!state.net.connected) { netStatusMsg('还没联机，先完成上方连接。'); return; }
+        if (!state.net.connected) { netStatusMsg('还没联机：先点「创建房间」或「搜索房间」。'); return; }
         if (state.net.role === 'guest') { netStatusMsg('等待房主开局…'); return; }
         const seed = (((Date.now() & 0xffffffff) ^ Math.floor(Math.random() * 0xffffffff)) >>> 0) || 1;
         netSend({ t: 'start', picks: [state.picks[0], state.picks[1]], assists: [state.assists[0], state.assists[1]], stage: state.stage, seed });
@@ -13148,9 +13699,29 @@
     });
     const btnNetDisconnect = $('btnNetDisconnect');
     if (btnNetDisconnect) btnNetDisconnect.addEventListener('click', () => { audio.play('click'); netDisconnect(false); });
-    $('btnHostCreate').addEventListener('click', () => { audio.play('click'); netHostCreate(); });
-    $('btnGuestJoin').addEventListener('click', () => { audio.play('click'); netGuestJoin(); });
-    $('btnHostAccept').addEventListener('click', () => { audio.play('click'); netHostAccept(); });
+    const btnRoomCreate = $('btnRoomCreate');
+    if (btnRoomCreate) btnRoomCreate.addEventListener('click', () => { audio.play('click'); netRoomCreate(); });
+    const btnRoomSearch = $('btnRoomSearch');
+    if (btnRoomSearch) btnRoomSearch.addEventListener('click', () => { audio.play('click'); netRoomSearch(); });
+    const btnRoomsRefresh = $('btnRoomsRefresh');
+    if (btnRoomsRefresh) btnRoomsRefresh.addEventListener('click', () => { audio.play('click'); netRoomSearch(); });
+    const btnRoomsClose = $('btnRoomsClose');
+    if (btnRoomsClose) btnRoomsClose.addEventListener('click', () => {
+      audio.play('click');
+      netSearchStop();
+      const rp = $('netRooms'); if (rp) rp.hidden = true;
+      if (!state.net.connected && !state.net.role) { netBadge('未连接', ''); netStatusMsg('已关闭房间列表，可重新「创建房间」或「搜索房间」。'); }
+    });
+    const netRoomList = $('netRoomList');
+    if (netRoomList) netRoomList.addEventListener('click', (e) => {
+      const btn = e.target.closest ? e.target.closest('[data-join]') : null;
+      if (!btn) return;
+      audio.play('click');
+      netRoomJoin(btn.dataset.join);
+    });
+    $('btnHostCreate').addEventListener('click', () => { audio.play('click'); netManualHostCreate(); });
+    $('btnGuestJoin').addEventListener('click', () => { audio.play('click'); netManualGuestJoin(); });
+    $('btnHostAccept').addEventListener('click', () => { audio.play('click'); netManualHostAccept(); });
 
     $('btnPause').addEventListener('click', () => { audio.play('click'); togglePause(); });
     $('btnResume').addEventListener('click', () => { audio.play('click'); togglePause(false); });
@@ -13215,7 +13786,7 @@
           e.preventDefault();
           audio.play('click');
           if (state.mode === 'net') {
-            if (!state.net.connected) { netStatusMsg('还没联机，先完成上方连接。'); return; }
+            if (!state.net.connected) { netStatusMsg('还没联机：先点「创建房间」或「搜索房间」。'); return; }
             if (state.net.role === 'guest') { netStatusMsg('等待房主开局…'); return; }
             const seed = (((Date.now() & 0xffffffff) ^ Math.floor(Math.random() * 0xffffffff)) >>> 0) || 1;
             netSend({ t: 'start', picks: [state.picks[0], state.picks[1]], assists: [state.assists[0], state.assists[1]], stage: state.stage, seed });
@@ -13297,7 +13868,7 @@
     // 自动化测试可通过 ?qa=1 读取只读状态；普通访问不暴露。
     if (/[?&]qa=1(?:&|$)/.test(window.location.search)) {
       window.__ARENA_QA__ = {
-        wasm, state, SINS, CHARS, SKILLS, TYPE_FX, SIN_SRC, GROUPS,
+        wasm, state, NET, SINS, CHARS, SKILLS, TYPE_FX, SIN_SRC, GROUPS,
         drawExtraSkillObject,
         drawMotifIcon,
         drawThemedAirProjectile,
