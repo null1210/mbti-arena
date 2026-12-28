@@ -4339,14 +4339,14 @@
 
   function drawBloomGlow(g, x, y, r, col, alpha) {
     if (r <= 2 || alpha <= 0.01) return;
-    const gr = g.createRadialGradient(x, y, 0, x, y, r);
-    gr.addColorStop(0, hexA(col, alpha));
-    gr.addColorStop(0.4, hexA(col, alpha * 0.5));
-    gr.addColorStop(1, hexA(col, 0));
+    const a = Math.min(1, alpha * 0.42);
+    const rr = Math.round(r);
+    const px = Math.round(x), py = Math.round(y);
     g.save();
-    g.globalCompositeOperation = 'lighter';
-    g.fillStyle = gr;
-    g.fillRect(x - r, y - r, r * 2, r * 2);
+    g.globalAlpha = a;
+    pixelDisc(g, px, py, rr, col);
+    g.globalAlpha = Math.min(1, a * 1.45);
+    pixelDisc(g, px, py, Math.max(2, Math.round(rr * 0.56)), col);
     g.restore();
   }
 
