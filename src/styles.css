@@ -1,40 +1,40 @@
 /* ===== 16P Arena · 像素游戏风 · 鲜亮色盘（Create 兼容） ===== */
 :root {
-  --parchment: #ecd7b0;
-  --paper: #fbf0d8;
-  --cream: #fff8e6;
-  --ink: #2a241d;
+  --parchment: #f4d39a;
+  --paper: #fff3d4;
+  --cream: #fffbeb;
+  --ink: #2b2024;
   --outline: #120d0a;
-  --copper: #8f4f3c;
-  --copper-light: #b06448;
-  --copper-dark: #5c3030;
-  --brass: #e0ad3c;
-  --brass-dark: #c48a26;
+  --copper: #ab4526;
+  --copper-light: #d96c38;
+  --copper-dark: #6b2a1b;
+  --brass: #f2a91a;
+  --brass-dark: #cf830d;
   --brass-hi: #ffd764;
   --brass-deep: #9a6a1c;
-  --brass-pale: #ffe7a3;
-  --parch-sh: #d9bd8d;
-  --parch-dk: #b8956a;
-  --slate: #35333d;
-  --slate-light: #4a4756;
-  --slate-hi: #6b6778;
-  --slate-dk: #1e1c24;
-  --red: #e0503a;
-  --red-dark: #a83424;
-  --red-hi: #ff7a5c;
-  --steel: #98a0a8;
-  --analyst: #8a4fc9;
-  --analyst-soft: #e6d2f7;
-  --diplomat: #3fa36b;
-  --diplomat-soft: #cdf0d8;
-  --sentinel: #3d8fc4;
-  --sentinel-soft: #c8e5f7;
-  --explorer: #f0b429;
-  --explorer-soft: #ffe9a8;
-  --p1: #e0503a;
-  --p1-soft: #ffd0c2;
-  --p2: #2f8fd0;
-  --p2-soft: #bfe0fa;
+  --brass-pale: #ffe574;
+  --parch-sh: #e6bd76;
+  --parch-dk: #c9964a;
+  --slate: #342c62;
+  --slate-light: #4c4388;
+  --slate-hi: #7d74c8;
+  --slate-dk: #191430;
+  --red: #f44b2e;
+  --red-dark: #b62718;
+  --red-hi: #ff8460;
+  --steel: #9aa5b4;
+  --analyst: #8738e0;
+  --analyst-soft: #e9d2ff;
+  --diplomat: #12a45a;
+  --diplomat-soft: #c2f7d1;
+  --sentinel: #128ae2;
+  --sentinel-soft: #bfe8ff;
+  --explorer: #f7a400;
+  --explorer-soft: #ffe784;
+  --p1: #f24a2c;
+  --p1-soft: #ffccb8;
+  --p2: #148ceb;
+  --p2-soft: #b6e2ff;
   --display-cn: "ZCOOL QingKe HuangYou", "Noto Sans SC", "Microsoft YaHei", sans-serif;
   --display-en: "Press Start 2P", "ZCOOL QingKe HuangYou", monospace;
   --body: "Noto Sans SC", "Microsoft YaHei", sans-serif;
@@ -48,9 +48,17 @@ html { background: var(--parchment); }
 body {
   margin: 0;
   min-height: 100vh;
-  background-color: var(--parchment);
-  background-image: radial-gradient(circle at 1.5px 1.5px, rgba(74, 45, 49, 0.13) 1.4px, transparent 1.6px);
-  background-size: 12px 12px;
+  background-color: #f4cd96;
+  background-image:
+    radial-gradient(circle at 1.5px 1.5px, rgba(92, 34, 78, 0.17) 1.4px, transparent 1.6px),
+    radial-gradient(ellipse 62% 46% at 94% -8%, rgba(255, 76, 100, 0.62) 0%, rgba(255, 150, 58, 0.32) 44%, transparent 72%),
+    radial-gradient(ellipse 54% 46% at -6% 24%, rgba(30, 198, 172, 0.50) 0%, transparent 68%),
+    radial-gradient(ellipse 60% 48% at 102% 74%, rgba(124, 92, 255, 0.46) 0%, transparent 70%),
+    radial-gradient(ellipse 58% 42% at 12% 104%, rgba(255, 194, 40, 0.62) 0%, transparent 70%),
+    linear-gradient(180deg, #ffd095 0%, #f9c791 34%, #efc79c 66%, #f7d49c 100%);
+  background-size: 12px 12px, auto, auto, auto, auto, auto;
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+  background-attachment: fixed;
   color: var(--ink);
   font-family: var(--body);
   font-size: 15px;
@@ -1815,3 +1823,102 @@ body.is-touch-mode #screen-battle .stamina-meter { height: 7px; border-width: 1p
 @media (max-width: 680px) {
   .air-skill-list { grid-template-columns: 1fr; }
 }
+
+
+/* ===== 全局提鲜：多巴胺像素画风（只调色彩层次，不改布局尺寸） ===== */
+html { background: #f2bf87; }
+
+.brand-mark { background: linear-gradient(180deg, #ffe27a 0%, #f5ab1d 62%, #d88a0c 100%); }
+.eyebrow { background: linear-gradient(180deg, #fff0a4 0%, #ffd352 100%); }
+.hero-copy h1 { text-shadow: 3px 3px 0 rgba(255, 252, 235, 0.75), 7px 7px 0 rgba(122, 56, 150, 0.20); }
+.hero-copy h1 .hit {
+  background: linear-gradient(180deg, #ff8a54 0%, #f4462c 56%, #cc2418 100%);
+  color: #fffadf;
+  box-shadow: inset 3px 3px 0 #ffc08c, inset -3px -3px 0 #8c1710, 5px 5px 0 #260d14;
+}
+
+.btn { background: linear-gradient(180deg, #fffdf2 0%, #ffe9b8 100%); }
+.btn:hover { background: linear-gradient(180deg, #fff7d2 0%, #ffd971 100%); }
+.btn-primary { background: linear-gradient(180deg, #ffe884 0%, #f7b320 56%, #e1930e 100%); }
+.btn-primary:hover { background: linear-gradient(180deg, #fff3ac 0%, #ffc63a 58%, #ec9d12 100%); }
+.btn-danger { background: linear-gradient(180deg, #ff8258 0%, #f1492e 56%, #c82a1b 100%); }
+.btn-danger:hover { background: linear-gradient(180deg, #ff9a72 0%, #ff5c3c 56%, #d4341f 100%); }
+
+.px-box, .lower-panel { background-image: linear-gradient(180deg, #fffdf0 0%, #fff1c6 100%); }
+.lower-panel.panel-groups { border-top: 6px solid var(--analyst); }
+.lower-panel.panel-controls { border-top: 6px solid var(--sentinel); }
+.panel-head h2::before { background: var(--red); box-shadow: 2px 2px 0 var(--brass); }
+.panel-head span { background: linear-gradient(180deg, #fff0a4, #ffd352); }
+
+.hero-facts .fact:nth-child(1) { border-top-color: var(--red); background: linear-gradient(180deg, #fffdf2, #ffe1cf); }
+.hero-facts .fact:nth-child(2) { border-top-color: var(--sentinel); background: linear-gradient(180deg, #fffdf2, #d4efff); }
+.hero-facts .fact:nth-child(3) { border-top-color: var(--diplomat); background: linear-gradient(180deg, #fffdf2, #d4f8dd); }
+
+.home-features .feature-tile:nth-child(4n+1) { background: linear-gradient(180deg, #fff3b8 0%, #ffdf7e 100%); border-top: 4px solid var(--explorer); }
+.home-features .feature-tile:nth-child(4n+2) { background: linear-gradient(180deg, #d9f9ea 0%, #a6efcd 100%); border-top: 4px solid var(--diplomat); }
+.home-features .feature-tile:nth-child(4n+3) { background: linear-gradient(180deg, #d6eeff 0%, #a4daff 100%); border-top: 4px solid var(--sentinel); }
+.home-features .feature-tile:nth-child(4n+4) { background: linear-gradient(180deg, #f0e0ff 0%, #d4b6ff 100%); border-top: 4px solid var(--analyst); }
+.home-features .feature-tile:nth-child(4n+1) .ft-tag { background: var(--explorer); color: #2c1608; }
+.home-features .feature-tile:nth-child(4n+2) .ft-tag { background: var(--diplomat); color: #06281a; }
+.home-features .feature-tile:nth-child(4n+3) .ft-tag { background: var(--sentinel); color: #041f33; }
+.home-features .feature-tile:nth-child(4n+4) .ft-tag { background: var(--analyst); color: #f6ecff; }
+
+.group-card { background: linear-gradient(180deg, var(--g-soft) 0%, #fffdf2 66%); }
+.group-card img { box-shadow: 2px 2px 0 var(--outline), inset 0 0 0 2px rgba(255, 255, 255, 0.5); }
+.poster-frame { background: linear-gradient(180deg, #fffdf2 0%, #ffeec2 100%); box-shadow: inset 2px 2px 0 var(--cream), inset -2px -2px 0 var(--parch-sh), 5px 5px 0 var(--outline), 0 0 0 4px var(--brass); }
+.hero-stage .poster-frame { padding: 10px; }
+.poster-tag.left { background: #ffe0d2; }
+.poster-tag.right { background: #d2ecff; }
+.poster-vs { background: linear-gradient(180deg, #6a34c8 0%, #3d1f80 100%); color: #ffe57a; border-color: #ffd764; }
+.control-row { background: linear-gradient(180deg, #fffdf2, #fff3cf); }
+.control-row.p1 { border-left: 6px solid var(--p1); }
+.control-row.p2 { border-left: 6px solid var(--p2); }
+.roster-strip { background: linear-gradient(90deg, var(--analyst-soft) 0%, #fffdf2 46%); }
+.hazard-legend .hl-title { background: linear-gradient(180deg, #5b4c9e, #332c60); }
+
+/* 选人页 */
+.roster-card { background: linear-gradient(180deg, #fffdf4 0%, var(--g-soft) 150%); }
+.roster-card:hover { background: linear-gradient(180deg, #fff7c8, #ffe07a); }
+.roster-card .rc-portrait { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.45); }
+.segmented { background: linear-gradient(180deg, #b7823a 0%, #d19a4e 100%); }
+.seg-btn.active { background: linear-gradient(180deg, #ffea8e 0%, #f5b324 100%); }
+.dossier { background-image: linear-gradient(180deg, #fffdf2 0%, #fff0c6 100%); }
+.dossier-art { background-image: linear-gradient(155deg, var(--player-soft, #ffe3b0) 0%, #fffbe8 78%); }
+.pick-filter-btn.active, .pick-filter-btn[aria-pressed="true"] { background: linear-gradient(180deg, #ffe98c, #f5b324); }
+
+/* 对战页 */
+#screen-battle { background: transparent; }
+.fighter-hud.p1 .hud-portrait { background: linear-gradient(180deg, #ffe2d2 0%, #ff9c7a 100%); }
+.fighter-hud.p2 .hud-portrait { background: linear-gradient(180deg, #d6f0ff 0%, #7cc4ff 100%); }
+.hp-meter .blk.on { background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0) 58%); }
+.energy-meter .blk.on { background: linear-gradient(180deg, #ffe884, #f2a81a); }
+.energy-meter.full .blk.on { background: linear-gradient(180deg, #fffbe0, #ffd764); }
+.stamina-meter .blk.on { background: linear-gradient(180deg, #9af2f4, #23b3c2); }
+.battle-center { background: linear-gradient(180deg, #5647a6 0%, #2c2558 100%); box-shadow: inset 2px 2px 0 #8778e0, inset -2px -2px 0 #171236, 3px 3px 0 var(--outline); }
+.battle-center .round-label { color: #ffe574; }
+.stage-wrap { background: linear-gradient(180deg, #2f8b92, #1d5f6e); box-shadow: 0 0 0 4px var(--brass), 0 0 0 6px var(--outline), 3px 3px 0 6px var(--outline); }
+.key-guide { background: linear-gradient(180deg, #fffdf2, #ffefc4); }
+.key-guide .kg-side { background: #3b2f6e; }
+.key-guide .kg-side.p1 { background: var(--p1); }
+.key-guide .kg-side.p2 { background: var(--p2); }
+.pause-panel { background: rgba(54, 34, 74, 0.88); }
+.pause-card { background: linear-gradient(180deg, #fffdf2 0%, #fff0c0 100%); }
+.round-banner { background: linear-gradient(180deg, #fffdf2 0%, #fff0c0 100%); }
+.callout { box-shadow: 5px 5px 0 rgba(16, 8, 20, 0.55); }
+.callout.go { background: linear-gradient(180deg, #ff8a54 0%, #f4462c 56%, #c8271a 100%); }
+
+/* 结算页 */
+.result-stage { background: linear-gradient(180deg, #fffdf2 0%, #fff0c2 100%); }
+.result-fighter { background-image: linear-gradient(180deg, #fffdf2 0%, #fff0c8 100%); }
+.result-fighter.is-winner { background-image: linear-gradient(180deg, #fff7bc 0%, #ffd75c 100%); }
+.result-stat { background-image: linear-gradient(180deg, #fffdf2, #ffefc2); }
+.result-stat:nth-child(4n+1) { border-top: 5px solid var(--analyst); }
+.result-stat:nth-child(4n+2) { border-top: 5px solid var(--diplomat); }
+.result-stat:nth-child(4n+3) { border-top: 5px solid var(--sentinel); }
+.result-stat:nth-child(4n+4) { border-top: 5px solid var(--explorer); }
+
+/* 联机 / 死斗等面板 */
+.net-panel { background-image: linear-gradient(180deg, #fffdf2 0%, #eef6ff 100%); }
+.death-bar { background-image: linear-gradient(180deg, #fffdf2 0%, #fff0c4 100%); }
+.death-bar.is-on { background-image: linear-gradient(180deg, #fff8d6 0%, #ffd8c4 100%); }
+.site-foot { color: #5c2a22; font-weight: 600; }
