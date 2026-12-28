@@ -4308,6 +4308,199 @@
   }
 
   // ---------- 差异化普攻近战段：小、快、干净，高伤，与 reach 精确同步 ----------
+  // ===== 新增普攻段型（10 突进 / 11 环爆 / 12 弹射 / 13 抓投 / 14 浮游）与高光泛光的通用绘制 =====
+  function hexA(hex, a) {
+    const h = String(hex || '#ffffff').replace('#', '');
+    const n = parseInt(h.length === 3 ? h.replace(/(.)/g, '$1$1') : h, 16);
+    const r = (n >> 16) & 255, gg = (n >> 8) & 255, b = n & 255;
+    return 'rgba(' + r + ',' + gg + ',' + b + ',' + Math.max(0, Math.min(1, a)).toFixed(3) + ')';
+  }
+
+  function drawBloomGlow(g, x, y, r, col, alpha) {
+    if (r <= 2 || alpha <= 0.01) return;
+    const gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, hexA(col, alpha));
+    gr.addColorStop(0.4, hexA(col, alpha * 0.5));
+    gr.addColorStop(1, hexA(col, 0));
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    g.fillStyle = gr;
+    g.fillRect(x - r, y - r, r * 2, r * 2);
+    g.restore();
+  }
+
+  // 星爆环：外层放射芒 + 扩散像素环 + 飞溅四角星（用于极意命中与环爆）
+  function drawGrandFlare(g, x, y, r, prog, fx, now, seed) {
+    const k = Math.max(0, Math.min(1, prog));
+    const R0 = r * (0.55 + k * 0.9);
+    const rays = 12;
+    drawBloomGlow(g, x, y, R0 * 1.9, fx.glow || fx.hi, 0.55 * (1 - k * 0.45));
+    drawBloomGlow(g, x, y, R0 * 0.95, fx.hi, 0.85 * (1 - k * 0.3));
+    g.save();
+    for (let q = 0; q < rays; q++) {
+      const a = (q / rays) * Math.PI * 2 + seed * 0.37 + k * 0.8;
+      const long = q % 2 === 0 ? 1 : 0.62;
+      const r0 = R0 * 0.72, r1 = R0 * (1.15 + 0.9 * long) * (0.8 + 0.3 * k);
+      const x0 = Math.round(x + Math.cos(a) * r0), y0 = Math.round(y + Math.sin(a) * r0);
+      const x1 = Math.round(x + Math.cos(a) * r1), y1 = Math.round(y + Math.sin(a) * r1);
+      pxLine(g, x0, y0, x1, y1, COLORS.outline, 6);
+      pxLine(g, x0, y0, x1, y1, q % 2 === 0 ? fx.hi : fx.main, 3);
+      if (q % 3 === 0) pxStar(g, x1, y1, 9, 3, 4, 0, COLORS.cream, COLORS.outline);
+    }
+    pixelCircleDots(g, Math.round(x), Math.round(y), Math.round(R0), COLORS.outline, 28, 4, 2, seed);
+    pixelCircleDots(g, Math.round(x), Math.round(y), Math.round(R0), fx.hi, 24, 3, 1, seed + 1);
+    pixelCircleDots(g, Math.round(x), Math.round(y), Math.round(R0 * 0.66), fx.main, 18, 3, 1, seed);
+    for (let q = 0; q < 8; q++) {
+      const a = q * 0.785 + seed + k * 1.4;
+      const rr = R0 * (1.25 + (q % 3) * 0.22);
+      const sx = Math.round(x + Math.cos(a) * rr), sy = Math.round(y + Math.sin(a) * rr);
+      g.fillStyle = COLORS.outline; g.fillRect(sx - 3, sy - 3, 6, 6);
+      g.fillStyle = q % 2 ? fx.hi : COLORS.cream; g.fillRect(sx - 1, sy - 1, 4, 4);
+    }
+    if (k < 0.4) {
+      pxStar(g, Math.round(x), Math.round(y), R0 * 1.35, R0 * 0.42, 4, 0, COLORS.cream, COLORS.outline);
+      pxStar(g, Math.round(x), Math.round(y), R0 * 0.8, R0 * 0.25, 4, 0, '#ffffff', null);
+    }
+    g.restore();
+  }
+
+  // 新增普攻段型 10~14 的近战表现（坐标系：已平移到角色脚底并 scale(facing,1)）
+  function drawNewKindJvfx(g, kind, maxX, cyB, u, grow, fx, core, now) {
+    const cy = cyB || -48;
+    if (kind === 10) {
+      // 突进冲撞：五道交错速度线 + 前冲冲击锥 + 撞击大星 + 迸射火星
+      for (let q = 0; q < 5; q++) {
+        const yy = cy - 36 + q * 17 + (q % 2) * 2;
+        const x0 = 4 + q * 3 + u * 14;
+        const x1 = Math.min(maxX - 2, x0 + 44 + q * 9);
+        pxLine(g, x0, yy, x1, yy + (q - 2) * 2.4, COLORS.outline, 6);
+        pxLine(g, x0, yy, x1, yy + (q - 2) * 2.4, q % 2 ? fx.main : fx.hi, 3);
+        pxLine(g, x0 + 2, yy, x1 - 4, yy + (q - 2) * 2.4, core, 1);
+      }
+      const tx = maxX - 8;
+      pxShape(g, [[maxX * 0.36, cy - 34], [maxX, cy], [maxX * 0.36, cy + 34], [maxX * 0.52, cy]], fx.hi, COLORS.outline);
+      pxShape(g, [[maxX * 0.46, cy - 19], [maxX - 6, cy], [maxX * 0.46, cy + 19], [maxX * 0.6, cy]], fx.main, null);
+      pxShape(g, [[maxX * 0.56, cy - 8], [maxX - 12, cy], [maxX * 0.56, cy + 8]], core, null);
+      pxStar(g, tx, cy, 24 * (0.5 + grow * 0.5), 7, 6, 0, fx.hi, COLORS.outline);
+      pxStar(g, tx, cy, 12 * grow, 3, 4, 0, core, null);
+      for (let q = 0; q < 7; q++) {
+        const a = -1.2 + q * 0.4, rr = 16 + u * 34 + (q % 3) * 8;
+        const sx = Math.round(tx + Math.cos(a) * rr), sy = Math.round(cy + Math.sin(a) * rr);
+        g.fillStyle = COLORS.outline; g.fillRect(sx - 2, sy - 2, 6, 6);
+        g.fillStyle = q % 2 ? fx.hi : fx.main; g.fillRect(sx - 1, sy - 1, 4, 4);
+      }
+      drawBloomGlow(g, tx, cy, 44, fx.hi, 0.5 * (1 - u * 0.5));
+    } else if (kind === 11) {
+      // 贴身环爆：以自身为圆心三圈脉冲环 + 八向尖刺 + 环上碎晶
+      const cx = 22, cyy = -44;
+      drawBloomGlow(g, cx, cyy, Math.max(46, maxX * 0.9), fx.hi, 0.45 * (1 - u * 0.5));
+      for (let q = 0; q < 3; q++) {
+        const rr = Math.min(maxX * 0.82, (16 + q * 17) * (0.4 + 0.8 * u));
+        pixelCircleDots(g, cx, cyy, Math.round(rr), COLORS.outline, 22, 5, 1, q);
+        pixelCircleDots(g, cx, cyy, Math.round(rr), q === 1 ? fx.hi : fx.main, 20, 3, 1, q);
+        pixelCircleDots(g, cx, cyy, Math.round(rr), core, 14, 1, 1, q);
+      }
+      for (let q = 0; q < 8; q++) {
+        const a = q * 0.785 + u * 0.8;
+        const r0 = 14 + u * 12, r1 = Math.min(maxX * 0.86, r0 + 26 + (q % 2) * 14);
+        const x0 = Math.round(cx + Math.cos(a) * r0), y0 = Math.round(cyy + Math.sin(a) * r0);
+        const x1 = Math.round(cx + Math.cos(a) * r1), y1 = Math.round(cyy + Math.sin(a) * r1);
+        pxLine(g, x0, y0, x1, y1, COLORS.outline, 6);
+        pxLine(g, x0, y0, x1, y1, q % 2 ? fx.hi : fx.main, 3);
+      }
+      for (let q = 0; q < 6; q++) {
+        const a = q * 1.047 + 0.5, rr = Math.min(maxX * 0.78, 22 + u * 30 + (q % 3) * 6);
+        const sx = Math.round(cx + Math.cos(a) * rr), sy = Math.round(cyy + Math.sin(a) * rr);
+        pxStar(g, sx, sy, 6, 2.2, 4, q * 0.4, q % 2 ? core : fx.hi, COLORS.outline);
+      }
+      pxStar(g, cx, cyy, 16 * (0.6 + 0.4 * grow), 5, 4, 0, core, COLORS.outline);
+    } else if (kind === 13) {
+      // 近身抓取投掷：前探巨手合拢（上下颚夹击）+ 锁扣爪印 + 抡摔弧
+      const tx = maxX * 0.92;
+      for (const sgn of [-1, 1]) {
+        const pts = [[18, cy + sgn * 30], [tx * 0.5, cy + sgn * 30], [tx, cy + sgn * 6]];
+        pxLine(g, pts[0][0], pts[0][1], pts[1][0], pts[1][1], COLORS.outline, 10);
+        pxLine(g, pts[1][0], pts[1][1], pts[2][0], pts[2][1], COLORS.outline, 10);
+        pxLine(g, pts[0][0], pts[0][1], pts[1][0], pts[1][1], sgn < 0 ? fx.hi : fx.main, 6);
+        pxLine(g, pts[1][0], pts[1][1], pts[2][0], pts[2][1], sgn < 0 ? fx.hi : fx.main, 6);
+        pxLine(g, pts[0][0], pts[0][1] - sgn * 2, pts[1][0], pts[1][1] - sgn * 2, core, 2);
+      }
+      for (let q = 0; q < 3; q++) {
+        pxStar(g, tx + 2, cy - 8 + q * 8, 8, 3, 4, 0, q === 1 ? core : fx.hi, COLORS.outline);
+      }
+      const sw = Math.max(0, Math.min(1, (u - 0.25) / 0.6));
+      if (sw > 0) {
+        pxRibbon(g, [[tx * 0.5, cy - 44], [tx, cy - 24], [tx + 4, cy]], 9, fx.main, fx.hi);
+        pxRibbon(g, [[tx * 0.5, cy + 44], [tx - 6, cy + 22], [tx - 2, cy]], 8, fx.hi, core);
+      }
+      pxStar(g, tx, cy, 15 * grow, 5, 4, 0, core, COLORS.outline);
+    } else if (kind === 14) {
+      // 浮游单元：三枚环绕僚机 + 掌心能量环 + 发射牵引线
+      const cx = 26, cyy = -52;
+      pixelCircleDots(g, cx, cyy, 22, COLORS.outline, 16, 4, 1, 0);
+      pixelCircleDots(g, cx, cyy, 22, fx.main, 14, 2, 1, 1);
+      for (let q = 0; q < 3; q++) {
+        const a = now / 130 + q * 2.094;
+        const ox = Math.round(cx + Math.cos(a) * 34), oy = Math.round(cyy + Math.sin(a) * 24);
+        pxLine(g, cx, cyy, ox, oy, fx.hi, 1);
+        g.fillStyle = COLORS.outline; g.fillRect(ox - 6, oy - 6, 13, 13);
+        g.fillStyle = fx.main; g.fillRect(ox - 4, oy - 4, 9, 9);
+        g.fillStyle = core; g.fillRect(ox - 2, oy - 2, 5, 5);
+        pxStar(g, ox, oy, 10, 3.2, 4, 0, fx.hi, COLORS.outline);
+      }
+      const tx = Math.min(maxX - 4, 70 + u * 40);
+      pxLine(g, cx, cyy, tx, cyy, COLORS.outline, 5);
+      pxLine(g, cx, cyy, tx, cyy, fx.hi, 2);
+      pxStar(g, tx, cyy, 10, 3.4, 4, 0, core, COLORS.outline);
+      drawBloomGlow(g, cx, cyy, 40, fx.glow || fx.hi, 0.45);
+    }
+  }
+
+  // 飞行类新行为（8 贯穿光束 / 10 环绕体 / 11 弹跳弹）通用高光绘制
+  function drawBehaviorFx(g, k, x, y, r, behavior, vx, age, fx, now) {
+    if (behavior === 8) {
+      const dir = vx >= 0 ? 1 : -1;
+      const L = 230;
+      const x0 = x - dir * L, x1 = x + dir * 18;
+      drawBloomGlow(g, x, y, 64 + r, fx.hi, 0.55);
+      g.fillStyle = COLORS.outline; g.fillRect(Math.min(x0, x1), Math.round(y - r - 3), Math.abs(x1 - x0), Math.round(r * 2 + 6));
+      g.fillStyle = fx.main; g.fillRect(Math.min(x0, x1) + 2, Math.round(y - r), Math.abs(x1 - x0) - 4, Math.round(r * 2));
+      g.fillStyle = fx.hi; g.fillRect(Math.min(x0, x1) + 2, Math.round(y - r * 0.5), Math.abs(x1 - x0) - 4, Math.round(r));
+      g.fillStyle = COLORS.cream; g.fillRect(Math.min(x0, x1) + 2, Math.round(y - r * 0.2), Math.abs(x1 - x0) - 4, Math.max(2, Math.round(r * 0.4)));
+      for (let q = 0; q < 4; q++) {
+        const sx = x - dir * (26 + q * 34);
+        pxStar(g, Math.round(sx), Math.round(y + (q % 2 ? -1 : 1) * (r + 4)), 7, 2.4, 4, now / 120 + q, q % 2 ? fx.hi : COLORS.cream, COLORS.outline);
+      }
+      return;
+    }
+    if (behavior === 10) {
+      for (let q = 3; q >= 1; q--) {
+        const a = age * 10 - q * 0.22;
+        const ox = Math.round(x - Math.cos(a) * 6 * q), oy = Math.round(y - Math.sin(a) * 4 * q);
+        g.fillStyle = hexA(fx.main, 0.35 - q * 0.08);
+        g.fillRect(ox - 4, oy - 4, 9, 9);
+      }
+      drawBloomGlow(g, x, y, 40, fx.hi, 0.55);
+      pixelCircleDots(g, Math.round(x), Math.round(y), Math.round(r + 5), COLORS.outline, 12, 3, 1, 0);
+      pixelCircleDots(g, Math.round(x), Math.round(y), Math.round(r + 5), fx.hi, 12, 2, 1, 1);
+      pixelDisc(g, Math.round(x), Math.round(y), Math.max(5, Math.round(r * 0.72)), fx.main);
+      pixelDisc(g, Math.round(x), Math.round(y), Math.max(2, Math.round(r * 0.34)), COLORS.cream);
+      pxStar(g, Math.round(x), Math.round(y), r * 1.5, r * 0.4, 4, age * 4, fx.hi, COLORS.outline);
+      return;
+    }
+    if (behavior === 11) {
+      for (let q = 2; q >= 1; q--) {
+        g.fillStyle = hexA(fx.main, 0.4 - q * 0.12);
+        g.fillRect(Math.round(x - q * 7) - 4, Math.round(y - q * 2) - 4, 9, 9);
+      }
+      drawBloomGlow(g, x, y, 34 + r, fx.hi, 0.5);
+      pixelDisc(g, Math.round(x), Math.round(y), Math.round(r), fx.main);
+      pixelDisc(g, Math.round(x), Math.round(y), Math.round(r * 0.62), fx.hi);
+      pixelDisc(g, Math.round(x), Math.round(y), Math.round(r * 0.28), COLORS.cream);
+      pxStar(g, Math.round(x), Math.round(y), r * 1.6, r * 0.45, 4, age * 9, COLORS.cream, COLORS.outline);
+    }
+  }
+
   function drawJNormalAttackVfx(g, i, type, px, feetY, facing, actionT, awakened, wrist, now) {
     const jPos = Math.round(wasm.get_player(i, 47));
     const s = getJSpec(type, jPos);
@@ -4448,6 +4641,8 @@
         g.fillStyle = q % 2 ? COLORS.parchDk : COLORS.cream;
         g.fillRect(Math.round(dx), Math.round(-10 - q * 4), 8, 4);
       }
+    } else if (kind >= 10) {
+      drawNewKindJvfx(g, kind, maxX, -Math.round((s.yOff + s.yTop) * 0.5), u, grow, fx, core, now);
     } else if (type === 12 && (kind === 1 || kind === 2)) {
       // ISTP 旋钻突刺：前伸高速电钻头直刺，带破风细线与火花星点（替代通用钝器楔）。
       const tip = Math.round(38 + (maxX - 42) * grow);
@@ -4789,6 +4984,7 @@
   function drawJProjectile(g, x, y, r, dir, vx, vy, behavior, style, type, fx, k, now) {
     const age = wasm.get_projectile(k, 12);
     const seed = k * 7 + Math.floor(x);
+    if (behavior === 10 || behavior === 11 || behavior === 8) { drawBehaviorFx(g, k, x, y, r, behavior, vx, age, fx, now); return; }
 
     // 抛物投掷落点地面影子（画在弹体下方）。
     if (behavior === 2) {
@@ -6229,6 +6425,12 @@
     g.translate(Math.round(px), Math.round(feetY));
     g.scale(facing, 1);
 
+    if (kind >= 10) {
+      const core = awakened ? '#fff2c2' : COLORS.cream;
+      drawNewKindJvfx(g, kind, maxX, cyB, u, grow, fx, core, now);
+      g.restore();
+      return;
+    }
     if (kind === 1) {
       // 钝器重锤/重拳/弓弦拍：两道紧凑前倾冲击折锋 + 接触点硬边菱星，零大面积弧
       const l = maxX * (0.8 + 0.2 * grow);
@@ -6995,6 +7197,7 @@
       drawZodiacBurstVfx(g, x, y, r, prog, zIdx, fx, false);
       return;
     }
+    if (behavior === 8 || behavior === 10 || behavior === 11) { drawBehaviorFx(g, k, x, y, r, behavior, vx, age, fx, now); return; }
     drawZodiacProjectileBody(g, k, x, y, r, vx, vy, behavior, zIdx, (style - 240) % 3, false, fx, now);
   }
 
@@ -11117,11 +11320,17 @@
     const prog = wasm.get_projectile(k, 9);
     const life = wasm.get_projectile(k, 7);
 
+    if (behavior === 8 || behavior === 10 || behavior === 11) {
+      drawBehaviorFx(g, k, x, y, r, behavior, vx, age, fx, now);
+      return;
+    }
+    drawBloomGlow(g, x, y, Math.max(30, r * 2.4), fx.glow || fx.hi, 0.40 + 0.12 * Math.sin(now / 90 + k));
     if (behavior === 7) {
       drawExtraZoneVfx(g, x, y, r, age, turnAge, idx, tag, fx, now, life);
       return;
     }
     if (behavior === 3) {
+      drawGrandFlare(g, x, y, Math.max(22, r * 1.15), prog, fx, now, k);
       drawExtraBurstVfx(g, x, y, r, prog, idx, tag, fx);
       return;
     }

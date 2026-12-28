@@ -300,73 +300,13 @@ if __name__ == '__main__':
     print('saved _parts16.png')
 
 
-# ---- 新 19 角色切分配置 ----
-try:
-    from gen_new_bases import NEW_CFG as _NEW_CFG
-except ImportError:
-    from tools.gen_new_bases import NEW_CFG as _NEW_CFG
-CFG.update(_NEW_CFG)
-
-# ---- 原生朝右归一化 ----
-# 8x 像素网格实测：0 INTJ、3 ENTP、5 INFP 经旧 NATIVE_LEFT 预翻转后，SEG_HEAD 面部仍朝左，
-# 而 POSES 的手臂角全部以“朝右”为前方。直接在切分结果上把图像与部件一起水平镜像，
-# 并交换 L/R 标签，使 armR/shR/handR 重新成为右前方主臂，烘焙出的全部 35 人帧统一原生朝右。
-SEG_MIRROR_TO_RIGHT = {0, 3, 5}
-
-
-def _mirror_pts(pts):
-    return {(79 - x, y) for (x, y) in pts}
-
-
-def _mx(pt):
-    return [79 - int(pt[0]), int(pt[1])]
-
-
-def _paint_eye_dots(im, parts, coords, col):
-    hs = parts['head'][0]
-    for (x, y, hl) in coords:
-        if (x, y) not in hs:
-            continue
-        if hl:
-            im.putpixel((x, y), (255, 250, 236, 255))
-        else:
-            im.putpixel((x, y), col)
+# ---- 统一重绘后：35 角色共用同一 CFG，原生朝右，无需镜像与补眼 ----
+from redraw_bases import SHARED_CFG as _SHARED_CFG
+for _c in CODES:
+    CFG[_c] = _SHARED_CFG
+NATIVE_LEFT = [False] * len(CODES)
+SEG_MIRROR_TO_RIGHT = set()
 
 
 def segment(idx, code):
-    im, parts, meta = _segment_base(idx, code)
-    if idx not in SEG_MIRROR_TO_RIGHT:
-        im = im.copy()
-        if idx == 13:  # ISFP：长刘海下露出两颗深棕眼睛，视线略偏右
-            _paint_eye_dots(im, parts, [(29,25,False),(30,25,False),(29,26,False),(30,26,False),
-                                        (34,25,False),(35,25,False),(34,26,False),(35,26,False)], (46, 34, 26))
-        return im, parts, meta
-    im2 = im.transpose(Image.FLIP_LEFT_RIGHT)
-    head_s = _mirror_pts(parts['head'][0])
-    torso_s = _mirror_pts(parts['torso'][0])
-    arm_new_l = _mirror_pts(parts['armR'][0])
-    arm_new_r = _mirror_pts(parts['armL'][0])
-    leg_new_l = _mirror_pts(parts['legR'][0])
-    leg_new_r = _mirror_pts(parts['legL'][0])
-    hipL2, hipR2 = _mx(meta['hipR']), _mx(meta['hipL'])
-    shL2, shR2 = _mx(meta['shR']), _mx(meta['shL'])
-    handL2, handR2 = _mx(meta['handR']), _mx(meta['handL'])
-    neck2 = _mx(meta['neck'])
-    foot_bot = max(y for (x, y) in (leg_new_l | leg_new_r))
-    parts2 = {
-        'head': (head_s, neck2[0], neck2[1]),
-        'torso': (torso_s, hipL2[0], hipL2[1]),
-        'armL': (arm_new_l, shL2[0], shL2[1]),
-        'armR': (arm_new_r, shR2[0], shR2[1]),
-        'legL': (leg_new_l, hipL2[0], hipL2[1]),
-        'legR': (leg_new_r, hipR2[0], hipR2[1]),
-    }
-    meta2 = dict(
-        cx=round((hipL2[0] + hipR2[0]) / 2), foot_bottom=foot_bot,
-        neck=neck2, hipL=hipL2, hipR=hipR2,
-        shL=shL2, shR=shR2, handL=handL2, handR=handR2,
-    )
-    if idx == 5:  # INFP 小蝴蝶：在原有两处眼位加深并提亮眼神光，卷发不再糊掉脸
-        _paint_eye_dots(im2, parts2, [(30,28,False),(31,28,False),(30,29,False),(31,29,True),
-                                      (38,28,True),(39,28,False),(38,29,False),(39,29,False)], (54, 44, 38))
-    return im2, parts2, meta2
+    return _segment_base(idx, code)

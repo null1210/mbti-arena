@@ -235,19 +235,10 @@ class CharacterBaker:
         shR = self.meta0['shR']
         shL_col = dom_idx_near(shL[0] + 2, shL[1] - 1, 3, part_sets['armL'][0])
         shR_col = dom_idx_near(shR[0] - 2, shR[1] - 1, 3, part_sets['armR'][0])
-        td.ellipse((shL[0] - 3, shL[1] - 3, shL[0] + 3, shL[1] + 3), fill=shL_col)
-        td.ellipse((shR[0] - 3, shR[1] - 3, shR[0] + 3, shR[1] + 3), fill=shR_col)
-        # pelvic bridge block (under coat/skirt hem) so wide lunges never open crotch holes
-        td.rectangle((self.meta0['hipL'][0] - 3, hip_cy - 5, self.meta0['hipR'][0] + 3, hip_cy + 3), fill=hip_col)
-        # skirt hem stays on torso; don't overwrite opaque torso pixels below hem with block if non-leg
+        # 关节补丁精简：肩部只垫 2px 小补片防旋转漏缝，不再画椭圆关节球 / 骨盆矩形块 / 腿部圆补丁。
+        td.ellipse((shL[0] - 2, shL[1] - 2, shL[0] + 2, shL[1] + 2), fill=shL_col)
+        td.ellipse((shR[0] - 2, shR[1] - 2, shR[0] + 2, shR[1] + 2), fill=shR_col)
         self.part_idx_imgs['torso'] = ti
-
-        for lk, hp in (('legL', self.meta0['hipL']), ('legR', self.meta0['hipR'])):
-            li = self.part_idx_imgs[lk].copy()
-            ld = ImageDraw.Draw(li)
-            lcol = dom_idx_near(hp[0], hp[1] + 2, 3, set())
-            ld.ellipse((hp[0] - 2, hp[1] - 2, hp[0] + 2, hp[1] + 2), fill=lcol)
-            self.part_idx_imgs[lk] = li
 
         # Convert index layers to RGBA for crisp PIL rotation
         self.layers = {}
@@ -296,6 +287,7 @@ class CharacterBaker:
 
     def place_rotated_layer(self, canvas, layer, orig_pivot, target_cell_pt, screen_deg):
         """Exact affine mapping: out = target + R(theta) * (src - orig_pivot), no double rounding."""
+        screen_deg = round(screen_deg / 5.0) * 5.0   # 像素风角度量化到 5°，消除半像素毛边
         r = math.radians(screen_deg)
         c, s = math.cos(r), math.sin(r)
         # Inverse map for PIL: src = orig_pivot + R(-theta) * (out - target)
@@ -331,7 +323,7 @@ class CharacterBaker:
         legR_deg = q['rl'] - self.rest_deg_legR
         armL_delta = q['la'] - self.rest_deg_armL
         armR_delta = q['ra'] - self.rest_deg_armR
-        head_world = t_ang * 0.6 + q['h']
+        head_world = max(-10.0, min(10.0, t_ang * 0.35 + q['h'] * 0.5))
 
         cell = Image.new('RGBA', (CELL_W, CELL_H), (0, 0, 0, 0))
         self.place_rotated_layer(cell, self.layers['legL'], self.hipL, legL_piv_cell, legL_deg)
