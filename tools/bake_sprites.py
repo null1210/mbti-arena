@@ -178,7 +178,7 @@ class CharacterBaker:
         self.idx, self.code = idx, code
         im, part_sets, meta = segment(idx, code)
         self.meta0 = meta
-        # Palette: 24 colors from opaque pixels, no dithering
+        # Palette: 32 colors from opaque pixels, no dithering
         opaque_pixels = []
         px = im.load()
         coords = []
@@ -189,11 +189,11 @@ class CharacterBaker:
                     opaque_pixels.append(px[x, y][:3])
         pal_img = Image.new('RGB', (len(opaque_pixels), 1))
         pal_img.putdata(opaque_pixels)
-        q = pal_img.quantize(colors=24, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+        q = pal_img.quantize(colors=32, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
         pal_full = list(q.getpalette() or [])
-        while len(pal_full) < 72:
+        while len(pal_full) < 96:
             pal_full.append(0)
-        self.palette = [(pal_full[i], pal_full[i + 1], pal_full[i + 2]) for i in range(0, 72, 3)]
+        self.palette = [(pal_full[i], pal_full[i + 1], pal_full[i + 2]) for i in range(0, 96, 3)]
 
         # Quantized RGBA layer per part (index-mapped for exact palette & tiny RLE)
         self.part_idx_imgs = {}
